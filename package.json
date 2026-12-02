@@ -1,0 +1,57 @@
+{
+    "name": "inspo-library",
+    "version": "0.1.0",
+    "private": true,
+    "license": "MIT",
+    "packageManager": "pnpm@10.34.9",
+    "engines": {
+        "node": ">=24"
+    },
+    "scripts": {
+        "registry": "node scripts/build-registry.mjs",
+        "predev": "node scripts/build-registry.mjs",
+        "dev": "next dev",
+        "prebuild": "node scripts/build-registry.mjs",
+        "build": "next build",
+        "start": "next start",
+        "lint": "eslint --fix .",
+        "format": "prettier --write .",
+        "typecheck": "next typegen && tsc --noEmit",
+        "debug-tailwind": "tailwindcss -i src/styles/globals.css -o .tailwind-debug.css",
+        "prepare": "node -e \"process.env.CI||require('child_process').execSync('husky',{stdio:'inherit'})\""
+    },
+    "dependencies": {
+        "@radix-ui/react-slot": "^1.5.0",
+        "@vercel/analytics": "^2.0.1",
+        "@vercel/speed-insights": "^2.1.1",
+        "class-variance-authority": "^0.7.1",
+        "clsx": "^2.1.1",
+        "next": "^16.4.6",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "tailwind-merge": "^3.7.1",
+        "tw-animate-css": "^1.4.0"
+    },
+    "devDependencies": {
+        "@tailwindcss/cli": "^4.3.5",
+        "@tailwindcss/postcss": "^4.3.5",
+        "@types/node": "^26.6.11",
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.3.0",
+        "babel-plugin-react-compiler": "^1.0.0",
+        "eslint": "^10.16.0",
+        "eslint-config-next": "^16.4.6",
+        "eslint-plugin-better-tailwindcss": "^4.11.0",
+        "husky": "^9.1.7",
+        "lint-staged": "^17.6.3",
+        "prettier": "^3.10.1",
+        "prettier-plugin-tailwindcss": "^0.8.1",
+        "tailwindcss": "^4.3.5",
+        "typescript": "^6.0.3"
+    },
+    "lint-staged": {
+        "*.{js,jsx,ts,tsx}": [
+            "eslint --fix"
+        ]
+    }
+}
