@@ -219,7 +219,11 @@ George creates a Vercel account with the `geomatta` GitHub login and signs in. C
 - Import `geomatta/inspo-library` into that personal Vercel account. Production branch: `main`.
 - `develop` gets a stable preview domain (a branch domain), used to review everything before production.
 - Every PR gets an automatic preview deployment, linked on the PR.
-- Before using the Vercel MCP or CLI, check which account and team it is logged into. It may be connected to a work account; it must point at George's personal account for this project.
+- The Vercel MCP on George's machine is logged into a work account. Never use it for this project.
+- Order: after phase 1 (the gallery builds locally), George imports the repo in the Vercel dashboard of the personal account. Then the settings above are applied, by George in the dashboard or by Claude with the Vercel CLI using a personal-account token kept for this repo only (never change the global Vercel login).
+- Until `main` exists, the production branch is the default branch `develop`. When `main` is created, Claude makes the switches itself with the Vercel CLI or API (personal-account token): production branch to `main`, a stable branch domain for `develop`, PR previews on. Claude also sets `main` as the GitHub default branch. Report what changed with the resulting URLs.
+- Web Analytics (approved by George): add `@vercel/analytics` to the gallery and render `<Analytics />` from `@vercel/analytics/next` in the root layout (`src/app/layout.tsx`). Enable Web Analytics on the project in the Vercel dashboard. Gallery only, never inside a component. Check after the first deploy that page views show up (content blockers can hide them).
+- Speed Insights (approved by George): add `@vercel/speed-insights` to the gallery and render `<SpeedInsights />` from `@vercel/speed-insights/next` in the same root layout, next to `<Analytics />`. Enable Speed Insights on the project in the Vercel dashboard. Gallery only, never inside a component. Check after the first deploy that metrics arrive.
 - geostudio has no site to deploy.
 
 ## Phases
