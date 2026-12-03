@@ -1,0 +1,13 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import './theme.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+    body {
+        background-color: var(--color-surface);
+        color: var(--color-foreground);
+        font-family: var(--font-sans);
+    }
+}

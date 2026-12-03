@@ -1,0 +1,66 @@
+@theme {
+    /* Reset every Tailwind default namespace: only tokens below exist. */
+    --color-*: initial;
+    --font-*: initial;
+    --font-weight-*: initial;
+    --text-*: initial;
+    --leading-*: initial;
+    --tracking-*: initial;
+    --shadow-*: initial;
+    --radius-*: initial;
+    --ease-*: initial;
+    --animate-*: initial;
+    --breakpoint-*: initial;
+    --container-*: initial;
+
+    /* Breakpoints, mobile-first */
+    --breakpoint-tablet: 1024px;
+    --breakpoint-desktop: 1440px;
+
+    /* Colours, by role */
+    --color-surface: #ffffff;
+    --color-surface-raised: #f6f6f7;
+    --color-foreground: #111113;
+    --color-muted: #62626b;
+    --color-border: #e2e2e6;
+    --color-accent: #4f46e5;
+    --color-accent-foreground: #ffffff;
+    --color-transparent: transparent;
+    --color-current: currentColor;
+
+    /* Typography */
+    --font-sans: ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, 'SFMono-Regular', monospace;
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --text-sm: 0.875rem;
+    --text-sm--line-height: 1.25rem;
+    --text-base: 1rem;
+    --text-base--line-height: 1.5rem;
+    --text-lg: 1.25rem;
+    --text-lg--line-height: 1.75rem;
+    --text-xl: 1.75rem;
+    --text-xl--line-height: 2.25rem;
+    --text-2xl: 2.5rem;
+    --text-2xl--line-height: 3rem;
+    --tracking-tight: -0.02em;
+
+    /* Shape, depth, motion */
+    --radius-card: 0.75rem;
+    --radius-control: 0.5rem;
+    --radius-pill: 9999px;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 12px rgb(0 0 0 / 0.06);
+    --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Dark theme overrides the role tokens. */
+.dark {
+    --color-surface: #0c0c0e;
+    --color-surface-raised: #17171a;
+    --color-foreground: #f4f4f5;
+    --color-muted: #a1a1aa;
+    --color-border: #2a2a30;
+    --color-accent: #818cf8;
+    --color-accent-foreground: #0c0c0e;
+}
