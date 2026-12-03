@@ -1,0 +1,328 @@
+/*
+ * MeetingRooms: a floor-plan picker on a blueprint card.
+ * Scoped by [data-meeting-rooms]. base-select rules sit inside @supports;
+ * other browsers keep a native select.
+ *
+ * Public variables (all optional):
+ *   --meeting-rooms-bg, -fg, -grid, -free, -free-text, -busy, -busy-text,
+ *   -plan-bg, -plan-line, -room-line, -pick-bg, -pick-fg, -pick-text,
+ *   -radius, -padding, -font, -open-duration, -open-ease
+ */
+
+[data-meeting-rooms] {
+    --mr-bg: var(--meeting-rooms-bg, oklch(0.37 0.1 255));
+    --mr-fg: var(--meeting-rooms-fg, oklch(0.97 0.01 255));
+    --mr-grid: var(--meeting-rooms-grid, oklch(1 0 0 / 0.07));
+    --mr-free: var(--meeting-rooms-free, oklch(0.8 0.16 150));
+    --mr-free-text: var(--meeting-rooms-free-text, oklch(0.84 0.15 150));
+    --mr-busy: var(--meeting-rooms-busy, oklch(0.7 0.17 25));
+    --mr-busy-text: var(--meeting-rooms-busy-text, oklch(0.8 0.14 25));
+    --mr-plan-bg: var(--meeting-rooms-plan-bg, oklch(0.33 0.1 255));
+    --mr-plan-line: var(--meeting-rooms-plan-line, oklch(0.97 0.01 255 / 0.9));
+    --mr-room-line: var(--meeting-rooms-room-line, oklch(0.97 0.01 255 / 0.55));
+    --mr-pick-bg: var(--meeting-rooms-pick-bg, oklch(0.82 0.15 72 / 0.92));
+    --mr-pick-fg: var(--meeting-rooms-pick-fg, oklch(0.2 0.03 60));
+    --mr-pick-text: var(--meeting-rooms-pick-text, oklch(0.32 0.1 150));
+    --mr-radius: var(--meeting-rooms-radius, 20px);
+    --mr-padding: var(--meeting-rooms-padding, 20px);
+    --mr-font: var(--meeting-rooms-font, system-ui, -apple-system, 'Segoe UI', sans-serif);
+    --mr-open-duration: var(--meeting-rooms-open-duration, 440ms);
+    --mr-open-ease: var(--meeting-rooms-open-ease, cubic-bezier(0.2, 0.9, 0.25, 1));
+
+    position: relative;
+    box-sizing: border-box;
+    padding: var(--mr-padding);
+    border-radius: var(--mr-radius);
+    background:
+        linear-gradient(var(--mr-grid) 1px, transparent 1px) 0 0 / 16px 16px,
+        linear-gradient(90deg, var(--mr-grid) 1px, transparent 1px) 0 0 / 16px 16px,
+        var(--mr-bg);
+    color: var(--mr-fg);
+    font: 400 15px / 1.5 var(--mr-font);
+    box-shadow:
+        oklch(0 0 0 / 0.05) 0 1px 2px,
+        oklch(0.3 0.03 60 / 0.1) 0 14px 34px;
+    -webkit-font-smoothing: antialiased;
+}
+
+[data-meeting-rooms] *,
+[data-meeting-rooms] *::before,
+[data-meeting-rooms] *::after {
+    box-sizing: border-box;
+}
+
+[data-meeting-rooms] [data-part='head'] {
+    margin-block-end: 12px;
+}
+
+[data-meeting-rooms] h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+}
+
+[data-meeting-rooms] [data-part='sub'] {
+    margin: 2px 0 0;
+    font-size: 13px;
+    opacity: 0.75;
+}
+
+/* Status text and legend */
+[data-meeting-rooms] [data-part='st'] {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--mr-free-text);
+}
+
+[data-meeting-rooms] [data-part='legend'] {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 12px 0 0;
+    font-size: 12px;
+    opacity: 0.8;
+}
+
+[data-meeting-rooms] [data-part='dot'] {
+    inline-size: 8px;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+}
+
+[data-meeting-rooms] [data-part='dot'][data-kind='free'] {
+    background: var(--mr-free);
+}
+
+[data-meeting-rooms] [data-part='dot'][data-kind='busy'] {
+    margin-inline-start: 10px;
+    background: var(--mr-busy);
+}
+
+/* Fallback (no base-select): the select is native, text reads in one line. */
+@supports not (appearance: base-select) {
+    [data-meeting-rooms] [data-part='plan'] {
+        inline-size: 100%;
+        min-block-size: 2.75rem;
+        padding-inline: 0.5rem;
+    }
+}
+
+@supports (appearance: base-select) {
+    [data-meeting-rooms] select,
+    [data-meeting-rooms] select::picker(select) {
+        appearance: base-select;
+    }
+
+    [data-meeting-rooms] select {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    [data-meeting-rooms] select > button {
+        display: contents;
+    }
+
+    [data-meeting-rooms] select option {
+        min-inline-size: 0;
+        min-block-size: 0;
+        padding: 0;
+        outline: none;
+        cursor: pointer;
+    }
+
+    [data-meeting-rooms] select option::checkmark {
+        display: none;
+    }
+
+    /* Closed control */
+    [data-meeting-rooms] [data-part='plan'] {
+        display: flex;
+        align-items: center;
+        inline-size: 100%;
+        min-block-size: 44px;
+        padding: 10px 12px;
+        border: 1px solid oklch(1 0 0 / 0.35);
+        border-radius: 10px;
+        background: oklch(1 0 0 / 0.08);
+    }
+
+    [data-meeting-rooms] [data-part='plan']:hover {
+        background: oklch(1 0 0 / 0.14);
+    }
+
+    [data-meeting-rooms] [data-part='plan']:focus-visible {
+        outline: 2px solid var(--mr-fg);
+        outline-offset: 2px;
+    }
+
+    [data-meeting-rooms] [data-part='plan']::picker-icon {
+        content: '\25be';
+        margin-inline-start: auto;
+        opacity: 0.7;
+    }
+
+    [data-meeting-rooms] [data-part='plan'] selectedcontent {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        flex: 1 1 0%;
+    }
+
+    [data-meeting-rooms] [data-part='plan'] selectedcontent [data-part='nm'] {
+        font-weight: 700;
+    }
+
+    [data-meeting-rooms] [data-part='plan'] selectedcontent [data-part='cap'] {
+        font-size: 12px;
+        opacity: 0.7;
+    }
+
+    [data-meeting-rooms] [data-part='plan'] selectedcontent [data-part='st'] {
+        margin-inline-start: auto;
+        padding-inline-end: 10px;
+    }
+
+    /* Open picker: the floor plan */
+    [data-meeting-rooms] [data-part='plan']::picker(select) {
+        inline-size: min(340px, 100vw - 24px);
+        block-size: 230px;
+        margin-block: 10px;
+        padding: 0;
+        overflow: visible;
+        border: 3px solid var(--mr-plan-line);
+        border-radius: 4px;
+        background:
+            linear-gradient(var(--mr-grid) 1px, transparent 1px) 0 0 / 12px 12px,
+            linear-gradient(90deg, var(--mr-grid) 1px, transparent 1px) 0 0 / 12px 12px,
+            var(--mr-plan-bg);
+        color: var(--mr-fg);
+        font: 400 12px / 1.2 system-ui, sans-serif;
+        box-shadow: oklch(0.1 0.05 255 / 0.45) 0 22px 46px;
+        clip-path: inset(50% round 4px);
+        scale: 0.9;
+        opacity: 0;
+        transition:
+            clip-path var(--mr-open-duration) var(--mr-open-ease),
+            scale var(--mr-open-duration) var(--mr-open-ease),
+            opacity 200ms,
+            display var(--mr-open-duration) allow-discrete,
+            overlay var(--mr-open-duration) allow-discrete;
+    }
+
+    [data-meeting-rooms] [data-part='plan']:open::picker(select) {
+        clip-path: inset(-90px round 4px);
+        scale: 1;
+        opacity: 1;
+    }
+
+    @starting-style {
+        [data-meeting-rooms] [data-part='plan']:open::picker(select) {
+            clip-path: inset(50% round 4px);
+            scale: 0.9;
+            opacity: 0;
+        }
+    }
+
+    [data-meeting-rooms] [data-part='plan']:open option {
+        animation: meeting-rooms-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1)
+            calc(0.12s + 0.04s * var(--meeting-rooms-i)) backwards;
+    }
+
+    /* A room on the plan */
+    [data-meeting-rooms] [data-part='plan'] option {
+        position: absolute;
+        left: var(--meeting-rooms-x);
+        top: var(--meeting-rooms-y);
+        inline-size: var(--meeting-rooms-w);
+        block-size: var(--meeting-rooms-h);
+        display: grid;
+        align-content: start;
+        gap: 2px;
+        padding: 8px 9px;
+        border: 1.5px solid var(--mr-room-line);
+        background: none;
+        transition: background-color 150ms;
+    }
+
+    [data-meeting-rooms] [data-part='plan'] option [data-part='nm'] {
+        font-weight: 700;
+        font-size: 13px;
+    }
+
+    [data-meeting-rooms] [data-part='plan'] option [data-part='cap'] {
+        opacity: 0.7;
+    }
+
+    [data-meeting-rooms] [data-part='plan'] option [data-part='st'] {
+        margin-block-start: auto;
+        text-wrap: balance;
+    }
+
+    [data-meeting-rooms] [data-part='plan'] option:is(:hover, :focus-visible):not(:disabled) {
+        background: oklch(1 0 0 / 0.12);
+    }
+
+    /* Busy: hatched, cannot be picked */
+    [data-meeting-rooms] [data-part='plan'] option:disabled {
+        background: repeating-linear-gradient(
+            -45deg,
+            oklch(0.7 0.17 25 / 0.22) 0 6px,
+            transparent 6px 12px
+        );
+        cursor: not-allowed;
+    }
+
+    [data-meeting-rooms] [data-part='plan'] option:disabled [data-part='st'] {
+        color: var(--mr-busy-text);
+    }
+
+    /* Picked */
+    [data-meeting-rooms] [data-part='plan'] option:checked,
+    [data-meeting-rooms] [data-part='plan'] option:checked:is(:hover, :focus-visible) {
+        background: var(--mr-pick-bg);
+        color: var(--mr-pick-fg);
+    }
+
+    [data-meeting-rooms] [data-part='plan'] option:checked [data-part='st'] {
+        color: var(--mr-pick-text);
+    }
+}
+
+@keyframes meeting-rooms-in {
+    0% {
+        opacity: 0;
+        scale: 0.92;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-meeting-rooms] [data-part='plan']::picker(select) {
+        transition: none;
+    }
+
+    [data-meeting-rooms] [data-part='plan']:open option {
+        animation: none;
+    }
+}
+
+@media (forced-colors: active) {
+    [data-meeting-rooms] {
+        border: 1px solid CanvasText;
+    }
+
+    [data-meeting-rooms] [data-part='plan'] option:disabled {
+        color: GrayText;
+    }
+
+    [data-meeting-rooms] [data-part='plan'] option:checked {
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+    }
+
+    [data-meeting-rooms] [data-part='plan']:focus-visible {
+        outline-color: Highlight;
+    }
+}

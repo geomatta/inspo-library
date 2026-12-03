@@ -1,0 +1,482 @@
+/*
+ * Plans: billing plans card with a currency select (customizable select).
+ * Own implementation. Look measured from the source pen
+ * https://codepen.io/Maseone/pen/01a22332-7bc9-7302-aea6-b860cb87e6f9 (card "Plans").
+ *
+ * Everything that needs `appearance: base-select` sits inside @supports; other
+ * browsers keep a normal native select. Restyle through the --plans-* tokens
+ * below (set them on the root with the `style` prop).
+ */
+
+[data-plans] {
+    --plans-font: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --plans-ink: oklch(0.24 0.01 260);
+    --plans-muted: oklch(0.5 0.01 260);
+    --plans-card-bg: oklch(1 0 0);
+    --plans-card-border: oklch(0.24 0.01 260 / 0.08);
+    --plans-card-radius: 18px;
+    --plans-card-padding: 20px;
+    --plans-card-shadow:
+        oklch(0 0 0 / 0.04) 0 1px 2px,
+        oklch(0.3 0.02 260 / 0.07) 0 12px 32px;
+    --plans-control-bg: oklch(1 0 0);
+    --plans-control-line: oklch(0.24 0.01 260 / 0.16);
+    --plans-control-radius: 12px;
+    --plans-control-height: 42px;
+    --plans-picker-bg: oklch(1 0 0);
+    --plans-hover: oklch(0.24 0.01 260 / 0.06);
+    --plans-ico-bg: oklch(0.24 0.01 260 / 0.07);
+    --plans-focus: oklch(0.55 0.17 255);
+    --plans-tier-bg: oklch(0.97 0.005 85);
+    --plans-tier-radius: 12px;
+    --plans-best-bg: oklch(0.24 0.01 260);
+    --plans-best-ink: oklch(0.98 0 0);
+    --plans-best-muted: oklch(0.78 0.01 260);
+    --plans-hint-ink: oklch(0.52 0.01 260);
+    --plans-hint-font: 'Gochi Hand', 'Comic Sans MS', cursive;
+    --plans-settle-duration: 420ms;
+    --plans-hop-duration: 320ms;
+}
+
+/* ---- Shared card and select base (measured from the source card) ---- */
+
+[data-plans] {
+    position: relative;
+    box-sizing: border-box;
+    padding: var(--plans-card-padding);
+    color: var(--plans-ink);
+    font: 400 15px / 1.5 var(--plans-font);
+    text-align: start;
+    background: var(--plans-card-bg);
+    border: 1px solid var(--plans-card-border);
+    border-radius: var(--plans-card-radius);
+    box-shadow: var(--plans-card-shadow);
+    -webkit-font-smoothing: antialiased;
+}
+
+[data-plans] *,
+[data-plans] *::before,
+[data-plans] *::after {
+    box-sizing: border-box;
+}
+
+[data-plans] h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+}
+
+[data-plans] [data-part='head'] {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-block-end: 16px;
+}
+
+[data-plans] [data-part='sub'],
+[data-plans] [data-part='note'] {
+    margin: 2px 0 0;
+    color: var(--plans-muted);
+    font-size: 13px;
+}
+
+/* Fallback: browsers without base-select show a plain native select. */
+[data-plans] [data-part='select'] {
+    min-block-size: var(--plans-control-height);
+    padding-inline: 12px;
+    color: var(--plans-ink);
+    font: inherit;
+    background: var(--plans-control-bg);
+    border: 1px solid var(--plans-control-line);
+    border-radius: var(--plans-control-radius);
+}
+
+[data-plans] [data-part='sep'] {
+    white-space: pre;
+}
+
+/* Touch: tap targets are at least 44px. */
+@media (pointer: coarse) {
+    [data-plans] [data-part='select'] {
+        min-block-size: max(var(--plans-control-height), 44px);
+    }
+}
+
+/* Handwritten hint */
+[data-plans] [data-part='hint'] {
+    position: absolute;
+    z-index: 2;
+    margin: 0;
+    color: var(--plans-hint-ink);
+    font: 400 clamp(21px, 3.2vmin, 26px) / 1 var(--plans-hint-font);
+    white-space: nowrap;
+    pointer-events: none;
+    transition:
+        opacity 500ms,
+        translate 500ms;
+}
+
+[data-plans] [data-part='hint'] svg {
+    position: absolute;
+    overflow: visible;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2.2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation: plans-bob 2.4s ease-in-out infinite;
+}
+
+[data-plans] [data-part='hint'] path {
+    vector-effect: non-scaling-stroke;
+}
+
+[data-plans] [data-part='hint-label'] {
+    display: inline-block;
+    rotate: var(--tilt, -4deg);
+}
+
+@keyframes plans-bob {
+    50% {
+        translate: var(--bob, 0 -4px);
+    }
+}
+
+@keyframes plans-in {
+    0% {
+        opacity: 0;
+        translate: 0 -4px;
+    }
+}
+
+@supports (appearance: base-select) {
+    [data-plans] [data-part='select'],
+    [data-plans] [data-part='select']::picker(select) {
+        appearance: base-select;
+    }
+
+    [data-plans] [data-part='sep'] {
+        display: none;
+    }
+
+    [data-plans] [data-part='select'] {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-block-size: var(--plans-control-height);
+        padding: 5px 12px 5px 7px;
+        color: var(--plans-ink);
+        font: inherit;
+        line-height: 1.25;
+        cursor: pointer;
+        background: var(--plans-control-bg);
+        border: 1px solid var(--plans-control-line);
+        border-radius: var(--plans-control-radius);
+        box-shadow: oklch(0 0 0 / 0.06) 0 1px 2px;
+        transition:
+            border-color 150ms,
+            box-shadow 150ms,
+            background-color 250ms,
+            color 250ms;
+    }
+
+    [data-plans] [data-part='select']:hover {
+        border-color: color-mix(in oklch, var(--plans-control-line), currentcolor 25%);
+    }
+
+    [data-plans] [data-part='select']:focus-visible {
+        outline: 2px solid var(--plans-focus);
+        outline-offset: 2px;
+    }
+
+    [data-plans] [data-part='select']:open {
+        box-shadow: 0 0 0 4px color-mix(in oklch, var(--plans-focus) 18%, transparent);
+    }
+
+    [data-plans] [data-part='select'] > button {
+        display: contents;
+    }
+
+    [data-plans] [data-part='select'] selectedcontent {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        min-inline-size: 0;
+    }
+
+    [data-plans] selectedcontent [data-part='desc'] {
+        display: none;
+    }
+
+    [data-plans] [data-part='select']::picker-icon {
+        content: '';
+        inline-size: 10px;
+        block-size: 6px;
+        margin-inline-start: auto;
+        background: currentcolor;
+        opacity: 0.5;
+        mask: url('./assets/chevron.svg') center / contain no-repeat;
+        transition: rotate 300ms cubic-bezier(0.3, 1.5, 0.5, 1);
+    }
+
+    [data-plans] [data-part='select']:open::picker-icon {
+        rotate: 180deg;
+    }
+
+    [data-plans] [data-part='select']::picker(select) {
+        margin-block: 6px;
+        padding: 5px;
+        color: var(--plans-ink);
+        background: var(--plans-picker-bg);
+        border: 1px solid oklch(0.24 0.01 260 / 0.1);
+        border-radius: calc(var(--plans-control-radius) + 3px);
+        box-shadow:
+            oklch(0.2 0.02 260 / 0.18) 0 14px 36px,
+            oklch(0.2 0.02 260 / 0.08) 0 2px 6px;
+        opacity: 0;
+        translate: 0 -6px;
+        scale: 0.96;
+        transform-origin: 50% 0;
+        transition:
+            opacity 160ms,
+            translate 260ms cubic-bezier(0.2, 1.2, 0.4, 1),
+            scale 260ms cubic-bezier(0.2, 1.2, 0.4, 1),
+            display 260ms allow-discrete,
+            overlay 260ms allow-discrete;
+    }
+
+    [data-plans] [data-part='select']:open::picker(select) {
+        opacity: 1;
+        translate: 0;
+        scale: 1;
+    }
+
+    @starting-style {
+        [data-plans] [data-part='select']:open::picker(select) {
+            opacity: 0;
+            translate: 0 -6px;
+            scale: 0.96;
+        }
+    }
+
+    [data-plans] [data-part='select'] option {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-block-size: 40px;
+        padding: 6px 30px 6px 7px;
+        cursor: pointer;
+        border-radius: calc(var(--plans-control-radius) - 3px);
+        outline: none;
+        transition: background-color 120ms;
+    }
+
+    [data-plans] [data-part='select']:open option {
+        animation: 280ms cubic-bezier(0.2, 0.9, 0.3, 1) calc(0.024s * var(--i, 0)) 1 normal backwards
+            running plans-in;
+    }
+
+    [data-plans] [data-part='select'] option:hover,
+    [data-plans] [data-part='select'] option:focus-visible {
+        background: var(--plans-hover);
+    }
+
+    [data-plans] [data-part='select'] option:checked {
+        font-weight: 600;
+    }
+
+    [data-plans] [data-part='select'] option::checkmark {
+        position: absolute;
+        inset-inline-end: 10px;
+        color: var(--plans-focus);
+        font-weight: 700;
+    }
+
+    [data-plans] [data-part='ico'] {
+        display: grid;
+        flex: 0 0 auto;
+        place-items: center;
+        inline-size: 28px;
+        aspect-ratio: 1 / 1;
+        font: 600 13px / 1 system-ui, sans-serif;
+        font-style: normal;
+        background: var(--plans-ico-bg);
+        border-radius: 50%;
+    }
+
+    [data-plans] [data-part='txt'] {
+        display: grid;
+        min-inline-size: 0;
+    }
+
+    [data-plans] [data-part='desc'] {
+        font-size: 12px;
+        font-weight: 400;
+        opacity: 0.6;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-plans] [data-part='select']::picker(select),
+    [data-plans] [data-part='select']::picker-icon,
+    [data-plans] [data-part='hint'] {
+        transition: none;
+    }
+
+    [data-plans] [data-part='select']:open option,
+    [data-plans] [data-part='hint'] svg {
+        animation: none;
+    }
+}
+
+@media (forced-colors: active) {
+    [data-plans] {
+        border-color: CanvasText;
+    }
+
+    [data-plans] [data-part='select'],
+    [data-plans] [data-part='select']::picker(select) {
+        color: CanvasText;
+        background: Canvas;
+        border-color: CanvasText;
+    }
+
+    [data-plans] [data-part='select'] option:checked,
+    [data-plans] [data-part='select'] option:hover {
+        color: HighlightText;
+        background: Highlight;
+        forced-color-adjust: none;
+    }
+
+    [data-plans] [data-part='ico'] {
+        border: 1px solid CanvasText;
+    }
+}
+
+/* ---- Plans specifics ---- */
+
+[data-plans] [data-part='tiers'] {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+[data-plans] [data-part='tier'] {
+    display: grid;
+    grid-template: 'name price' 'seat price' / 1fr auto;
+    align-items: center;
+    column-gap: 12px;
+    padding: 12px 14px;
+    background: var(--plans-tier-bg);
+    border-radius: var(--plans-tier-radius);
+}
+
+[data-plans] [data-part='tier'] b {
+    grid-area: name;
+    font-weight: 600;
+}
+
+[data-plans] [data-part='seat'] {
+    grid-area: seat;
+    color: var(--plans-muted);
+    font-size: 13px;
+}
+
+[data-plans] [data-part='price'] {
+    grid-area: price;
+    font-family: system-ui, sans-serif;
+    font-size: 22px;
+    font-style: normal;
+    font-variant: tabular-nums;
+    font-weight: 650;
+    line-height: 1;
+    letter-spacing: -0.02em;
+}
+
+/* One amount per currency inside each price. The reactive rules show the chosen one. */
+[data-plans] [data-part='amount'] {
+    display: none;
+}
+
+/* Before the runtime starts (no script), show the default currency. */
+[data-plans]:not([data-ready]) [data-part='amount'][data-default] {
+    display: inline;
+}
+
+[data-plans] [data-part='tier'][data-best] {
+    color: var(--plans-best-ink);
+    background: var(--plans-best-bg);
+}
+
+[data-plans] [data-part='tier'][data-best] [data-part='seat'] {
+    color: var(--plans-best-muted);
+}
+
+[data-plans] [data-part='note'] {
+    margin-block-start: 12px;
+}
+
+@keyframes plans-settle {
+    0% {
+        opacity: 0;
+        translate: 0 -8px;
+    }
+}
+
+@keyframes plans-hop {
+    0% {
+        opacity: 0.2;
+        translate: 0 7px;
+    }
+}
+
+/* Currency control: the closed select shows the symbol and the code only. */
+@supports (appearance: base-select) {
+    [data-plans] selectedcontent [data-part='name'] {
+        display: none;
+    }
+
+    [data-plans] selectedcontent [data-part='desc'] {
+        display: block;
+        font-size: inherit;
+        font-weight: 600;
+        opacity: 1;
+    }
+
+    [data-plans] [data-part='ico'] {
+        font-size: 14px;
+    }
+}
+
+/* Hint: "pick a currency" */
+[data-plans] [data-part='hint'] {
+    --bob: 3px 0;
+    --tilt: -2deg;
+    inset: 10px 136px auto auto;
+}
+
+[data-plans] [data-part='hint'] svg {
+    inset: 2px -24px auto auto;
+    block-size: 18px;
+    rotate: 78deg;
+}
+
+@media (width < 480px) {
+    [data-plans] [data-part='hint'] {
+        inset-block-start: 4px;
+        font-size: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-plans] [data-part='price'],
+    [data-plans] selectedcontent {
+        animation: none !important;
+    }
+}

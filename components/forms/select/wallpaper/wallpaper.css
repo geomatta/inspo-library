@@ -1,0 +1,466 @@
+/*
+ * Wallpaper: a phone lock screen plus a customizable select whose list is a
+ * swipeable cover-flow. Scoped by [data-wallpaper]. base-select rules live
+ * inside @supports; other browsers get a plain native select.
+ *
+ * Variables (set on the root): --wallpaper-bg, -fg, -border, -field, -field-hover,
+ * -focus, -picker-bg, -picker-border, -hint, -radius, -radius-field, -radius-picker,
+ * -font-hint, -swap-duration, -open-duration, -open-ease, -phone-width.
+ *
+ * Cover colours are not tokens: each cover carries its own `art` object, written to
+ * the registered properties --wallpaper-w1..h2, x1..y2, c1..c4, ang (see @property).
+ */
+
+@property --wallpaper-c1 {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: oklch(40% 0 0);
+}
+
+@property --wallpaper-c2 {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: oklch(40% 0 0);
+}
+
+@property --wallpaper-c3 {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: oklch(40% 0 0);
+}
+
+@property --wallpaper-c4 {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: oklch(40% 0 0);
+}
+
+@property --wallpaper-x1 {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 50%;
+}
+
+@property --wallpaper-y1 {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 50%;
+}
+
+@property --wallpaper-w1 {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 50%;
+}
+
+@property --wallpaper-h1 {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 50%;
+}
+
+@property --wallpaper-x2 {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 50%;
+}
+
+@property --wallpaper-y2 {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 50%;
+}
+
+@property --wallpaper-w2 {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 50%;
+}
+
+@property --wallpaper-h2 {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 50%;
+}
+
+@property --wallpaper-ang {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 180deg;
+}
+
+[data-wallpaper] {
+    --wp-bg: var(--wallpaper-bg, oklch(0.24 0.02 265));
+    --wp-fg: var(--wallpaper-fg, oklch(0.95 0.005 265));
+    --wp-border: var(--wallpaper-border, oklch(1 0 0 / 0.08));
+    --wp-field: var(--wallpaper-field, oklch(1 0 0 / 0.06));
+    --wp-field-hover: var(--wallpaper-field-hover, oklch(1 0 0 / 0.1));
+    --wp-field-border: var(--wallpaper-field-border, oklch(1 0 0 / 0.14));
+    --wp-focus: var(--wallpaper-focus, oklch(0.85 0.1 250));
+    --wp-picker-bg: var(--wallpaper-picker-bg, oklch(0.15 0.012 265 / 0.92));
+    --wp-picker-border: var(--wallpaper-picker-border, oklch(1 0 0 / 0.12));
+    --wp-hint: var(--wallpaper-hint, oklch(75% 0.02 265));
+    --wp-radius: var(--wallpaper-radius, 20px);
+    --wp-radius-field: var(--wallpaper-radius-field, 14px);
+    --wp-radius-picker: var(--wallpaper-radius-picker, 22px);
+    --wp-font-hint: var(--wallpaper-font-hint, 'Gochi Hand', 'Comic Sans MS', cursive);
+    --wp-swap-duration: var(--wallpaper-swap-duration, 700ms);
+    --wp-open-duration: var(--wallpaper-open-duration, 320ms);
+    --wp-open-ease: var(--wallpaper-open-ease, cubic-bezier(0.2, 1.1, 0.4, 1));
+    --wp-phone-width: var(--wallpaper-phone-width, 150px);
+
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 20px;
+    box-sizing: border-box;
+    padding: 20px;
+    color: var(--wp-fg);
+    font: 400 15px / 1.5 system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color-scheme: dark;
+    background: var(--wp-bg);
+    border: 1px solid var(--wp-border);
+    border-radius: var(--wp-radius);
+    box-shadow: none;
+    -webkit-font-smoothing: antialiased;
+}
+
+[data-wallpaper] *,
+[data-wallpaper] *::before,
+[data-wallpaper] *::after {
+    box-sizing: border-box;
+}
+
+/* Cover art and the live lock screen share one recipe. */
+[data-wallpaper] [data-part='art'],
+[data-wallpaper] [data-part='lock'] {
+    background:
+        radial-gradient(
+            var(--wallpaper-w1) var(--wallpaper-h1) at var(--wallpaper-x1) var(--wallpaper-y1),
+            var(--wallpaper-c1),
+            transparent
+        ),
+        radial-gradient(
+            var(--wallpaper-w2) var(--wallpaper-h2) at var(--wallpaper-x2) var(--wallpaper-y2),
+            var(--wallpaper-c2),
+            transparent
+        ),
+        linear-gradient(var(--wallpaper-ang), var(--wallpaper-c3), var(--wallpaper-c4));
+}
+
+[data-wallpaper] [data-part='art'] {
+    display: block;
+}
+
+[data-wallpaper] [data-part='lock'] {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    inline-size: var(--wp-phone-width);
+    aspect-ratio: 9 / 18;
+    padding-block-start: 28px;
+    color: oklch(1 0 0);
+    border: 5px solid oklch(0.12 0 0);
+    border-radius: 28px;
+    text-shadow: oklch(0 0 0 / 0.3) 0 1px 8px;
+    box-shadow: oklch(0 0 0 / 0.4) 0 16px 34px;
+    transition:
+        --wallpaper-c1 var(--wp-swap-duration) cubic-bezier(0.4, 0, 0.2, 1),
+        --wallpaper-c2 var(--wp-swap-duration),
+        --wallpaper-c3 var(--wp-swap-duration),
+        --wallpaper-c4 var(--wp-swap-duration),
+        --wallpaper-x1 var(--wp-swap-duration),
+        --wallpaper-y1 var(--wp-swap-duration),
+        --wallpaper-w1 var(--wp-swap-duration),
+        --wallpaper-h1 var(--wp-swap-duration),
+        --wallpaper-x2 var(--wp-swap-duration),
+        --wallpaper-y2 var(--wp-swap-duration),
+        --wallpaper-w2 var(--wp-swap-duration),
+        --wallpaper-h2 var(--wp-swap-duration),
+        --wallpaper-ang var(--wp-swap-duration);
+}
+
+[data-wallpaper] [data-part='time'] {
+    margin: 0;
+    font: 600 38px / 1 system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+}
+
+[data-wallpaper] [data-part='date'] {
+    margin: 4px 0 0;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+[data-wallpaper] [data-part='side'] {
+    position: relative;
+    min-inline-size: 0;
+}
+
+[data-wallpaper] [data-part='head'] {
+    margin-block-end: 14px;
+}
+
+[data-wallpaper] h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+}
+
+[data-wallpaper] [data-part='sub'] {
+    margin: 2px 0 0;
+    font-size: 13px;
+    opacity: 0.65;
+}
+
+/* Handwritten hint */
+[data-wallpaper] [data-part='hint'] {
+    position: absolute;
+    inset: calc(100% + 26px) 6px auto auto;
+    z-index: 2;
+    margin: 0;
+    color: var(--wp-hint);
+    font: 400 clamp(21px, 3.2vmin, 26px) / 1 var(--wp-font-hint);
+    white-space: nowrap;
+    pointer-events: none;
+    transition:
+        opacity 500ms,
+        translate 500ms;
+}
+
+[data-wallpaper] [data-part='hint-label'] {
+    display: inline-block;
+    rotate: -4deg;
+}
+
+[data-wallpaper] [data-part='hint'] svg {
+    position: absolute;
+    inset: -26px 10px auto auto;
+    block-size: 22px;
+    overflow: visible;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2.2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    rotate: -20deg;
+    animation: wallpaper-hint-bob 2.4s ease-in-out infinite;
+}
+
+[data-wallpaper][data-tried='yes'] [data-part='hint'] {
+    opacity: 0;
+    translate: 0 6px;
+}
+
+/* Fallback (no base-select): a plain native select. */
+[data-wallpaper] [data-part='cover'] {
+    inline-size: 100%;
+    min-block-size: 52px;
+    padding: 6px 12px;
+    color: inherit;
+    font: inherit;
+    background: var(--wp-field);
+    border: 1px solid var(--wp-field-border);
+    border-radius: var(--wp-radius-field);
+}
+
+@supports (appearance: base-select) {
+    [data-wallpaper] [data-part='cover'],
+    [data-wallpaper] [data-part='cover']::picker(select) {
+        appearance: base-select;
+    }
+
+    [data-wallpaper] [data-part='cover'] {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 12px 6px 6px;
+        cursor: pointer;
+    }
+
+    [data-wallpaper] [data-part='cover'] > button {
+        display: contents;
+    }
+
+    [data-wallpaper] [data-part='cover']:hover {
+        background: var(--wp-field-hover);
+    }
+
+    [data-wallpaper] [data-part='cover']:focus-visible {
+        outline: var(--wp-focus) solid 2px;
+        outline-offset: 2px;
+    }
+
+    [data-wallpaper] [data-part='cover']::picker-icon {
+        content: '›';
+        margin-inline-start: auto;
+        font-size: 20px;
+        opacity: 0.6;
+        rotate: 90deg;
+        transition: rotate 250ms;
+    }
+
+    [data-wallpaper] [data-part='cover']:open::picker-icon {
+        rotate: 270deg;
+    }
+
+    [data-wallpaper] selectedcontent {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    [data-wallpaper] selectedcontent [data-part='art'] {
+        inline-size: 26px;
+        block-size: 38px;
+        border-radius: 6px;
+    }
+
+    [data-wallpaper] [data-part='cover']::picker(select) {
+        --wp-w: min(560px, calc(100vw - 24px));
+
+        position-area: block-end;
+        position-try-fallbacks: none;
+        box-sizing: border-box;
+        inline-size: var(--wp-w);
+        margin-block: 10px;
+        padding: 16px calc((var(--wp-w) - 112px) / 2);
+        scroll-padding-inline: calc((var(--wp-w) - 112px) / 2);
+        overflow: auto hidden;
+        overscroll-behavior: contain;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        perspective: 700px;
+        background: var(--wp-picker-bg);
+        border: 1px solid var(--wp-picker-border);
+        border-radius: var(--wp-radius-picker);
+        backdrop-filter: blur(16px);
+        box-shadow: oklch(0 0 0 / 0.55) 0 24px 60px;
+        transition:
+            opacity 220ms,
+            translate var(--wp-open-duration) var(--wp-open-ease);
+    }
+
+    [data-wallpaper] [data-part='cover']:open::picker(select) {
+        display: flex;
+    }
+
+    @starting-style {
+        [data-wallpaper] [data-part='cover']:open::picker(select) {
+            opacity: 0;
+            translate: 0 -10px;
+        }
+    }
+
+    [data-wallpaper] option {
+        display: grid;
+        flex: 0 0 auto;
+        justify-items: center;
+        gap: 8px;
+        min-block-size: 0;
+        min-inline-size: 0;
+        inline-size: 112px;
+        padding: 4px 0;
+        font-size: 13px;
+        font-weight: 600;
+        background: none;
+        outline: none;
+        cursor: pointer;
+        scroll-snap-align: center;
+        animation: wallpaper-coverflow linear both;
+        animation-timeline: view(inline 0px);
+    }
+
+    [data-wallpaper] option::checkmark {
+        display: none;
+    }
+
+    [data-wallpaper] option [data-part='art'] {
+        inline-size: 96px;
+        block-size: 140px;
+        border-radius: 12px;
+        box-shadow: oklch(0 0 0 / 0.45) 0 10px 22px;
+        outline: transparent solid 2px;
+        outline-offset: 3px;
+        transition:
+            translate 200ms,
+            outline-color 200ms;
+    }
+
+    [data-wallpaper] option:is(:hover, :focus-visible) [data-part='art'] {
+        translate: 0 -5px;
+    }
+
+    [data-wallpaper] option:checked [data-part='art'] {
+        outline-color: oklch(1 0 0);
+    }
+}
+
+@keyframes wallpaper-coverflow {
+    0% {
+        transform: rotateY(58deg) scale(0.8);
+        opacity: 0.45;
+    }
+    50% {
+        transform: none;
+        opacity: 1;
+    }
+    100% {
+        transform: rotateY(-58deg) scale(0.8);
+        opacity: 0.45;
+    }
+}
+
+@keyframes wallpaper-hint-bob {
+    50% {
+        translate: 0 -4px;
+    }
+}
+
+@media (max-width: 559.98px) {
+    [data-wallpaper] {
+        grid-template-columns: 1fr;
+        justify-items: center;
+    }
+
+    [data-wallpaper] [data-part='side'] {
+        justify-self: stretch;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-wallpaper] [data-part='hint'] svg,
+    [data-wallpaper] option {
+        animation: none;
+    }
+
+    [data-wallpaper] [data-part='lock'],
+    [data-wallpaper] [data-part='cover']::picker(select),
+    [data-wallpaper] [data-part='cover']::picker-icon,
+    [data-wallpaper] [data-part='hint'],
+    [data-wallpaper] option [data-part='art'] {
+        transition: none;
+    }
+}
+
+@media (forced-colors: active) {
+    [data-wallpaper] {
+        border-color: CanvasText;
+    }
+
+    @supports (appearance: base-select) {
+        [data-wallpaper] option:checked [data-part='art'] {
+            outline-color: Highlight;
+        }
+    }
+}
+
+/* Fallback only: the native select keeps the bolder text. */
+@supports not (appearance: base-select) {
+    [data-wallpaper] [data-part='cover'] {
+        font-weight: 600;
+    }
+}

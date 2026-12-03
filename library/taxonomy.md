@@ -2,13 +2,13 @@
 
 Reuse a tag before adding a new one.
 
-## Types
+## Types (an entry can have several)
 
 `component`, `demo`, `article`, `principle`, `site`
 
 ## Area tags
 
-motion, layout, typography, navigation, scroll, 3D, interaction, a11y, performance, mobile
+motion, layout, typography, navigation, scroll, 3D, interaction, a11y, performance, mobile, design-systems, ai-workflows, art-direction, interactive-learning
 
 ## Tech tags
 

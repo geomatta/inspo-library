@@ -1,0 +1,287 @@
+/*
+ * TableBooking: restaurant booking card with a week-strip day picker.
+ * Scoped by [data-table-booking]. The customizable select (appearance:
+ * base-select) sits inside @supports, so other browsers keep a native select.
+ *
+ * Tokens (all optional, set on the instance or an ancestor):
+ *   --table-booking-bg, --table-booking-ink, --table-booking-red,
+ *   --table-booking-radius, --table-booking-font, --table-booking-tile-bg,
+ *   --table-booking-tile-border, --table-booking-tile-radius,
+ *   --table-booking-tile-shadow, --table-booking-picker-bg,
+ *   --table-booking-picker-border, --table-booking-picker-radius,
+ *   --table-booking-picker-shadow, --table-booking-hover, --table-booking-ease,
+ *   --table-booking-reveal-duration
+ */
+
+[data-table-booking] {
+    --tb-bg: var(--table-booking-bg, oklch(1 0 0));
+    --tb-ink: var(--table-booking-ink, oklch(0.22 0.01 260));
+    --tb-red: var(--table-booking-red, oklch(58% 0.2 25));
+    --tb-radius: var(--table-booking-radius, 20px);
+    --tb-font: var(--table-booking-font, system-ui, -apple-system, 'Segoe UI', sans-serif);
+    --tb-tile-bg: var(--table-booking-tile-bg, oklch(1 0 0));
+    --tb-tile-border: var(--table-booking-tile-border, oklch(0.22 0.01 260 / 0.14));
+    --tb-tile-radius: var(--table-booking-tile-radius, 14px);
+    --tb-tile-shadow: var(--table-booking-tile-shadow, oklch(0.22 0.01 260 / 0.1) 0 6px 16px);
+    --tb-tile-shadow-hover: var(--table-booking-tile-shadow-hover, oklch(0.22 0.01 260 / 0.14) 0 10px 22px);
+    --tb-picker-bg: var(--table-booking-picker-bg, oklch(1 0 0));
+    --tb-picker-border: var(--table-booking-picker-border, oklch(0.22 0.01 260 / 0.1));
+    --tb-picker-radius: var(--table-booking-picker-radius, 18px);
+    --tb-picker-shadow: var(--table-booking-picker-shadow, oklch(0.1 0.01 260 / 0.3) 0 20px 44px);
+    --tb-hover: var(--table-booking-hover, oklch(0.22 0.01 260 / 0.06));
+    --tb-reveal: var(--table-booking-reveal-duration, 460ms);
+
+    position: relative;
+    box-sizing: border-box;
+    padding: 20px;
+    border-radius: var(--tb-radius);
+    color: var(--tb-ink);
+    background: var(--tb-bg);
+    font: 400 15px / 1.5 var(--tb-font);
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+}
+
+[data-table-booking] *,
+[data-table-booking] *::before,
+[data-table-booking] *::after {
+    box-sizing: border-box;
+}
+
+[data-table-booking] [data-part='head'] {
+    margin-block-end: 14px;
+}
+
+[data-table-booking] h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+}
+
+[data-table-booking] [data-part='sub'] {
+    margin: 2px 0 0;
+    font-size: 13px;
+    opacity: 0.65;
+}
+
+[data-table-booking] [data-part='booked'] {
+    margin: 16px 0 0;
+    font-size: 15px;
+}
+
+[data-table-booking] [data-part='on'] {
+    font-weight: 650;
+}
+
+[data-table-booking] [data-part='full'] {
+    display: block;
+    font-size: 13px;
+    font-weight: 400;
+    opacity: 0.6;
+}
+
+/* Comma after the date. The date text is written by a reactive rule (reactive.ts). */
+[data-table-booking] [data-part='date']:not(:empty)::after {
+    content: ', ';
+}
+
+/* Used by the reactive rule in reactive.ts: tile and summary fade in when the day changes. */
+@keyframes table-booking-swap-in {
+    0% {
+        opacity: 0;
+        translate: 0 4px;
+    }
+}
+
+/* Fallback (no base-select): a plain native select. */
+[data-table-booking] [data-part='week'] {
+    min-block-size: 44px;
+    padding: 4px 8px;
+    color: inherit;
+    font: inherit;
+    background: var(--tb-tile-bg);
+    border: 1px solid var(--tb-tile-border);
+    border-radius: 8px;
+}
+
+@supports (appearance: base-select) {
+    [data-table-booking] [data-part='week'],
+    [data-table-booking] [data-part='week']::picker(select) {
+        appearance: base-select;
+    }
+
+    /* Closed control: a tear-off calendar tile */
+    [data-table-booking] [data-part='week'] {
+        display: inline-grid;
+        inline-size: 84px;
+        min-block-size: 0;
+        padding: 0;
+        overflow: hidden;
+        color: inherit;
+        font: inherit;
+        background: var(--tb-tile-bg);
+        border: 1px solid var(--tb-tile-border);
+        border-radius: var(--tb-tile-radius);
+        box-shadow: var(--tb-tile-shadow);
+        cursor: pointer;
+        transition:
+            translate 200ms,
+            box-shadow 200ms;
+    }
+
+    [data-table-booking] [data-part='week']:hover {
+        translate: 0 -2px;
+        box-shadow: var(--tb-tile-shadow-hover);
+    }
+
+    [data-table-booking] [data-part='week']:focus-visible {
+        outline: 2px solid var(--tb-red);
+        outline-offset: 3px;
+    }
+
+    [data-table-booking] [data-part='week'] > button {
+        display: contents;
+    }
+
+    [data-table-booking] [data-part='week']::picker-icon {
+        display: none;
+    }
+
+    [data-table-booking] [data-part='week'] selectedcontent,
+    [data-table-booking] [data-part='week'] option {
+        display: grid;
+        justify-items: center;
+    }
+
+    [data-table-booking] [data-part='week'] selectedcontent {
+        inline-size: 100%;
+    }
+
+    [data-table-booking] [data-part='sep'] {
+        display: none;
+    }
+
+    [data-table-booking] [data-part='week'] selectedcontent [data-part='wd'] {
+        justify-self: stretch;
+        padding: 4px 0;
+        color: oklch(1 0 0);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-align: center;
+        background: var(--tb-red);
+    }
+
+    [data-table-booking] [data-part='week'] selectedcontent [data-part='dn'] {
+        padding: 6px 0 8px;
+        font: 750 32px / 1 var(--tb-font);
+        letter-spacing: -0.02em;
+    }
+
+    /* Picker: the week as a strip, revealed by a circle growing from the tile */
+    [data-table-booking] [data-part='week']::picker(select) {
+        position-area: block-end span-inline-end;
+        position-try-fallbacks: none;
+        box-sizing: border-box;
+        inline-size: min(420px, 100vw - 24px);
+        margin-block: 10px;
+        padding: 10px;
+        color: var(--tb-ink);
+        background: var(--tb-picker-bg);
+        border: 1px solid var(--tb-picker-border);
+        border-radius: var(--tb-picker-radius);
+        box-shadow: var(--tb-picker-shadow);
+        clip-path: circle(0 at 40px 0);
+        transition:
+            clip-path var(--tb-reveal) cubic-bezier(0.4, 0, 0.2, 1),
+            display var(--tb-reveal) allow-discrete,
+            overlay var(--tb-reveal) allow-discrete;
+    }
+
+    [data-table-booking] [data-part='week']:open::picker(select) {
+        clip-path: circle(150% at 40px 0);
+    }
+
+    @starting-style {
+        [data-table-booking] [data-part='week']:open::picker(select) {
+            clip-path: circle(0 at 40px 0);
+        }
+    }
+
+    [data-table-booking] [data-part='week'] option {
+        float: left;
+        inline-size: 14.2857%;
+        min-inline-size: 0;
+        min-block-size: 0;
+        padding: 8px 0 10px;
+        background: none;
+        border-radius: 12px;
+        outline: none;
+        cursor: pointer;
+        transition:
+            background-color 120ms,
+            color 120ms;
+    }
+
+    [data-table-booking] [data-part='week'] option::checkmark {
+        display: none;
+    }
+
+    [data-table-booking] [data-part='week'] option [data-part='wd'] {
+        font-size: 11px;
+        font-weight: 600;
+        opacity: 0.55;
+    }
+
+    [data-table-booking] [data-part='week'] option [data-part='dn'] {
+        margin-block-start: 2px;
+        font: 700 20px / 1.1 var(--tb-font);
+    }
+
+    [data-table-booking] [data-part='week'] option:is(:hover, :focus-visible) {
+        background: var(--tb-hover);
+    }
+
+    [data-table-booking] [data-part='week'] option:checked {
+        color: oklch(1 0 0);
+        background: var(--tb-red);
+    }
+
+    [data-table-booking] [data-part='week'] option:checked [data-part='wd'] {
+        opacity: 0.85;
+    }
+
+    @media (pointer: coarse) {
+        [data-table-booking] [data-part='week'] option {
+            min-block-size: 44px;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-table-booking] [data-part='week'],
+    [data-table-booking] [data-part='week']::picker(select),
+    [data-table-booking] [data-part='week'] option {
+        transition: none;
+    }
+}
+
+@media (forced-colors: active) {
+    [data-table-booking] [data-part='week'],
+    [data-table-booking] [data-part='week']::picker(select) {
+        border-color: CanvasText;
+    }
+
+    [data-table-booking] [data-part='week'] selectedcontent [data-part='wd'] {
+        forced-color-adjust: none;
+        color: HighlightText;
+        background: Highlight;
+    }
+
+    [data-table-booking] [data-part='week'] option:checked {
+        forced-color-adjust: none;
+        color: HighlightText;
+        background: Highlight;
+    }
+}

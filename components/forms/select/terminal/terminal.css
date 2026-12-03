@@ -1,0 +1,476 @@
+/*
+ * Terminal: a shell window whose "--to <env>" word is a customizable select.
+ * Scoped by [data-terminal]. base-select rules live inside @supports; other
+ * browsers get a plain native select styled like the prompt word.
+ *
+ * Variables (set on the root): --terminal-bg, -fg, -chrome-bg, -chrome-fg,
+ * -dot-close, -dot-min, -dot-max, -prompt, -accent, -danger, -danger-hover,
+ * -danger-hover-fg, -hover-fg, -panel, -panel-border, -link, -hint, -radius, -font,
+ * -hint-font, -type-duration, -fade-duration.
+ */
+
+[data-terminal] {
+    --tm-bg: var(--terminal-bg, oklch(0.175 0.012 160));
+    --tm-fg: var(--terminal-fg, oklch(86% 0.14 150));
+    --tm-chrome-bg: var(--terminal-chrome-bg, oklch(0.24 0.012 160));
+    --tm-chrome-fg: var(--terminal-chrome-fg, oklch(0.68 0.02 160));
+    --tm-dot-close: var(--terminal-dot-close, oklch(0.62 0.16 25));
+    --tm-dot-min: var(--terminal-dot-min, oklch(0.8 0.14 85));
+    --tm-dot-max: var(--terminal-dot-max, oklch(0.7 0.15 145));
+    --tm-prompt: var(--terminal-prompt, oklch(0.76 0.1 210));
+    --tm-accent: var(--terminal-accent, oklch(0.9 0.14 92));
+    --tm-danger: var(--terminal-danger, oklch(0.76 0.17 28));
+    --tm-danger-hover: var(--terminal-danger-hover, oklch(0.72 0.17 28));
+    --tm-danger-hover-fg: var(--terminal-danger-hover-fg, oklch(0.16 0.02 30));
+    --tm-hover-fg: var(--terminal-hover-fg, oklch(0.16 0.02 160));
+    --tm-panel: var(--terminal-panel, oklch(0.13 0.012 160));
+    --tm-panel-border: var(--terminal-panel-border, oklch(0.86 0.14 150 / 0.55));
+    --tm-link: var(--terminal-link, oklch(0.92 0.05 150));
+    --tm-hint: var(--terminal-hint, oklch(80% 0.06 150));
+    --tm-radius: var(--terminal-radius, 12px);
+    --tm-font: var(--terminal-font, ui-monospace, 'SF Mono', Menlo, monospace);
+    --tm-hint-font: var(--terminal-hint-font, 'Gochi Hand', 'Comic Sans MS', cursive);
+    --tm-type-duration: var(--terminal-type-duration, 480ms);
+    --tm-fade-duration: var(--terminal-fade-duration, 500ms);
+
+    position: relative;
+    box-sizing: border-box;
+    padding: 0;
+    overflow: clip;
+    color: var(--tm-fg);
+    font: 400 13.5px / 1.7 var(--tm-font);
+    color-scheme: light;
+    background: var(--tm-bg);
+    border-radius: var(--tm-radius);
+    box-shadow: oklch(0.15 0.03 160 / 0.3) 0 18px 40px;
+    -webkit-font-smoothing: antialiased;
+}
+
+[data-terminal] *,
+[data-terminal] *::before,
+[data-terminal] *::after {
+    box-sizing: border-box;
+}
+
+[data-terminal] [data-part='chrome'] {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 12px;
+    color: var(--tm-chrome-fg);
+    font-size: 12px;
+    background: var(--tm-chrome-bg);
+}
+
+[data-terminal] [data-part='chrome'] i {
+    inline-size: 11px;
+    aspect-ratio: 1 / 1;
+    background: var(--tm-dot-close);
+    border-radius: 50%;
+}
+
+[data-terminal] [data-part='chrome'] i:nth-child(2) {
+    background: var(--tm-dot-min);
+}
+
+[data-terminal] [data-part='chrome'] i:nth-child(3) {
+    background: var(--tm-dot-max);
+}
+
+[data-terminal] [data-part='chrome'] span {
+    margin-inline: auto;
+    padding-inline-end: 40px;
+}
+
+[data-terminal] [data-part='screen'] {
+    position: relative;
+    min-block-size: 214px;
+    padding: 14px 16px 18px;
+}
+
+[data-terminal] [data-part='cmd'] {
+    margin: 0;
+}
+
+[data-terminal] [data-part='cmd'][data-anchor] {
+    anchor-name: var(--terminal-anchor);
+}
+
+[data-terminal] [data-part='ps'] {
+    color: var(--tm-prompt);
+}
+
+/* Deploy log */
+[data-terminal] [data-part='log'] {
+    margin: 6px 0;
+    padding: 0;
+    list-style: none;
+}
+
+[data-terminal] [data-part='log'] li::before {
+    content: '→ ';
+    opacity: 0.6;
+}
+
+[data-terminal] [data-part='log'] li[data-line='3']::before {
+    content: '✓ ';
+    opacity: 1;
+}
+
+[data-terminal] [data-part='log'] b {
+    color: var(--tm-link);
+    font-weight: 400;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+}
+
+[data-terminal] [data-part='n'] {
+    opacity: 0.6;
+}
+
+[data-terminal] [data-part='log'],
+[data-terminal] [data-next] {
+    transition: opacity 150ms;
+}
+
+[data-terminal]:has([data-part='env']:open) :is([data-part='log'], [data-next]) {
+    opacity: 0.25;
+}
+
+/* Steps: 1 building, 2 uploading, 3 live. Later lines stay hidden. */
+[data-terminal][data-step='0'] li[data-line='1'],
+[data-terminal][data-step='0'] li[data-line='2'],
+[data-terminal][data-step='1'] li[data-line='2'],
+[data-terminal][data-step='0'] li[data-line='3'],
+[data-terminal][data-step='1'] li[data-line='3'],
+[data-terminal][data-step='2'] li[data-line='3'],
+[data-terminal][data-step='0'] [data-next],
+[data-terminal][data-step='1'] [data-next],
+[data-terminal][data-step='2'] [data-next] {
+    display: none;
+}
+
+[data-terminal][data-step='1'] li[data-line='1']::after,
+[data-terminal][data-step='2'] li[data-line='2']::after {
+    content: '...';
+    display: inline-block;
+    inline-size: 0;
+    overflow: hidden;
+    vertical-align: bottom;
+    animation: terminal-dots 900ms steps(4) infinite;
+}
+
+[data-terminal] [data-part='caret'] {
+    display: inline-block;
+    inline-size: 0.6em;
+    block-size: 1.1em;
+    vertical-align: -0.2em;
+    background: var(--tm-fg);
+    animation: terminal-blink 1s steps(1) infinite;
+}
+
+/* Handwritten hint */
+[data-terminal] [data-part='hint'] {
+    position: absolute;
+    inset: auto 22px 18px auto;
+    z-index: 2;
+    margin: 0;
+    color: var(--tm-hint);
+    font: 400 clamp(21px, 3.2vmin, 26px) / 1 var(--tm-hint-font);
+    white-space: nowrap;
+    pointer-events: none;
+    transition:
+        opacity var(--tm-fade-duration),
+        translate var(--tm-fade-duration);
+}
+
+[data-terminal] [data-part='hint-label'] {
+    display: inline-block;
+    rotate: -3deg;
+}
+
+[data-terminal] [data-part='hint'] svg {
+    position: absolute;
+    inset: auto -6px calc(100% - 2px) auto;
+    block-size: 145px;
+    overflow: visible;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2.2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation: terminal-hint-bob 2.4s ease-in-out infinite;
+}
+
+[data-terminal][data-tried='yes'] [data-part='hint'] {
+    opacity: 0;
+    translate: 0 6px;
+}
+
+@media (max-width: 559.98px) {
+    [data-terminal] [data-part='hint'] svg {
+        inset-inline-end: -16px;
+    }
+}
+
+/* The select: plain native look first (fallback). */
+[data-terminal] [data-part='env'] {
+    min-block-size: 0;
+    padding: 0 2px;
+    color: var(--tm-fg);
+    font: inherit;
+    background: none;
+    border: 0;
+    border-block-end: 1px dashed currentcolor;
+    border-radius: 0;
+}
+
+[data-terminal][data-tone='danger'] [data-part='env'] {
+    color: var(--tm-danger);
+}
+
+[data-terminal] [data-part='sep'] {
+    white-space: pre;
+}
+
+[data-terminal] legend {
+    display: none;
+}
+
+@supports (appearance: base-select) {
+    [data-terminal] [data-part='env'],
+    [data-terminal] [data-part='env']::picker(select) {
+        appearance: base-select;
+    }
+
+    [data-terminal] [data-part='sep'] {
+        display: none;
+    }
+
+    [data-terminal] legend {
+        display: flex;
+    }
+
+    [data-terminal] [data-part='env'] {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        vertical-align: baseline;
+        cursor: pointer;
+    }
+
+    [data-terminal] [data-part='env'] > button {
+        display: contents;
+    }
+
+    [data-terminal] [data-part='env']:focus-visible:not(:open) {
+        outline: currentcolor solid 1px;
+        outline-offset: 3px;
+    }
+
+    [data-terminal] [data-part='env']::picker-icon {
+        content: '▾';
+        font-size: 11px;
+    }
+
+    [data-terminal] selectedcontent {
+        display: inline-block;
+        inline-size: calc(var(--tm-chars) * 1ch + 2px);
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: clip;
+    }
+
+    [data-terminal] selectedcontent [data-part='desc'] {
+        display: none;
+    }
+
+    [data-terminal] [data-part='env']::picker(select) {
+        position-anchor: var(--terminal-anchor);
+        position-area: block-end;
+        position-try-fallbacks: none;
+        inline-size: anchor-size(width);
+        box-sizing: border-box;
+        margin: 8px 0 0;
+        padding: 0 0 6px;
+        color: var(--tm-fg);
+        font: 400 13.5px / 1.5 var(--tm-font);
+        background: var(--tm-panel);
+        border: 1px solid var(--tm-panel-border);
+        border-radius: 4px;
+        box-shadow:
+            oklch(0.03 0.02 160 / 0.6) 0 16px 34px,
+            var(--tm-bg) 0 0 0 4px,
+            oklch(0.86 0.14 150 / 0.12) 0 0 22px;
+        opacity: 1;
+        transition:
+            opacity 120ms,
+            display 120ms allow-discrete,
+            overlay 120ms allow-discrete;
+    }
+
+    @starting-style {
+        [data-terminal] [data-part='env']:open::picker(select) {
+            opacity: 0;
+        }
+    }
+
+    [data-terminal] [data-part='env']:not(:open)::picker(select) {
+        opacity: 0;
+    }
+
+    [data-terminal] optgroup {
+        padding: 0;
+    }
+
+    [data-terminal] legend {
+        box-sizing: border-box;
+        inline-size: 100%;
+        justify-content: space-between;
+        gap: 2ch;
+        margin-block-end: 4px;
+        padding: 5px 12px;
+        color: var(--tm-prompt);
+        font: inherit;
+        font-weight: 400;
+        border-block-end: 1px dashed oklch(0.86 0.14 150 / 0.35);
+    }
+
+    [data-terminal] legend kbd {
+        font: inherit;
+        opacity: 0.6;
+    }
+
+    [data-terminal] option {
+        position: relative;
+        display: grid;
+        grid-template-columns: 11ch minmax(0, 1fr);
+        column-gap: 2ch;
+        min-block-size: 0;
+        min-inline-size: 0;
+        padding: 2px 12px 2px 26px;
+        outline: none;
+        cursor: pointer;
+    }
+
+    [data-terminal] option::checkmark {
+        display: none;
+    }
+
+    [data-terminal] option::before {
+        content: '❯';
+        position: absolute;
+        inset-inline-start: 10px;
+        opacity: 0;
+    }
+
+    [data-terminal] option:checked {
+        color: var(--tm-accent);
+    }
+
+    [data-terminal] option[data-tone='danger'] {
+        color: var(--tm-danger);
+    }
+
+    [data-terminal] option:is(:hover, :focus-visible) {
+        color: var(--tm-hover-fg);
+        background: var(--tm-fg);
+    }
+
+    [data-terminal] option[data-tone='danger']:is(:hover, :focus-visible) {
+        color: var(--tm-danger-hover-fg);
+        background: var(--tm-danger-hover);
+    }
+
+    [data-terminal] option:is(:hover, :focus-visible)::before {
+        opacity: 1;
+    }
+
+    [data-terminal] option:is(:hover, :focus-visible) [data-part='desc'] {
+        opacity: 0.7;
+    }
+
+    [data-terminal] option [data-part='txt'] {
+        display: contents;
+    }
+
+    [data-terminal] option [data-part='desc'] {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        opacity: 0.5;
+    }
+
+    /* Lines print one after another. */
+    [data-terminal] [data-part='env']:open :is(legend, option) {
+        animation: terminal-print 1ms ease calc(0.07s * (-1 + sibling-index())) 1 both;
+    }
+}
+
+@keyframes terminal-dots {
+    100% {
+        inline-size: 3ch;
+    }
+}
+
+@keyframes terminal-blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+@keyframes terminal-print {
+    0% {
+        visibility: hidden;
+    }
+}
+
+@keyframes terminal-hint-bob {
+    50% {
+        translate: 0 -4px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-terminal] [data-part='hint'] svg,
+    [data-terminal] [data-part='caret'],
+    [data-terminal] li::after,
+    [data-terminal] [data-part='env']:open :is(legend, option) {
+        animation: none;
+    }
+
+    [data-terminal] [data-part='env']::picker(select),
+    [data-terminal] [data-part='hint'] {
+        transition: none;
+    }
+}
+
+@media (forced-colors: active) {
+    [data-terminal] {
+        border: 1px solid CanvasText;
+    }
+
+    [data-terminal] [data-part='env'] {
+        color: LinkText;
+    }
+
+    @supports (appearance: base-select) {
+        [data-terminal] option:is(:hover, :focus-visible) {
+            color: HighlightText;
+            background: Highlight;
+        }
+    }
+}
+
+/* Typing reveal: replayed by :changed(--env) from reactive.ts. */
+@keyframes terminal-type {
+    from {
+        inline-size: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-terminal] selectedcontent {
+        animation: none !important;
+    }
+}

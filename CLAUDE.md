@@ -15,19 +15,39 @@ Read `docs/PLAN.md` for the plan. This file holds the rules that apply on every 
 ## Library
 
 - Every link gets `library/entries/<slug>.md` and one line in `library/index.md`.
+- An entry can have several types. When a link is unclear or not readable as text, open it in the Chrome DevTools browser before choosing types and tags.
 - Reuse tags from `library/taxonomy.md` before adding new ones.
 
 ## Component standard
 
 - Path: `components/<category>/<sub-category?>/<name>/` with `index.tsx`, `demo.tsx`, `meta.ts`, `README.md`, `AI.md`, `PROMPT.md`, `reference/`.
 - React + TypeScript + Tailwind. Self-contained, copy-paste. Own implementation inspired by the source; credit the source URL and license in the README.
-- Allowed dependencies: `react`, `class-variance-authority`, `clsx`, `tailwind-merge`, `@radix-ui/react-slot`, `tw-animate-css`. Ask George before any other library.
+- Allowed dependencies: `react`, `class-variance-authority`, `clsx`, `tailwind-merge`, `@radix-ui/react-slot`, `tw-animate-css`. Ask George before any other library. A library that the source itself is built on (George's rule above) is approved by that rule: add it, pin its version, list it in `meta.ts` `dependencies`. `pnpm-workspace.yaml` sets a minimum release age; a package younger than that goes in `minimumReleaseAgeExclude` with George's approval (done for `img-auto-parallax` and `vgpu`).
 - Merge classes with `cn()` from `@/styles/utils`. Alias `@/*` is `./src/*`.
 - Tokens: use only tokens defined in `src/styles/theme.css`. Never use Tailwind default classes (`bg-gray-100`, `md:`, `shadow-md`): ESLint flags them. Breakpoints are `tablet` (1024px) and `desktop` (1440px).
 - A component may expose its own CSS variables that default to project tokens. List every token used in `meta.ts` (`tokens`) and `AI.md`.
 - Mobile-first: pointer events for swipe/drag, tap targets at least 44 px, nothing hover-only, handle `touch-action` and safe areas.
 - Accessibility: WCAG 2.2 AA, ARIA Authoring Practices pattern, full keyboard support, visible focus, `prefers-reduced-motion` fallback.
-- Build a component only when George asks or agrees.
+- Build a component only when George asks or agrees. Suggest a build only for pieces reusable in website design and implementation (selects, steppers, media, navigation, layout patterns). Never build or suggest games, game mechanics or one-off art pieces as components; those stay entries.
+- Instances and fidelity:
+  - Build every unique example the source shows, each as its own component instance (its own folder and full file set). A variation that only adds extra functionality is documented in `AI.md` (how to add it), not built.
+  - Copy the source's look and behaviour exactly: open the URL in the Chrome DevTools browser, take screenshots of the original and of the instance, compare side by side, and measure values with `evaluate_script`. Repeat until they match (at most 3 rounds), then record the result in `reference/compare.md`.
+  - Each instance sits in a neutral container in its demo (neutral = project surface tokens, not the source's page colours), and has its own tokens: CSS variables named `--<instance>-*` that default to project tokens or to the source's measured values. List them in `meta.ts` (`tokens`) and `AI.md`.
+  - Assets (fonts, patterns, images, SVGs, icons): download them from the source through the browser (DevTools) into the instance's `assets/` folder and build the instance with the same files. Record each asset's origin URL and licence (or "not stated") in the README.
+  - Source is a library with install and usage steps (a web component, a CSS runtime): install that library and build the instance with it. Do not re-create what it renders. Document the install and usage steps in the README, `AI.md` and `PROMPT.md`. When the source shows several snippets (vanilla, Vue, React), use the one that fits this stack (React/Next.js). If it is not a library, copy the functionality and style.
+  - Separate component from test data. The component is layout, style and behaviour, and takes content through typed props. Names, prices, photos and copy text are test data and live only in `demo.tsx` and `assets/`. State the split in `AI.md` and the README.
+  - Asset licences: a source asset with no stated licence that is an icon is replaced by a similar icon from an openly licensed set (record the set and licence). Other unlicensed assets (illustrations, photos) need George's decision.
+  - `PROMPT.md` is a self-contained prompt for an AI: what to build, exact values, the list of `assets/` files with their paths, tokens, features, states, and the verification checklist.
+  - The gallery detail page shows the demo, features, tokens, code, the `PROMPT.md` with a copy button, and the assets. Source links open in a new tab.
+- Every component covers, and documents in `AI.md`:
+  - Design tokens: only theme tokens; list them in `meta.ts`.
+  - SEO: semantic HTML, real `<a>` links, real text in the DOM (no canvas-only text), correct heading levels, images with `width`, `height` and `alt`, no layout shift.
+  - GEO (AI search): content that machines can quote: plain factual text, clear headings, stable ids, optional JSON-LD hook where the pattern has a schema.org type.
+  - Accessibility: WCAG 2.2 AA, ARIA Authoring Practices, keyboard, focus, reduced motion, forced-colors.
+  - Animation: animate `transform` and `opacity`, durations and easings from tokens, interruptible, `prefers-reduced-motion` fallback.
+  - Optimization: no dependency beyond the allowed set, server component by default with a small `'use client'` island only where state is needed, lazy-load heavy parts, passive listeners, no work per frame outside the animation.
+  - Mobile: see above.
+  - Documentation: `README.md` for developers, `AI.md` and `PROMPT.md` for AI.
 - Verify in the isolated Chrome DevTools browser after the first full build, then after each fix round, at most 3 rounds. Record results in `reference/compare.md`. No automated test suite.
 
 ## Gallery

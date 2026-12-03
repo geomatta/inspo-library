@@ -1,0 +1,29 @@
+/* JetBrains Mono (SIL OFL 1.1), the face the source lesson uses. Override with --step-lesson-font-mono. */
+@font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 100 800;
+    font-display: swap;
+    src: url('./assets/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+}
+
+[data-step-lesson] {
+    --step-lesson-font-mono: 'JetBrains Mono', var(--font-mono);
+}
+
+[data-step-lesson] .font-mono,
+[data-step-lesson] code,
+[data-step-lesson] kbd {
+    font-family: var(--step-lesson-font-mono);
+}
+
+[data-step-lesson] {
+    container-type: inline-size;
+}
+
+/* Stage card keeps the source proportions from the tablet width up (container, not viewport). */
+@container (min-width: 64rem) {
+    [data-step-lesson-stage] {
+        aspect-ratio: var(--step-lesson-stage-ratio, 832 / 619);
+    }
+}

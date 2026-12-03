@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import type { ComponentMeta } from '@/lib/meta';
-import { cn } from '@/styles/utils';
 
 type Item = { path: string; meta: ComponentMeta };
 
@@ -27,10 +26,8 @@ export function CategoryView({ category, items }: { category: string; items: Ite
                             type="button"
                             aria-pressed={active === s}
                             onClick={() => setActive(s)}
-                            className={cn(
-                                'min-h-11 rounded-pill border border-border px-4 text-sm',
-                                active === s && 'bg-accent text-accent-foreground',
-                            )}
+                            data-pill=""
+                            className="min-h-11 rounded-pill px-4 text-sm"
                         >
                             {s ?? 'All'}
                         </button>
@@ -42,6 +39,7 @@ export function CategoryView({ category, items }: { category: string; items: Ite
                     <li key={path}>
                         <Link
                             href={`/c/${category}/${path.split('/').pop()}`}
+                            data-card=""
                             className="block min-h-11 rounded-card border border-border bg-surface-raised p-6 shadow-card"
                         >
                             {meta.title}
