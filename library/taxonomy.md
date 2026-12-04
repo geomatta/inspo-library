@@ -8,7 +8,7 @@ Reuse a tag before adding a new one.
 
 ## Area tags
 
-motion, layout, typography, navigation, scroll, 3D, interaction, a11y, performance, mobile, design-systems, ai-workflows, art-direction, interactive-learning
+motion, layout, typography, navigation, scroll, 3D, interaction, a11y, performance, mobile, design-systems, ai, ai-workflows, art-direction, interactive-learning
 
 ## Tech tags
 

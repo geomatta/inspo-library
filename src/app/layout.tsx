@@ -35,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     <nav aria-label="Main" className="flex items-center gap-2">
                         <NavLink href="/">Components</NavLink>
                         <NavLink href="/library">Library</NavLink>
+                        <NavLink href="/ai">AI</NavLink>
                         <ThemeToggle />
                     </nav>
                 </header>

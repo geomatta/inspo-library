@@ -2,6 +2,7 @@
 @import 'tw-animate-css';
 @import './theme.css';
 @import './gallery.css';
+@import './ai.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 

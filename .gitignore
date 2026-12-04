@@ -8,3 +8,6 @@ next-env.d.ts
 .env*.local
 src/lib/registry.generated.ts
 public/c-assets
+
+public/ai
+public/llms.txt

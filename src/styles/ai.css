@@ -1,0 +1,282 @@
+/* AI section: tabs, accordions, panels and bullet lists. Gallery chrome only. */
+
+/* Panel: a raised container with a brand hairline on top. */
+[data-panel] {
+    position: relative;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-surface-raised);
+    box-shadow: var(--shadow-card);
+}
+
+[data-panel='brand']::before {
+    content: '';
+    position: absolute;
+    inset: 0 1.5rem auto;
+    height: 2px;
+    border-radius: 0 0 2px 2px;
+    background: var(--gradient-brand);
+}
+
+/* Tabs */
+[data-tablist] {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--color-border);
+    scrollbar-width: none;
+}
+
+[data-tab] {
+    position: relative;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 0;
+    background: transparent;
+    color: var(--color-muted);
+    font: inherit;
+    font-size: var(--text-sm);
+    white-space: nowrap;
+    transition: color 160ms ease;
+}
+
+[data-tab]::after {
+    content: '';
+    position: absolute;
+    inset: auto 0.5rem 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--gradient-brand);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 220ms var(--ease-out-soft);
+}
+
+[data-tab][aria-selected='true'] {
+    color: var(--color-foreground);
+    font-weight: var(--font-weight-medium);
+}
+
+[data-tab][aria-selected='true']::after {
+    transform: scaleX(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    [data-tab]:hover {
+        color: var(--color-foreground);
+    }
+}
+
+[data-tab]:active {
+    transform: scale(0.98);
+}
+
+/* Accordions: native details */
+[data-accordion] {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-surface-raised);
+}
+
+[data-accordion] > summary {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0 1rem;
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    list-style: none;
+}
+
+[data-accordion] > summary::-webkit-details-marker {
+    display: none;
+}
+
+[data-accordion] > summary::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    flex: none;
+    border-right: 2px solid var(--color-accent);
+    border-bottom: 2px solid var(--color-accent);
+    transform: rotate(-45deg);
+    transition: transform 200ms var(--ease-out-soft);
+}
+
+[data-accordion][open] > summary::before {
+    transform: rotate(45deg);
+}
+
+[data-accordion] > [data-accordion-body] {
+    padding: 0.25rem 1rem 1rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    [data-accordion] > summary:hover {
+        color: var(--color-accent);
+    }
+}
+
+/* Bullet lists with a brand dot */
+[data-bullets] {
+    display: grid;
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+}
+
+[data-bullets] > li {
+    position: relative;
+    padding-inline-start: 1.25rem;
+}
+
+[data-bullets] > li::before {
+    content: '';
+    position: absolute;
+    inset: 0.55em auto auto 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--gradient-brand);
+}
+
+/* Numbered install steps */
+[data-steps] {
+    display: grid;
+    gap: 0.75rem;
+    list-style: none;
+    padding: 0;
+    counter-reset: step;
+}
+
+[data-steps] > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    counter-increment: step;
+}
+
+[data-steps] > li::before {
+    content: counter(step);
+    display: grid;
+    width: 1.75rem;
+    height: 1.75rem;
+    flex: none;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--gradient-brand);
+    color: var(--color-on-brand);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+}
+
+/* Code line for commands */
+[data-cmd] {
+    min-width: 0;
+    flex: 1;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+}
+
+[data-chip] {
+    display: inline-flex;
+    min-height: 2rem;
+    align-items: center;
+    padding: 0 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    font-size: var(--text-sm);
+}
+
+[data-chip][data-chip='stack'] {
+    font-family: var(--font-mono);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-tab]::after,
+    [data-accordion] > summary::before {
+        transition: none;
+    }
+
+    [data-tab]:active {
+        transform: none;
+    }
+}
+
+/* Stack sign: a card that holds more skills shows layers peeking out below it. */
+[data-card][data-stack] {
+    margin-bottom: 0.75rem;
+    box-shadow:
+        var(--shadow-card),
+        0 0.4rem 0 -0.15rem var(--color-surface-raised),
+        0 0.4rem 0 -0.14rem var(--color-border),
+        0 0.8rem 0 -0.3rem var(--color-surface-raised),
+        0 0.8rem 0 -0.29rem var(--color-border);
+}
+
+/* Count badge on collection and umbrella cards */
+[data-count] {
+    display: inline-grid;
+    min-width: 2rem;
+    height: 2rem;
+    flex: none;
+    place-items: center;
+    padding: 0 0.5rem;
+    border-radius: var(--radius-pill);
+    background: var(--gradient-brand);
+    color: var(--color-on-brand);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+}
+
+/* Collection header acts as the card's open button. */
+[data-collection] {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+/* Nested toggle on umbrella cards */
+[data-more] {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    align-self: flex-start;
+    padding: 0 0.75rem 0 0.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-foreground);
+    font: inherit;
+    transition:
+        border-color 160ms ease,
+        transform 160ms var(--ease-out-soft);
+}
+
+[data-more]:active {
+    transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    [data-more]:hover {
+        border-color: var(--color-accent);
+    }
+
+    [data-card]:has(> [data-collection]:hover) [data-more-hint] {
+        text-decoration: underline;
+    }
+}
+
+/* Whole collection card reads as clickable. */
+[data-card]:has(> [data-collection]) {
+    cursor: default;
+}
