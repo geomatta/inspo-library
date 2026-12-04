@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getEntries } from '@/lib/entries';
+import { getTaxonomy } from '@/lib/taxonomy';
 import { LibraryView } from '@/components/library-view';
 
 export const metadata: Metadata = {
@@ -21,7 +22,7 @@ export default function LibraryPage() {
                     No entries yet.
                 </p>
             ) : (
-                <LibraryView entries={entries} />
+                <LibraryView entries={entries} taxonomy={getTaxonomy()} />
             )}
         </>
     );

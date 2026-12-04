@@ -3,7 +3,10 @@
 import Link from 'next/link';
 import { useId, useState } from 'react';
 import { CopyButton } from '@/components/copy-button';
+import { FilterDropdown, useOpenMenu } from '@/components/filter-dropdown';
+import { LibraryView } from '@/components/library-view';
 import { kindPath, type AiArticle, type AiItem } from '@/lib/ai-types';
+import type { Taxonomy } from '@/lib/taxonomy';
 
 type Tab = 'skill' | 'mcp' | 'article';
 
@@ -175,28 +178,53 @@ function CollectionCard({
     );
 }
 
-export function AiView({ items, articles }: { items: AiItem[]; articles: AiArticle[] }) {
+type Facet = 'area' | 'stack' | 'provider';
+type Picked = Record<Facet, string[]>;
+
+const providerOf = (i: AiItem) =>
+    !i.providedBy || i.providedBy === 'user' ? 'user' : i.providedBy;
+const providerLabel = (v: string) => (v === 'user' ? 'Installed on its own' : v);
+
+const FACETS: { facet: Facet; label: string; get: (i: AiItem) => string[] }[] = [
+    { facet: 'area', label: 'Area', get: (i) => i.areaTags },
+    { facet: 'stack', label: 'Stack', get: (i) => i.stack },
+    { facet: 'provider', label: 'Provided by', get: (i) => [providerOf(i)] },
+];
+
+const NONE: Picked = { area: [], stack: [], provider: [] };
+
+export function AiView({
+    items,
+    articles,
+    taxonomy,
+}: {
+    items: AiItem[];
+    articles: AiArticle[];
+    taxonomy: Taxonomy;
+}) {
     const [tab, setTab] = useState<Tab>('skill');
-    const [picked, setPicked] = useState<string[]>([]);
+    const [picked, setPicked] = useState<Picked>(NONE);
     const [query, setQuery] = useState('');
+    const [open, setOpen] = useOpenMenu<Facet>();
 
     const q = query.trim().toLowerCase();
-    const filtering = Boolean(q || picked.length);
-    const pool = tab === 'article' ? articles : items.filter((i) => i.kind === tab);
-    const tags = [...new Set(pool.flatMap((p) => p.areaTags))].sort((a, b) => a.localeCompare(b));
-    const inTag = (areaTags: string[]) =>
-        picked.length === 0 || picked.some((t) => areaTags.includes(t));
-    const toggle = (t: string) =>
-        setPicked((p) => (p.includes(t) ? p.filter((x) => x !== t) : [...p, t]));
+    const filtering = Boolean(q || Object.values(picked).some((v) => v.length > 0));
+    const pool = items.filter((i) => i.kind === tab);
 
     const words = q.split(' ').filter(Boolean);
     const hit = (text: string) => {
         const hay = text.toLowerCase();
         return words.every((w) => hay.includes(w));
     };
-    const matches = (i: AiItem) =>
+    /** Within a facet any picked value matches; across facets all must match. */
+    const matches = (i: AiItem, skip?: Facet) =>
         i.kind === tab &&
-        inTag(i.areaTags) &&
+        FACETS.every(
+            ({ facet, get }) =>
+                facet === skip ||
+                picked[facet].length === 0 ||
+                picked[facet].some((v) => get(i).includes(v)),
+        ) &&
         hit(
             [
                 i.name,
@@ -211,7 +239,25 @@ export function AiView({ items, articles }: { items: AiItem[]; articles: AiArtic
                 ...i.stack,
             ].join(' '),
         );
-    const matched = tab === 'article' ? [] : items.filter(matches);
+    const countOf = (facet: Facet, value: string, get: (i: AiItem) => string[]) =>
+        items.filter((i) => matches(i, facet) && get(i).includes(value)).length;
+    const optionsOf = (facet: Facet, get: (i: AiItem) => string[]) =>
+        [...new Set(pool.flatMap(get))]
+            .sort((a, b) => a.localeCompare(b))
+            .filter((v) => picked[facet].includes(v) || countOf(facet, v, get) > 0)
+            .map((value) => ({
+                value,
+                label: facet === 'provider' ? providerLabel(value) : value,
+            }));
+    const toggle = (facet: Facet, value: string) =>
+        setPicked((p) => ({
+            ...p,
+            [facet]: p[facet].includes(value)
+                ? p[facet].filter((x) => x !== value)
+                : [...p[facet], value],
+        }));
+
+    const matched = items.filter((i) => matches(i));
     const matchedNames = new Set(matched.map((i) => i.name));
     // A matching child keeps its umbrella visible, so a filter shows parent and nested skill together.
     const visible = [
@@ -241,16 +287,6 @@ export function AiView({ items, articles }: { items: AiItem[]; articles: AiArtic
     const singles = all.filter((g) => g.items.length === 1).map((g) => g.items[0]);
     const totalOf = (g: Group) => items.filter((i) => i.kind === tab && keyOf(i) === g.key).length;
 
-    const shownArticles =
-        tab === 'article'
-            ? articles.filter(
-                  (a) =>
-                      inTag(a.areaTags) &&
-                      hit(`${a.title} ${a.summary} ${a.areaTags.join(' ')} ${a.types.join(' ')}`),
-              )
-            : [];
-    const count = tab === 'article' ? shownArticles.length : matched.length;
-
     return (
         <>
             <div role="group" aria-label="Kind" className="mt-6 flex flex-wrap gap-2">
@@ -261,111 +297,88 @@ export function AiView({ items, articles }: { items: AiItem[]; articles: AiArtic
                         active={tab === t.id}
                         onClick={() => {
                             setTab(t.id);
-                            setPicked([]);
+                            setPicked(NONE);
+                            setOpen(null);
                         }}
                     />
                 ))}
             </div>
 
-            <label className="mt-4 block">
-                <span className="sr-only">Search</span>
-                <input
-                    type="search"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search by name, purpose or stack"
-                    className="min-h-11 w-full max-w-[28rem] rounded-control border border-border bg-surface px-4 text-sm"
-                />
-            </label>
+            {tab === 'article' ? (
+                <LibraryView entries={articles} taxonomy={taxonomy} />
+            ) : (
+                <>
+                    <div className="relative mt-4 flex flex-wrap items-center gap-3">
+                        <label className="block w-full tablet:w-auto tablet:min-w-72">
+                            <span className="sr-only">Search</span>
+                            <input
+                                type="search"
+                                value={query}
+                                onChange={(e) => setQuery(e.target.value)}
+                                placeholder="Search by name, purpose or stack"
+                                className="min-h-11 w-full rounded-control border border-border bg-surface px-4 text-sm"
+                            />
+                        </label>
+                        {FACETS.map(({ facet, label, get }) => (
+                            <FilterDropdown
+                                key={facet}
+                                label={label}
+                                options={optionsOf(facet, get)}
+                                picked={picked[facet]}
+                                countOf={(v) => countOf(facet, v, get)}
+                                open={open === facet}
+                                onOpen={(o) => setOpen(o ? facet : null)}
+                                onToggle={(v) => toggle(facet, v)}
+                                onClear={() => setPicked((p) => ({ ...p, [facet]: [] }))}
+                            />
+                        ))}
+                    </div>
 
-            {tags.length > 0 && (
-                <div role="group" aria-label="Filter by area" className="mt-3 flex flex-wrap gap-2">
-                    <Chip
-                        label="All areas"
-                        active={picked.length === 0}
-                        onClick={() => setPicked([])}
-                    />
-                    {tags.map((t) => (
-                        <Chip
-                            key={t}
-                            label={t}
-                            active={picked.includes(t)}
-                            onClick={() => toggle(t)}
-                        />
-                    ))}
-                </div>
-            )}
-
-            <p className="mt-4 text-sm text-muted" aria-live="polite">
-                {count} shown
-            </p>
-
-            {tab !== 'article' && (
-                <ul className="mt-4 grid gap-6 tablet:grid-cols-2 desktop:grid-cols-3">
-                    {collections.map((g) => (
-                        <CollectionCard
-                            key={`${g.key}-${filtering}`}
-                            group={g}
-                            total={totalOf(g)}
-                            childrenOf={childrenOf}
-                            startOpen={filtering}
-                        />
-                    ))}
-                    {singles.map((i) => (
-                        <ItemCard key={`${i.slug}-${filtering}`} item={i} nested={childrenOf(i)} />
-                    ))}
-                </ul>
-            )}
-
-            {tab === 'article' && (
-                <ul className="mt-4 grid gap-4 tablet:grid-cols-2 desktop:grid-cols-3">
-                    {shownArticles.map((a) => (
-                        <li
-                            key={a.slug}
-                            data-card=""
-                            className="flex flex-col gap-3 rounded-card border border-border bg-surface-raised p-6 shadow-card"
-                        >
-                            <h2 className="text-lg font-semibold tracking-tight break-words">
-                                {a.title}
-                            </h2>
-                            <p className="flex flex-wrap gap-2 text-sm">
-                                {a.types.map((t) => (
-                                    <span
-                                        key={t}
-                                        data-type-badge=""
-                                        className="rounded-pill px-3 py-1"
-                                    >
-                                        {t}
-                                    </span>
-                                ))}
-                                {a.areaTags.map((t) => (
-                                    <span
-                                        key={t}
-                                        className="rounded-pill border border-border px-3 py-1 text-muted"
-                                    >
-                                        {t}
-                                    </span>
-                                ))}
-                            </p>
-                            <p className="line-clamp-4 text-sm text-muted">{a.summary}</p>
-                            <a
-                                href={a.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
+                    <p
+                        className="mt-4 flex flex-wrap items-center gap-3 text-sm text-muted"
+                        aria-live="polite"
+                    >
+                        {matched.length} shown
+                        {filtering && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setPicked(NONE);
+                                    setQuery('');
+                                }}
                                 data-link=""
-                                className="mt-auto inline-flex min-h-11 items-center text-sm"
+                                className="min-h-11 px-2"
                             >
-                                Open source<span className="sr-only"> (opens in a new tab)</span>
-                            </a>
-                        </li>
-                    ))}
-                </ul>
-            )}
+                                Clear filters
+                            </button>
+                        )}
+                    </p>
 
-            {count === 0 && (
-                <p className="mt-8 rounded-card border border-dashed border-border p-8 text-center text-muted">
-                    Nothing here yet.
-                </p>
+                    <ul className="mt-4 grid gap-6 tablet:grid-cols-2 desktop:grid-cols-3">
+                        {collections.map((g) => (
+                            <CollectionCard
+                                key={`${g.key}-${filtering}`}
+                                group={g}
+                                total={totalOf(g)}
+                                childrenOf={childrenOf}
+                                startOpen={filtering}
+                            />
+                        ))}
+                        {singles.map((i) => (
+                            <ItemCard
+                                key={`${i.slug}-${filtering}`}
+                                item={i}
+                                nested={childrenOf(i)}
+                            />
+                        ))}
+                    </ul>
+
+                    {matched.length === 0 && (
+                        <p className="mt-8 rounded-card border border-dashed border-border p-8 text-center text-muted">
+                            Nothing here yet.
+                        </p>
+                    )}
+                </>
             )}
         </>
     );

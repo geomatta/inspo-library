@@ -69,12 +69,15 @@ const articles = readdirSync(entriesDir)
             title: plain(text.match(/^# (.+)$/m)?.[1].trim() ?? file),
             url: field(text, 'URL'),
             added: field(text, 'Added'),
-            types: list(field(text, 'Types')),
-            areaTags: list(field(text, 'Area tags')),
+            kinds: list(field(text, 'Kind')),
+            fields: list(field(text, 'Field')),
+            purposes: list(field(text, 'Purpose')),
+            topics: list(field(text, 'Topic')),
+            techTags: list(field(text, 'Tech tags')),
             summary: plain(section(text, 'What it is').split(/\n\s*\n/)[0] ?? ''),
         };
     })
-    .filter((a) => a.areaTags.includes('ai'))
+    .filter((a) => a.fields.includes('ai'))
     .sort((a, b) => b.added.localeCompare(a.added) || a.title.localeCompare(b.title));
 
 const index = {

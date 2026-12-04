@@ -119,11 +119,11 @@ inspo-library/
 
 ### Library entries
 
-Every link gets an entry. Fields: title, URL, date added, types (one or more), area tags, tech tags, what it is, why it is good, the technique behind it, when to use it, related entries, linked component (if any).
+Every link gets an entry. Fields: title, URL, date added, kind, field, purpose, topic (each one or more values), tech tags, what it is, why it is good, the technique behind it, when to use it, related entries, linked component (if any).
 
-- Types: `component`, `demo`, `article`, `principle`, `site`. An entry can have several types (for example a site that is also a principle).
-- Unclear or unreadable links: always open them in the Chrome DevTools browser to see what they are before choosing types and tags.
-- Area tags (start set): motion, layout, typography, navigation, scroll, 3D, interaction, a11y, performance, mobile. More are added as needed (see `library/taxonomy.md`).
+- Four dimensions, defined in `library/taxonomy.md` (single source: the gallery, the skill and the Slack intake read it): Kind (what the link is: site, article, demo, component, library, skill, tool, course), Field (what it affects: design, tech, ai, content), Purpose (what a person can do with it: inspiration = look, knowledge = learn, usable = use, buildable = rebuild) and Topic (the subject, for example motion or a11y). Several values per dimension are allowed.
+- The gallery asks "What do you want to do?" first (Purpose), then Kind, Field and Topic. Same layout on mobile and desktop.
+- Unclear or unreadable links: open them in the Chrome DevTools browser first. Still unclear: ask, listing each dimension's values with a one-line meaning, a recommended pick, and "or type your own". A value outside the list is saved on a `Proposed` line, then judged: fits an existing value, becomes a new one with a definition, or is dropped.
 - Tech tags: free, for example GSAP, WebGL, CSS-only.
 - Pages that cannot be read as text (canvas, WebGL): use a screenshot or the page code, or ask George for a note.
 
@@ -244,7 +244,7 @@ Flow per run:
 
 1. Read new messages in the channel through the Slack MCP, since the last processed message timestamp (stored in the repo, for example `library/.slack-state.json`).
 2. Extract URLs. Skip URLs already in `library/index.md`.
-3. Run the skill's `add` for each new URL. Entries only, no components.
+3. Run the skill's `add` for each new URL. Entries only, no components. When a link is still unclear, reply in its thread with the numbered questions from `add` (values, meanings, recommended pick, "or type your own"), store the URL as pending in the state file, and write the entry in a later run once the thread has an answer.
 4. Put all entries from the run in one pull request against `develop`. Never commit to `develop` or `main` directly; George reviews and merges.
 5. Reply in each Slack thread with a short summary of the entry, the PR link, and "reply `build` to make a component".
 6. Post one run summary message in the channel (for example "3 added, 1 skipped, PR #12"), so every run gives a visible success signal.

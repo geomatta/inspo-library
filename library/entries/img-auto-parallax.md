@@ -2,8 +2,10 @@
 
 - URL: https://img-auto-parallax.vercel.app/#breakdown
 - Added: 2026-12-03
-- Types: component, demo
-- Area tags: motion, interaction, mobile, performance
+- Kind: library, demo
+- Field: tech, design
+- Purpose: usable, buildable
+- Topic: motion, interaction, mobile, performance
 - Tech tags: WebGPU, WebGL, depth-map, web-component, shader
 - License: MIT (repo https://github.com/antfu/img-auto-parallax). The bundled depth model is Apache-2.0. Powered by vgpu by Vercel.
 
