@@ -11,11 +11,8 @@ export function ThemeToggle({ className }: { className?: string }) {
         <button
             type="button"
             onClick={toggle}
-            className={cn(
-                'min-h-11 rounded-control border border-border px-4 text-sm text-foreground',
-                'hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-accent',
-                className,
-            )}
+            data-pill=""
+            className={cn('min-h-11 rounded-control px-4 text-sm', className)}
         >
             Toggle theme
         </button>

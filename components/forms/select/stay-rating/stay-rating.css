@@ -1,0 +1,321 @@
+/*
+ * StayRating: review card with a five-star picker.
+ * Scoped by [data-stay-rating]. The customizable select (appearance:
+ * base-select) sits inside @supports, so other browsers keep a native select.
+ *
+ * Tokens (all optional, set on the instance or an ancestor):
+ *   --stay-rating-bg, --stay-rating-ink, --stay-rating-amber, --stay-rating-radius,
+ *   --stay-rating-font, --stay-rating-field-bg, --stay-rating-field-border,
+ *   --stay-rating-field-radius, --stay-rating-star-off, --stay-rating-bar,
+ *   --stay-rating-picker-bg, --stay-rating-picker-ink, --stay-rating-picker-radius,
+ *   --stay-rating-picker-shadow, --stay-rating-star-dim, --stay-rating-ease,
+ *   --stay-rating-pop-ease
+ */
+
+[data-stay-rating] {
+    --sr-bg: var(--stay-rating-bg, oklch(0.96 0.03 80));
+    --sr-ink: var(--stay-rating-ink, oklch(0.26 0.04 60));
+    --sr-amber: var(--stay-rating-amber, oklch(80% 0.16 75));
+    --sr-radius: var(--stay-rating-radius, 20px);
+    --sr-font: var(--stay-rating-font, system-ui, -apple-system, 'Segoe UI', sans-serif);
+    --sr-field-bg: var(--stay-rating-field-bg, oklch(1 0 0));
+    --sr-field-border: var(--stay-rating-field-border, oklch(0.26 0.04 60 / 0.14));
+    --sr-field-radius: var(--stay-rating-field-radius, 16px);
+    --sr-star-off: var(--stay-rating-star-off, oklch(0.88 0.03 75));
+    --sr-bar: var(--stay-rating-bar, oklch(0.26 0.04 60 / 0.2));
+    --sr-picker-bg: var(--stay-rating-picker-bg, oklch(0.24 0.03 60));
+    --sr-picker-ink: var(--stay-rating-picker-ink, oklch(0.92 0.02 75));
+    --sr-picker-radius: var(--stay-rating-picker-radius, 22px);
+    --sr-picker-shadow: var(--stay-rating-picker-shadow, oklch(0.15 0.04 60 / 0.35) 0 16px 36px);
+    --sr-star-dim: var(--stay-rating-star-dim, oklch(0.4 0.03 60));
+    --sr-ease: var(--stay-rating-ease, cubic-bezier(0.2, 0.7, 0.3, 1));
+    --sr-pop: var(--stay-rating-pop-ease, cubic-bezier(0.3, 1.6, 0.5, 1));
+
+    position: relative;
+    box-sizing: border-box;
+    padding: 20px;
+    border-radius: var(--sr-radius);
+    color: var(--sr-ink);
+    background: var(--sr-bg);
+    font: 400 15px / 1.5 var(--sr-font);
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+}
+
+[data-stay-rating] *,
+[data-stay-rating] *::before,
+[data-stay-rating] *::after {
+    box-sizing: border-box;
+}
+
+[data-stay-rating] [data-part='head'] {
+    margin-block-end: 14px;
+}
+
+[data-stay-rating] h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+}
+
+[data-stay-rating] [data-part='sub'] {
+    margin: 2px 0 0;
+    font-size: 13px;
+    opacity: 0.6;
+}
+
+/* Fallback (no base-select): a plain native select. */
+[data-stay-rating] [data-part='stars'] {
+    inline-size: 100%;
+    min-block-size: 44px;
+    padding: 10px 14px;
+    color: inherit;
+    font: inherit;
+    background: var(--sr-field-bg);
+    border: 1px solid var(--sr-field-border);
+    border-radius: var(--sr-field-radius);
+}
+
+/* Guest bars */
+[data-stay-rating] [data-part='bars'] {
+    display: grid;
+    gap: 4px;
+    margin: 16px 0 0;
+    padding: 0;
+    font-size: 12px;
+    list-style: none;
+}
+
+[data-stay-rating] [data-part='bars'] li {
+    display: grid;
+    grid-template-columns: 1.2em 1fr;
+    align-items: center;
+    gap: 8px;
+}
+
+[data-stay-rating] [data-part='bars'] li > span:first-child {
+    text-align: end;
+    opacity: 0.6;
+}
+
+[data-stay-rating] [data-part='bars'] i {
+    block-size: 8px;
+    /* --stay-rating-n is set by the reactive rule for the chosen row; else the base count. */
+    inline-size: calc(var(--stay-rating-n, var(--stay-rating-count)) / var(--stay-rating-max) * 100%);
+    background: var(--sr-bar);
+    border-radius: 4px;
+    transition:
+        inline-size 500ms var(--sr-ease),
+        background-color 300ms;
+}
+
+[data-stay-rating] [data-part='count'] {
+    margin: 10px 0 0;
+    font-size: 12px;
+    opacity: 0.6;
+}
+
+@keyframes stay-rating-star-in {
+    0% {
+        opacity: 0;
+        scale: 0;
+        rotate: -40deg;
+    }
+}
+
+@supports (appearance: base-select) {
+    [data-stay-rating] [data-part='stars'],
+    [data-stay-rating] [data-part='stars']::picker(select) {
+        appearance: base-select;
+    }
+
+    /* Closed control: five outline stars, the chosen ones turn amber */
+    [data-stay-rating] [data-part='stars'] {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        inline-size: 100%;
+        min-block-size: 0;
+        padding: 10px 14px;
+        color: inherit;
+        font: inherit;
+        background: var(--sr-field-bg);
+        border: 1px solid var(--sr-field-border);
+        border-radius: var(--sr-field-radius);
+        cursor: pointer;
+    }
+
+    [data-stay-rating] [data-part='stars'] > button {
+        display: contents;
+    }
+
+    [data-stay-rating] [data-part='stars']:focus-visible {
+        outline: 2px solid var(--sr-amber);
+        outline-offset: 2px;
+    }
+
+    [data-stay-rating] [data-part='row'] {
+        display: flex;
+        gap: 3px;
+    }
+
+    [data-stay-rating] [data-part='pip'] {
+        inline-size: 24px;
+        aspect-ratio: 1;
+        background: var(--sr-star-off);
+        mask: url('./assets/star.svg') center / contain no-repeat;
+        transition: background-color 200ms;
+    }
+
+    [data-stay-rating] [data-part='stars'] selectedcontent {
+        opacity: 0.75;
+    }
+
+    [data-stay-rating] [data-part='stars'] selectedcontent [data-part='star'] {
+        display: none;
+    }
+
+    [data-stay-rating] [data-part='stars']::picker-icon {
+        display: none;
+    }
+
+    /* Picker: dark pill with a row of five stars */
+    [data-stay-rating] [data-part='stars']::picker(select) {
+        position-try-fallbacks: none;
+        box-sizing: border-box;
+        inline-size: 300px;
+        min-inline-size: anchor-size(width);
+        margin-block: 8px;
+        padding: 8px 10px 6px;
+        color: var(--sr-picker-ink);
+        background: var(--sr-picker-bg);
+        border: 0;
+        border-radius: var(--sr-picker-radius);
+        box-shadow: var(--sr-picker-shadow);
+        opacity: 0;
+        transition:
+            opacity 160ms,
+            display 200ms allow-discrete,
+            overlay 200ms allow-discrete;
+    }
+
+    [data-stay-rating] [data-part='stars']:open::picker(select) {
+        opacity: 1;
+    }
+
+    @starting-style {
+        [data-stay-rating] [data-part='stars']:open::picker(select) {
+            opacity: 0;
+        }
+    }
+
+    [data-stay-rating] [data-part='stars'] option {
+        float: left;
+        display: grid;
+        justify-items: center;
+        gap: 2px;
+        inline-size: 20%;
+        min-inline-size: 0;
+        min-block-size: 0;
+        padding: 2px 0;
+        font-size: 10.5px;
+        font-weight: 600;
+        background: none;
+        outline: none;
+        cursor: pointer;
+    }
+
+    [data-stay-rating] [data-part='stars'] option::checkmark {
+        display: none;
+    }
+
+    [data-stay-rating] [data-part='stars'] option[data-none] {
+        display: none;
+    }
+
+    [data-stay-rating] [data-part='stars'] option [data-part='word'] {
+        opacity: 0;
+        transition: opacity 150ms;
+    }
+
+    [data-stay-rating] [data-part='stars'] option:is(:hover, :focus-visible) [data-part='word'] {
+        opacity: 0.85;
+    }
+
+    [data-stay-rating] [data-part='star'] {
+        inline-size: 34px;
+        aspect-ratio: 1;
+        background: var(--sr-star-dim);
+        mask: url('./assets/star.svg') center / contain no-repeat;
+        transition:
+            background-color 120ms,
+            scale 200ms var(--sr-pop);
+    }
+
+    /* Hover or focus lights this star and every star before it */
+    [data-stay-rating] [data-part='stars'] option:is(:hover, :focus-visible) [data-part='star'],
+    [data-stay-rating]
+        [data-part='stars']
+        option:has(~ option:is(:hover, :focus-visible))
+        [data-part='star'] {
+        background: var(--sr-amber);
+    }
+
+    /* Without hover, the chosen star and the ones before it are lit */
+    [data-stay-rating]
+        [data-part='stars']:not(:has(option:is(:hover, :focus-visible)))
+        option:is(:checked, :has(~ option:checked)):not([data-none])
+        [data-part='star'] {
+        background: var(--sr-amber);
+    }
+
+    [data-stay-rating] [data-part='stars'] option:is(:hover, :focus-visible) [data-part='star'] {
+        scale: 1.2;
+    }
+
+    /* Stars spin in one after another when the picker opens */
+    [data-stay-rating] [data-part='stars']:open option {
+        animation-name: stay-rating-star-in;
+        animation-duration: 420ms;
+        animation-timing-function: var(--sr-pop);
+        animation-delay: calc(0.045s * (-3 + sibling-index()));
+        animation-fill-mode: backwards;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-stay-rating] [data-part='stars']::picker(select),
+    [data-stay-rating] [data-part='pip'],
+    [data-stay-rating] [data-part='star'],
+    [data-stay-rating] [data-part='bars'] i,
+    [data-stay-rating] [data-part='stars'] option [data-part='word'] {
+        transition: none;
+    }
+
+    [data-stay-rating] [data-part='stars']:open option {
+        animation: none;
+    }
+}
+
+@media (forced-colors: active) {
+    [data-stay-rating] [data-part='stars'],
+    [data-stay-rating] [data-part='stars']::picker(select) {
+        border: 1px solid CanvasText;
+    }
+
+    [data-stay-rating] [data-part='pip'],
+    [data-stay-rating] [data-part='star'],
+    [data-stay-rating] [data-part='bars'] i {
+        forced-color-adjust: none;
+        background: GrayText;
+    }
+
+    [data-stay-rating] [data-part='stars'] option:is(:hover, :focus-visible) [data-part='star'] {
+        background: Highlight;
+    }
+
+    [data-stay-rating] [data-part='stars'] option [data-part='word'] {
+        opacity: 1;
+    }
+}

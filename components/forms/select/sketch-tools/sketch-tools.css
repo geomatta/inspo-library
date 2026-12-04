@@ -1,0 +1,314 @@
+/*
+ * SketchTools: a round customizable select whose options fan out as tool
+ * buttons. Picking one redraws the line with that tool.
+ * Scoped by [data-sketch-tools]. base-select rules sit inside @supports.
+ *
+ * Public tokens (all optional): --sketch-tools-*. Each is read once on the
+ * root into a short --sk-* alias with the measured source value as default.
+ */
+
+[data-sketch-tools] {
+    --sk-font: var(--sketch-tools-font, system-ui, -apple-system, 'Segoe UI', sans-serif);
+    --sk-ink: var(--sketch-tools-ink, oklch(0.24 0.01 260));
+    --sk-muted-opacity: var(--sketch-tools-muted-opacity, 0.7);
+    --sk-card-bg: var(--sketch-tools-card-bg, oklch(1 0 0));
+    --sk-card-radius: var(--sketch-tools-card-radius, 18px);
+    --sk-card-shadow: var(
+        --sketch-tools-card-shadow,
+        0 1px 2px oklch(0 0 0 / 0.05),
+        0 14px 34px oklch(0.3 0.02 260 / 0.09)
+    );
+    --sk-paper-bg: var(--sketch-tools-paper-bg, oklch(0.985 0.004 90));
+    --sk-paper-dot: var(--sketch-tools-paper-dot, oklch(0.24 0.01 260 / 0.16));
+    --sk-paper-radius: var(--sketch-tools-paper-radius, 14px);
+    --sk-button-bg: var(--sketch-tools-button-bg, oklch(1 0 0));
+    --sk-button-line: var(--sketch-tools-button-line, oklch(0.24 0.01 260 / 0.12));
+    --sk-option-line: var(--sketch-tools-option-line, oklch(0.24 0.01 260 / 0.1));
+    --sk-active-bg: var(--sketch-tools-active-bg, oklch(0.24 0.01 260));
+    --sk-active-ink: var(--sketch-tools-active-ink, oklch(0.98 0 0));
+    --sk-accent: var(--sketch-tools-accent, oklch(0.55 0.17 255));
+    --sk-fan-radius: var(--sketch-tools-fan-radius, 118px);
+    --sk-fan-duration: var(--sketch-tools-fan-duration, 460ms);
+    --sk-fan-ease: var(--sketch-tools-fan-ease, cubic-bezier(0.3, 1.45, 0.5, 1));
+
+    box-sizing: border-box;
+    position: relative;
+    inline-size: 100%;
+    max-inline-size: 27.75rem;
+    padding: 20px;
+    color: var(--sk-ink);
+    font: 400 15px / 1.5 var(--sk-font);
+    background: var(--sk-card-bg);
+    border-radius: var(--sk-card-radius);
+    box-shadow: var(--sk-card-shadow);
+    -webkit-font-smoothing: antialiased;
+}
+
+[data-sketch-tools] *,
+[data-sketch-tools] *::before,
+[data-sketch-tools] *::after {
+    box-sizing: border-box;
+}
+
+[data-sketch-tools] [data-part='head'] {
+    margin-block-end: 16px;
+}
+
+[data-sketch-tools] h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+}
+
+[data-sketch-tools] [data-part='sub'] {
+    margin: 2px 0 0;
+    font-size: 13px;
+    opacity: var(--sk-muted-opacity);
+}
+
+@keyframes sketch-tools-draw {
+    from {
+        clip-path: inset(-20% 100% -20% 0);
+    }
+
+    to {
+        clip-path: inset(-20% 0);
+    }
+}
+
+/* Paper and stroke */
+[data-sketch-tools] [data-part='paper'] {
+    display: grid;
+    place-items: center;
+    block-size: 150px;
+    overflow: hidden;
+    background:
+        radial-gradient(var(--sk-paper-dot) 1px, transparent 1.6px) 7px 7px / 14px 14px,
+        var(--sk-paper-bg);
+    border-radius: var(--sk-paper-radius);
+}
+
+[data-sketch-tools] [data-part='stroke'] {
+    inline-size: 92%;
+    overflow: visible;
+}
+
+[data-sketch-tools] [data-part='stroke'] path,
+[data-sketch-tools] [data-part='nib'] path {
+    fill: none;
+    stroke: var(--sk-sc);
+    stroke-width: var(--sk-sw);
+    stroke-opacity: var(--sk-so, 1);
+    stroke-dasharray: var(--sk-sd, none);
+    stroke-linecap: var(--sk-cap, round);
+    stroke-linejoin: round;
+    transition:
+        stroke 300ms,
+        stroke-width 300ms,
+        stroke-opacity 300ms;
+}
+
+[data-sketch-tools] [data-part='nib'] {
+    inline-size: 34px;
+    overflow: visible;
+}
+
+[data-sketch-tools] [data-part='nib'] path {
+    stroke-width: calc(var(--sk-sw) * 0.55);
+}
+
+/* Tool button */
+[data-sketch-tools] [data-part='tools'] {
+    display: flex;
+    justify-content: center;
+    margin-block-start: 16px;
+}
+
+/* Fallback look (no base-select): a normal native select */
+[data-sketch-tools] [data-part='fan'] {
+    min-block-size: 44px;
+    padding: 0 12px;
+    color: inherit;
+    font: inherit;
+    background: var(--sk-button-bg);
+    border: 1px solid var(--sk-button-line);
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+[data-sketch-tools] [data-part='fan'] [data-part='nib'] {
+    display: none;
+}
+
+[data-sketch-tools] [data-part='fan']:focus-visible {
+    outline: 2px solid var(--sk-accent);
+    outline-offset: 3px;
+}
+
+@supports (appearance: base-select) {
+    [data-sketch-tools] [data-part='fan'],
+    [data-sketch-tools] [data-part='fan']::picker(select) {
+        appearance: base-select;
+    }
+
+    [data-sketch-tools] [data-part='fan'] {
+        display: grid;
+        place-items: center;
+        inline-size: 64px;
+        block-size: 64px;
+        min-block-size: 0;
+        padding: 0;
+        cursor: pointer;
+        border-radius: 50%;
+        box-shadow: 0 6px 16px oklch(0.2 0.02 260 / 0.14);
+        transition:
+            scale 200ms cubic-bezier(0.3, 1.5, 0.5, 1),
+            box-shadow 200ms;
+    }
+
+    [data-sketch-tools] [data-part='fan'] [data-part='nib'] {
+        display: block;
+    }
+
+    [data-sketch-tools] [data-part='fan']:hover {
+        scale: 1.05;
+    }
+
+    [data-sketch-tools] [data-part='fan']:open {
+        scale: 0.9;
+        box-shadow: 0 2px 6px oklch(0.2 0.02 260 / 0.14);
+    }
+
+    [data-sketch-tools] [data-part='fan'] > button {
+        display: contents;
+    }
+
+    [data-sketch-tools] [data-part='fan']::picker-icon {
+        display: none;
+    }
+
+    [data-sketch-tools] selectedcontent {
+        display: grid;
+        place-items: center;
+    }
+
+    [data-sketch-tools] selectedcontent span {
+        display: none;
+    }
+
+    [data-sketch-tools] [data-part='fan']::picker(select) {
+        position-area: top;
+        position-try-fallbacks: none;
+        inline-size: 330px;
+        block-size: 170px;
+        margin: 0 0 -32px;
+        padding: 0;
+        overflow: visible;
+        background: none;
+        border: 0;
+        box-shadow: none;
+        transition:
+            display 450ms allow-discrete,
+            overlay 450ms allow-discrete;
+    }
+
+    [data-sketch-tools] option {
+        --sk-a: calc((var(--sk-i, 0) - (var(--sk-n, 5) - 1) / 2) * 36deg);
+        --sk-delay: calc(0.035s * var(--sk-i, 0));
+        position: absolute;
+        inset: auto auto -30px calc(50% - 31px);
+        display: grid;
+        place-items: center;
+        align-content: center;
+        gap: 1px;
+        inline-size: 62px;
+        block-size: 62px;
+        min-block-size: 0;
+        min-inline-size: 0;
+        padding: 0;
+        font-size: 10px;
+        font-weight: 600;
+        background: var(--sk-button-bg);
+        border: 1px solid var(--sk-option-line);
+        border-radius: 50%;
+        outline: none;
+        box-shadow: 0 8px 20px oklch(0.2 0.02 260 / 0.18);
+        cursor: pointer;
+        transform: rotate(var(--sk-a)) translateY(calc(-1 * var(--sk-fan-radius)))
+            rotate(calc(-1 * var(--sk-a)));
+        transition:
+            transform var(--sk-fan-duration) var(--sk-fan-ease) var(--sk-delay),
+            opacity 220ms var(--sk-delay),
+            scale 180ms,
+            background-color 180ms,
+            color 180ms;
+    }
+
+    [data-sketch-tools] option::checkmark {
+        display: none;
+    }
+
+    [data-sketch-tools] option [data-part='nib'] {
+        inline-size: 30px;
+    }
+
+    @starting-style {
+        [data-sketch-tools] [data-part='fan']:open option {
+            transform: rotate(var(--sk-a)) translateY(0) rotate(calc(-1 * var(--sk-a))) scale(0.3);
+            opacity: 0;
+        }
+    }
+
+    [data-sketch-tools] [data-part='fan']:not(:open) option {
+        transform: rotate(var(--sk-a)) translateY(0) rotate(calc(-1 * var(--sk-a))) scale(0.3);
+        opacity: 0;
+        transition-delay: 0s;
+    }
+
+    [data-sketch-tools] option:hover,
+    [data-sketch-tools] option:focus-visible {
+        scale: 1.12;
+    }
+
+    [data-sketch-tools] option:checked {
+        color: var(--sk-active-ink);
+        background: var(--sk-active-bg);
+    }
+}
+
+[data-sketch-tools] [data-part='fan']:focus-visible {
+    outline: 2px solid var(--sk-accent);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-sketch-tools] [data-part='stroke'] {
+        animation: none !important;
+    }
+
+    [data-sketch-tools] [data-part='fan'],
+    [data-sketch-tools] option,
+    [data-sketch-tools] [data-part='stroke'] path,
+    [data-sketch-tools] [data-part='nib'] path {
+        transition: none;
+    }
+}
+
+@media (forced-colors: active) {
+    [data-sketch-tools] [data-part='fan'],
+    [data-sketch-tools] option {
+        border-color: CanvasText;
+    }
+
+    [data-sketch-tools] option:checked {
+        forced-color-adjust: none;
+        color: HighlightText;
+        background: Highlight;
+    }
+
+    [data-sketch-tools] [data-part='stroke'] path,
+    [data-sketch-tools] [data-part='nib'] path {
+        stroke: CanvasText;
+    }
+}

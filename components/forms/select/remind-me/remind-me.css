@@ -1,0 +1,336 @@
+/*
+ * RemindMe: a customizable select whose open picker is a scrolling drum.
+ * Scoped by [data-remind-me]. base-select rules sit inside @supports.
+ *
+ * Public tokens (all optional): --remind-me-*. Each is read once on the root
+ * into a short --rm-* alias with the measured source value as default.
+ */
+
+[data-remind-me] {
+    --rm-font: var(--remind-me-font, system-ui, -apple-system, 'Segoe UI', sans-serif);
+    --rm-hand-font: var(--remind-me-hand-font, 'Gochi Hand', 'Comic Sans MS', cursive);
+    --rm-ink: var(--remind-me-ink, oklch(0.96 0.01 270));
+    --rm-ink-strong: var(--remind-me-ink-strong, oklch(0.97 0.01 270));
+    --rm-muted: var(--remind-me-muted, oklch(0.8 0.04 272));
+    --rm-card-bg: var(
+        --remind-me-card-bg,
+        radial-gradient(120% 100% at 15% 0%, oklch(0.38 0.1 276), oklch(0.19 0.04 272) 70%)
+    );
+    --rm-card-radius: var(--remind-me-card-radius, 18px);
+    --rm-card-shadow: var(--remind-me-card-shadow, 0 18px 40px oklch(0.2 0.06 272 / 0.35));
+    --rm-field-bg: var(--remind-me-field-bg, oklch(1 0 0 / 0.07));
+    --rm-field-bg-hover: var(--remind-me-field-bg-hover, oklch(1 0 0 / 0.11));
+    --rm-line: var(--remind-me-line, oklch(1 0 0 / 0.16));
+    --rm-field-radius: var(--remind-me-field-radius, 14px);
+    --rm-accent: var(--remind-me-accent, oklch(0.84 0.12 85));
+    --rm-selected: var(--remind-me-selected, oklch(0.86 0.13 85));
+    --rm-picker-bg: var(--remind-me-picker-bg, oklch(0.23 0.05 272));
+    --rm-picker-fade: var(--remind-me-picker-fade, oklch(0.17 0.04 272));
+    --rm-picker-radius: var(--remind-me-picker-radius, 18px);
+    --rm-picker-shadow: var(--remind-me-picker-shadow, 0 24px 60px oklch(0.1 0.05 272 / 0.55));
+    --rm-hint: var(--remind-me-hint, oklch(84% 0.05 272));
+    --rm-ease: var(--remind-me-ease, cubic-bezier(0.2, 0.7, 0.3, 1));
+    --rm-open-ease: var(--remind-me-open-ease, cubic-bezier(0.2, 1.2, 0.4, 1));
+    --rm-open-duration: var(--remind-me-open-duration, 320ms);
+
+    box-sizing: border-box;
+    position: relative;
+    inline-size: 100%;
+    max-inline-size: 27.75rem;
+    padding: 20px;
+    color: var(--rm-ink);
+    font: 400 15px / 1.5 var(--rm-font);
+    background: var(--rm-card-bg);
+    border-radius: var(--rm-card-radius);
+    box-shadow: var(--rm-card-shadow);
+    -webkit-font-smoothing: antialiased;
+}
+
+[data-remind-me] *,
+[data-remind-me] *::before,
+[data-remind-me] *::after {
+    box-sizing: border-box;
+}
+
+[data-remind-me] [data-part='head'] {
+    margin-block-end: 16px;
+}
+
+[data-remind-me] h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+}
+
+[data-remind-me] [data-part='sub'] {
+    margin: 2px 0 0;
+    color: var(--rm-muted);
+    font-size: 13px;
+}
+
+/* Fallback look (no base-select): a normal native select */
+[data-remind-me] [data-part='drum'] {
+    display: block;
+    inline-size: 100%;
+    min-block-size: 54px;
+    padding: 0 16px;
+    color: inherit;
+    font: inherit;
+    background: var(--rm-field-bg);
+    border: 1px solid var(--rm-line);
+    border-radius: var(--rm-field-radius);
+    cursor: pointer;
+}
+
+[data-remind-me] [data-part='drum'] option {
+    color: initial;
+}
+
+[data-remind-me] [data-part='drum']:focus-visible {
+    outline: 2px solid var(--rm-accent);
+    outline-offset: 2px;
+}
+
+/* Hint (handwriting) */
+[data-remind-me] [data-part='hint'] {
+    position: absolute;
+    z-index: 2;
+    inset: 26px 18px auto auto;
+    margin: 0;
+    color: var(--rm-hint);
+    font: 400 clamp(21px, 3.2vmin, 26px) / 1 var(--rm-hand-font);
+    white-space: nowrap;
+    pointer-events: none;
+    transition:
+        opacity 500ms,
+        translate 500ms;
+}
+
+[data-remind-me] [data-part='hint'] svg {
+    position: absolute;
+    inset: calc(100% + 2px) 10px auto auto;
+    block-size: 22px;
+    overflow: visible;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2.2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    rotate: 160deg;
+    --bob: 0 -4px;
+    animation: remind-me-bob 2.4s ease-in-out infinite;
+}
+
+[data-remind-me] [data-part='hint'] path {
+    vector-effect: non-scaling-stroke;
+}
+
+[data-remind-me] [data-part='hint-label'] {
+    display: inline-block;
+    rotate: -4deg;
+}
+
+/* Result */
+[data-remind-me] [data-part='when'] {
+    display: grid;
+    margin: 22px 0 0;
+    color: var(--rm-muted);
+}
+
+[data-remind-me] [data-part='at'] {
+    color: var(--rm-ink-strong);
+    font-family: system-ui, sans-serif;
+    font-size: 44px;
+    font-style: normal;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+}
+
+@keyframes remind-me-figure {
+    from {
+        opacity: 0;
+        translate: 0 4px;
+    }
+}
+
+@keyframes remind-me-bob {
+    50% {
+        translate: var(--bob, 0 -4px);
+    }
+}
+
+@supports (appearance: base-select) {
+    [data-remind-me] [data-part='drum'],
+    [data-remind-me] [data-part='drum']::picker(select) {
+        appearance: base-select;
+    }
+
+    [data-remind-me] [data-part='drum'] {
+        display: flex;
+        align-items: center;
+        transition: background-color 150ms;
+    }
+
+    [data-remind-me] [data-part='drum']:hover {
+        background: var(--rm-field-bg-hover);
+    }
+
+    [data-remind-me] [data-part='drum'] > button {
+        display: contents;
+    }
+
+    [data-remind-me] [data-part='drum']::picker-icon {
+        content: '';
+        inline-size: 10px;
+        block-size: 16px;
+        margin-inline-start: auto;
+        background: currentcolor;
+        opacity: 0.6;
+        mask: url('./assets/chevrons-updown.svg') center center / contain no-repeat;
+    }
+
+    [data-remind-me] [data-part='drum']::picker(select) {
+        position-area: center;
+        position-try-fallbacks: none;
+        box-sizing: border-box;
+        inline-size: anchor-size(width);
+        block-size: 236px;
+        max-block-size: none;
+        padding: 98px 0;
+        scroll-padding-block: 97px;
+        overflow: hidden auto;
+        overscroll-behavior: contain;
+        scroll-snap-type: y mandatory;
+        scrollbar-width: none;
+        color: var(--rm-ink);
+        font: inherit;
+        background:
+            linear-gradient(
+                    var(--rm-line) 0,
+                    var(--rm-line) 1px,
+                    var(--rm-field-bg) 1px,
+                    var(--rm-field-bg) calc(100% - 1px),
+                    var(--rm-line) calc(100% - 1px)
+                )
+                center center / 100% 42px no-repeat,
+            linear-gradient(
+                var(--rm-picker-fade),
+                transparent 32%,
+                transparent 68%,
+                var(--rm-picker-fade)
+            ),
+            var(--rm-picker-bg);
+        border: 1px solid var(--rm-line);
+        border-radius: var(--rm-picker-radius);
+        box-shadow: var(--rm-picker-shadow);
+        perspective: 380px;
+        opacity: 0;
+        scale: 1 0.4;
+        transition:
+            opacity 180ms,
+            scale var(--rm-open-duration) var(--rm-open-ease),
+            display var(--rm-open-duration) allow-discrete,
+            overlay var(--rm-open-duration) allow-discrete;
+    }
+
+    [data-remind-me] [data-part='drum']:open::picker(select) {
+        opacity: 1;
+        scale: 1;
+    }
+
+    @starting-style {
+        [data-remind-me] [data-part='drum']:open::picker(select) {
+            opacity: 0;
+            scale: 1 0.4;
+        }
+    }
+
+    [data-remind-me] [data-part='drum'] option {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        block-size: 40px;
+        padding: 0 12px;
+        color: inherit;
+        font-size: 18px;
+        background: none;
+        border-radius: 0;
+        outline: none;
+        cursor: pointer;
+        transition: color 150ms;
+        scroll-snap-align: center;
+        animation: remind-me-drum linear both;
+        animation-timeline: view(0);
+    }
+
+    [data-remind-me] [data-part='drum'] option::checkmark {
+        display: none;
+    }
+
+    [data-remind-me] [data-part='drum'] option:checked {
+        color: var(--rm-selected);
+        font-weight: 650;
+        scroll-initial-target: nearest;
+    }
+
+    [data-remind-me] [data-part='drum'] option:is(:hover, :focus, :focus-visible, :checked) {
+        background: none;
+    }
+
+    [data-remind-me] [data-part='drum'] option:not(:checked):is(:hover, :focus-visible) {
+        color: oklch(1 0 0);
+    }
+
+    @keyframes remind-me-drum {
+        0% {
+            rotate: x 72deg;
+            opacity: 0.15;
+        }
+        50% {
+            rotate: x 0deg;
+            opacity: 1;
+        }
+        100% {
+            rotate: x -72deg;
+            opacity: 0.15;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-remind-me] [data-part='hint'] svg,
+    [data-remind-me] [data-part='at'] {
+        animation: none !important;
+    }
+
+    [data-remind-me] [data-part='hint'],
+    [data-remind-me] [data-part='drum']::picker(select),
+    [data-remind-me] [data-part='drum'] option {
+        transition: none;
+        animation: none;
+    }
+}
+
+@media (forced-colors: active) {
+    [data-remind-me] [data-part='drum'],
+    [data-remind-me] [data-part='drum']::picker(select) {
+        border-color: CanvasText;
+    }
+
+    [data-remind-me] [data-part='drum'] option:checked {
+        forced-color-adjust: none;
+        color: HighlightText;
+        background: Highlight;
+    }
+}
+
+/* Fallback only: the native select keeps the larger, bolder text. */
+@supports not (appearance: base-select) {
+    [data-remind-me] [data-part='drum'] {
+        font-size: 19px;
+        font-weight: 600;
+    }
+}

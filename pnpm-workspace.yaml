@@ -1,1 +1,5 @@
 minimumReleaseAge: 4320
+# Approved exception to the age rule: a new library the library gallery demonstrates.
+minimumReleaseAgeExclude:
+  - img-auto-parallax
+  - vgpu

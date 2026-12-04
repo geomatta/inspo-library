@@ -1,0 +1,580 @@
+/*
+ * Profile colour: swatch grid select with a live preview of the profile card,
+ * badge and reply (customizable select).
+ * Own implementation. Look measured from the source pen
+ * https://codepen.io/Maseone/pen/01a22332-7bc9-7302-aea6-b860cb87e6f9 (card "Profile colour").
+ *
+ * Everything that needs `appearance: base-select` sits inside @supports; other
+ * browsers keep a normal native select. Restyle through the --profile-colour-*
+ * tokens below (set them on the root with the `style` prop).
+ */
+
+/* The chosen colour. Registered so a change fades over 600ms. */
+@property --profile-colour-accent {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: oklch(64% 0.14 180);
+}
+
+[data-profile-colour] {
+    --profile-colour-font: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --profile-colour-ink: oklch(0.24 0.01 260);
+    --profile-colour-muted: oklch(0.5 0.01 260);
+    --profile-colour-card-bg: oklch(1 0 0);
+    --profile-colour-card-border: oklch(0.24 0.01 260 / 0.08);
+    --profile-colour-card-radius: 18px;
+    --profile-colour-card-padding: 20px;
+    --profile-colour-card-shadow:
+        oklch(0 0 0 / 0.04) 0 1px 2px,
+        oklch(0.3 0.02 260 / 0.07) 0 12px 32px;
+    --profile-colour-control-bg: oklch(1 0 0);
+    --profile-colour-control-line: oklch(0.24 0.01 260 / 0.16);
+    --profile-colour-control-radius: 12px;
+    --profile-colour-control-height: 42px;
+    --profile-colour-picker-bg: oklch(1 0 0);
+    --profile-colour-hover: oklch(0.24 0.01 260 / 0.06);
+    --profile-colour-ico-bg: oklch(0.24 0.01 260 / 0.07);
+    --profile-colour-focus: oklch(0.55 0.17 255);
+    --profile-colour-swatch: 64% 0.14;
+    --profile-colour-columns: 4;
+    --profile-colour-fade-duration: 600ms;
+    --profile-colour-hop-duration: 320ms;
+    --profile-colour-roll-duration: 560ms;
+    --profile-colour-preview-radius: 14px;
+    --profile-colour-hint-ink: oklch(0.52 0.01 260);
+    --profile-colour-hint-font: 'Gochi Hand', 'Comic Sans MS', cursive;
+
+    --profile-colour-accent: oklch(var(--profile-colour-swatch) var(--hue, 180));
+
+    transition: --profile-colour-accent var(--profile-colour-fade-duration);
+}
+
+/* ---- Shared card and select base (measured from the source card) ---- */
+
+[data-profile-colour] {
+    position: relative;
+    box-sizing: border-box;
+    padding: var(--profile-colour-card-padding);
+    color: var(--profile-colour-ink);
+    font: 400 15px / 1.5 var(--profile-colour-font);
+    text-align: start;
+    background: var(--profile-colour-card-bg);
+    border: 1px solid var(--profile-colour-card-border);
+    border-radius: var(--profile-colour-card-radius);
+    box-shadow: var(--profile-colour-card-shadow);
+    -webkit-font-smoothing: antialiased;
+}
+
+[data-profile-colour] *,
+[data-profile-colour] *::before,
+[data-profile-colour] *::after {
+    box-sizing: border-box;
+}
+
+[data-profile-colour] h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+}
+
+[data-profile-colour] [data-part='head'] {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-block-end: 16px;
+}
+
+[data-profile-colour] [data-part='sub'],
+[data-profile-colour] [data-part='note'] {
+    margin: 2px 0 0;
+    color: var(--profile-colour-muted);
+    font-size: 13px;
+}
+
+/* Fallback: browsers without base-select show a plain native select. */
+[data-profile-colour] [data-part='select'] {
+    min-block-size: var(--profile-colour-control-height);
+    padding-inline: 12px;
+    color: var(--profile-colour-ink);
+    font: inherit;
+    background: var(--profile-colour-control-bg);
+    border: 1px solid var(--profile-colour-control-line);
+    border-radius: var(--profile-colour-control-radius);
+}
+
+[data-profile-colour] [data-part='sep'] {
+    white-space: pre;
+}
+
+/* Touch: tap targets are at least 44px. */
+@media (pointer: coarse) {
+    [data-profile-colour] [data-part='select'] {
+        min-block-size: max(var(--profile-colour-control-height), 44px);
+    }
+}
+
+/* Handwritten hint */
+[data-profile-colour] [data-part='hint'] {
+    position: absolute;
+    z-index: 2;
+    margin: 0;
+    color: var(--profile-colour-hint-ink);
+    font: 400 clamp(21px, 3.2vmin, 26px) / 1 var(--profile-colour-hint-font);
+    white-space: nowrap;
+    pointer-events: none;
+    transition:
+        opacity 500ms,
+        translate 500ms;
+}
+
+[data-profile-colour] [data-part='hint'] svg {
+    position: absolute;
+    overflow: visible;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2.2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation: profile-colour-bob 2.4s ease-in-out infinite;
+}
+
+[data-profile-colour] [data-part='hint'] path {
+    vector-effect: non-scaling-stroke;
+}
+
+[data-profile-colour] [data-part='hint-label'] {
+    display: inline-block;
+    rotate: var(--tilt, -4deg);
+}
+
+@keyframes profile-colour-bob {
+    50% {
+        translate: var(--bob, 0 -4px);
+    }
+}
+
+@keyframes profile-colour-hop {
+    0% {
+        opacity: 0.2;
+        translate: 0 7px;
+    }
+}
+
+@keyframes profile-colour-roll {
+    40% {
+        rotate: 200deg;
+        scale: 0.85;
+    }
+
+    100% {
+        rotate: 360deg;
+    }
+}
+
+@keyframes profile-colour-in {
+    0% {
+        opacity: 0;
+        translate: 0 -4px;
+    }
+}
+
+@supports (appearance: base-select) {
+    [data-profile-colour] [data-part='select'],
+    [data-profile-colour] [data-part='select']::picker(select) {
+        appearance: base-select;
+    }
+
+    [data-profile-colour] [data-part='sep'] {
+        display: none;
+    }
+
+    [data-profile-colour] [data-part='select'] {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-block-size: var(--profile-colour-control-height);
+        padding: 5px 12px 5px 7px;
+        color: var(--profile-colour-ink);
+        font: inherit;
+        line-height: 1.25;
+        cursor: pointer;
+        background: var(--profile-colour-control-bg);
+        border: 1px solid var(--profile-colour-control-line);
+        border-radius: var(--profile-colour-control-radius);
+        box-shadow: oklch(0 0 0 / 0.06) 0 1px 2px;
+        transition:
+            border-color 150ms,
+            box-shadow 150ms,
+            background-color 250ms,
+            color 250ms;
+    }
+
+    [data-profile-colour] [data-part='select']:hover {
+        border-color: color-mix(in oklch, var(--profile-colour-control-line), currentcolor 25%);
+    }
+
+    [data-profile-colour] [data-part='select']:focus-visible {
+        outline: 2px solid var(--profile-colour-focus);
+        outline-offset: 2px;
+    }
+
+    [data-profile-colour] [data-part='select']:open {
+        box-shadow: 0 0 0 4px color-mix(in oklch, var(--profile-colour-focus) 18%, transparent);
+    }
+
+    [data-profile-colour] [data-part='select'] > button {
+        display: contents;
+    }
+
+    [data-profile-colour] [data-part='select'] selectedcontent {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        min-inline-size: 0;
+    }
+
+    [data-profile-colour] selectedcontent [data-part='desc'] {
+        display: none;
+    }
+
+    [data-profile-colour] [data-part='select']::picker-icon {
+        content: '';
+        inline-size: 10px;
+        block-size: 6px;
+        margin-inline-start: auto;
+        background: currentcolor;
+        opacity: 0.5;
+        mask: url('./assets/chevron.svg') center / contain no-repeat;
+        transition: rotate 300ms cubic-bezier(0.3, 1.5, 0.5, 1);
+    }
+
+    [data-profile-colour] [data-part='select']:open::picker-icon {
+        rotate: 180deg;
+    }
+
+    [data-profile-colour] [data-part='select']::picker(select) {
+        margin-block: 6px;
+        padding: 5px;
+        color: var(--profile-colour-ink);
+        background: var(--profile-colour-picker-bg);
+        border: 1px solid oklch(0.24 0.01 260 / 0.1);
+        border-radius: calc(var(--profile-colour-control-radius) + 3px);
+        box-shadow:
+            oklch(0.2 0.02 260 / 0.18) 0 14px 36px,
+            oklch(0.2 0.02 260 / 0.08) 0 2px 6px;
+        opacity: 0;
+        translate: 0 -6px;
+        scale: 0.96;
+        transform-origin: 50% 0;
+        transition:
+            opacity 160ms,
+            translate 260ms cubic-bezier(0.2, 1.2, 0.4, 1),
+            scale 260ms cubic-bezier(0.2, 1.2, 0.4, 1),
+            display 260ms allow-discrete,
+            overlay 260ms allow-discrete;
+    }
+
+    [data-profile-colour] [data-part='select']:open::picker(select) {
+        opacity: 1;
+        translate: 0;
+        scale: 1;
+    }
+
+    @starting-style {
+        [data-profile-colour] [data-part='select']:open::picker(select) {
+            opacity: 0;
+            translate: 0 -6px;
+            scale: 0.96;
+        }
+    }
+
+    [data-profile-colour] [data-part='select'] option {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-block-size: 40px;
+        padding: 6px 30px 6px 7px;
+        cursor: pointer;
+        border-radius: calc(var(--profile-colour-control-radius) - 3px);
+        outline: none;
+        transition: background-color 120ms;
+    }
+
+    [data-profile-colour] [data-part='select']:open option {
+        animation: 280ms cubic-bezier(0.2, 0.9, 0.3, 1) calc(0.024s * var(--i, 0)) 1 normal backwards
+            running profile-colour-in;
+    }
+
+    [data-profile-colour] [data-part='select'] option:hover,
+    [data-profile-colour] [data-part='select'] option:focus-visible {
+        background: var(--profile-colour-hover);
+    }
+
+    [data-profile-colour] [data-part='select'] option:checked {
+        font-weight: 600;
+    }
+
+    [data-profile-colour] [data-part='select'] option::checkmark {
+        position: absolute;
+        inset-inline-end: 10px;
+        color: var(--profile-colour-focus);
+        font-weight: 700;
+    }
+
+    [data-profile-colour] [data-part='ico'] {
+        display: grid;
+        flex: 0 0 auto;
+        place-items: center;
+        inline-size: 28px;
+        aspect-ratio: 1 / 1;
+        font: 600 13px / 1 system-ui, sans-serif;
+        font-style: normal;
+        background: var(--profile-colour-ico-bg);
+        border-radius: 50%;
+    }
+
+    [data-profile-colour] [data-part='txt'] {
+        display: grid;
+        min-inline-size: 0;
+    }
+
+    [data-profile-colour] [data-part='desc'] {
+        font-size: 12px;
+        font-weight: 400;
+        opacity: 0.6;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-profile-colour] [data-part='select']::picker(select),
+    [data-profile-colour] [data-part='select']::picker-icon,
+    [data-profile-colour] [data-part='hint'] {
+        transition: none;
+    }
+
+    [data-profile-colour] [data-part='select']:open option,
+    [data-profile-colour] [data-part='hint'] svg {
+        animation: none;
+    }
+}
+
+@media (forced-colors: active) {
+    [data-profile-colour] {
+        border-color: CanvasText;
+    }
+
+    [data-profile-colour] [data-part='select'],
+    [data-profile-colour] [data-part='select']::picker(select) {
+        color: CanvasText;
+        background: Canvas;
+        border-color: CanvasText;
+    }
+
+    [data-profile-colour] [data-part='select'] option:checked,
+    [data-profile-colour] [data-part='select'] option:hover {
+        color: HighlightText;
+        background: Highlight;
+        forced-color-adjust: none;
+    }
+
+    [data-profile-colour] [data-part='ico'] {
+        border: 1px solid CanvasText;
+    }
+}
+
+/* ---- Profile colour specifics ---- */
+
+[data-profile-colour] [data-part='pick'] {
+    position: relative;
+    display: flex;
+    gap: 8px;
+    margin-block-end: 16px;
+}
+
+[data-profile-colour] [data-part='select'] {
+    flex: 1 1 0%;
+}
+
+@supports (appearance: base-select) {
+    [data-profile-colour] [data-part='select']::picker(select) {
+        inline-size: max(
+            anchor-size(width),
+            calc(var(--profile-colour-columns) * 64px + 12px)
+        );
+    }
+
+    [data-profile-colour] [data-part='select'] option {
+        float: left;
+        flex-direction: column;
+        justify-content: center;
+        gap: 5px;
+        inline-size: calc(100% / var(--profile-colour-columns));
+        min-inline-size: 64px;
+        padding: 8px 6px;
+        font-size: 12px;
+        background-clip: padding-box;
+        border: 1.5px solid transparent;
+    }
+
+    [data-profile-colour] [data-part='select'] option::checkmark {
+        display: none;
+    }
+
+    [data-profile-colour] [data-part='select'] option:checked {
+        background: var(--profile-colour-hover);
+    }
+
+    [data-profile-colour] [data-dot] {
+        inline-size: 24px;
+        background: oklch(var(--profile-colour-swatch) var(--dot-hue));
+        box-shadow: oklch(0 0 0 / 0.08) 0 0 0 1px inset;
+    }
+
+    [data-profile-colour] [data-part='select'] option:checked [data-dot] {
+        box-shadow:
+            0 0 0 2px var(--profile-colour-picker-bg),
+            0 0 0 4px oklch(var(--profile-colour-swatch) var(--dot-hue));
+    }
+}
+
+/* Dice button */
+[data-profile-colour] [data-part='roll'] {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    inline-size: 42px;
+    padding: 0;
+    color: inherit;
+    cursor: pointer;
+    background: var(--profile-colour-control-bg);
+    border: 1px solid var(--profile-colour-control-line);
+    border-radius: var(--profile-colour-control-radius);
+    transition: border-color 150ms;
+}
+
+[data-profile-colour] [data-part='roll']:hover {
+    border-color: oklch(0.24 0.01 260 / 0.32);
+}
+
+[data-profile-colour] [data-part='roll']:focus-visible {
+    outline: 2px solid var(--profile-colour-focus);
+    outline-offset: 2px;
+}
+
+[data-profile-colour] [data-part='roll'] svg {
+    inline-size: 22px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.6;
+}
+
+[data-profile-colour] [data-part='roll'] circle {
+    fill: currentcolor;
+    stroke: none;
+}
+
+/* Preview: profile card, badge and reply follow the chosen colour */
+[data-profile-colour] [data-part='profile'] {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 4px 12px;
+    padding: 14px;
+    background: color-mix(in srgb, var(--profile-colour-accent) 10%, oklch(99% 0 0));
+    border-radius: var(--profile-colour-preview-radius);
+}
+
+[data-profile-colour] [data-part='avatar'] {
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    aspect-ratio: 1 / 1;
+    color: white;
+    font-size: 15px;
+    font-weight: 650;
+    background: var(--profile-colour-accent);
+    border-radius: 50%;
+}
+
+[data-profile-colour] [data-part='who'] {
+    display: grid;
+    line-height: 1.3;
+}
+
+[data-profile-colour] [data-part='who'] span {
+    color: var(--profile-colour-muted);
+    font-size: 13px;
+}
+
+[data-profile-colour] [data-part='badge'] {
+    padding: 3px 9px;
+    color: color-mix(in srgb, var(--profile-colour-accent), black 35%);
+    font-size: 12px;
+    font-weight: 650;
+    background: color-mix(in srgb, var(--profile-colour-accent) 18%, white);
+    border-radius: 999px;
+}
+
+[data-profile-colour] [data-part='reply'] {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin: 10px 0 0;
+    padding: 8px 13px;
+    font-size: 14px;
+    background: color-mix(in srgb, var(--profile-colour-accent) 22%, white);
+    border-radius: 4px 16px 16px;
+}
+
+/* Hint: "or let it choose" */
+[data-profile-colour] [data-part='hint'] {
+    --bob: 0 4px;
+    --tilt: 3deg;
+    inset: auto 8px calc(100% + 20px) auto;
+}
+
+[data-profile-colour] [data-part='hint'] svg {
+    inset: calc(100% + 1px) 8px auto auto;
+    block-size: 19px;
+    rotate: 160deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-profile-colour] {
+        transition: none;
+    }
+
+    [data-profile-colour] selectedcontent,
+    [data-profile-colour] [data-part='roll'] svg {
+        animation: none !important;
+    }
+
+    [data-profile-colour] [data-part='roll'] {
+        transition: none;
+    }
+}
+
+@media (forced-colors: active) {
+    [data-profile-colour] [data-dot],
+    [data-profile-colour] [data-part='avatar'],
+    [data-profile-colour] [data-part='badge'],
+    [data-profile-colour] [data-part='reply'],
+    [data-profile-colour] [data-part='profile'] {
+        forced-color-adjust: none;
+    }
+
+    [data-profile-colour] [data-part='roll'] {
+        color: ButtonText;
+        background: ButtonFace;
+        border-color: ButtonText;
+    }
+}
+
+@media (pointer: coarse) {
+    [data-profile-colour] [data-part='roll'] {
+        inline-size: 44px;
+    }
+}
