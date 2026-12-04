@@ -2,8 +2,10 @@
 
 - URL: https://designed-to-scale.vercel.app/
 - Added: 2026-12-03
-- Types: site, demo
-- Area tags: interaction, layout, navigation, motion, interactive-learning
+- Kind: course, demo
+- Field: tech
+- Purpose: knowledge, buildable
+- Topic: interaction, layout, navigation, motion, interactive-learning
 - Tech tags: SVG, isometric-illustration, step-through-lesson, bundled-SPA
 - License: not stated. Designed by @DilumSanjaya (credit on the page).
 

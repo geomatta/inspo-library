@@ -2,8 +2,10 @@
 
 - URL: https://blog.master.dev/overriding-heading-levels-with-the-headingoffset-html-attribute/
 - Added: 2026-12-03
-- Types: article
-- Area tags: a11y, layout
+- Kind: article
+- Field: tech, content
+- Purpose: knowledge, usable
+- Topic: a11y, layout
 - Tech tags: HTML, headingoffset, headingreset, aria-level, CSS-:heading()
 - License: not stated (copyright notice: Master.dev, 2026)
 

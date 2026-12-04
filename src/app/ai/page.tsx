@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { AiView } from '@/components/ai-view';
 import { getAiIndex } from '@/lib/ai';
+import { getTaxonomy } from '@/lib/taxonomy';
 
 export const metadata: Metadata = {
     title: 'AI · Inspo',
@@ -27,7 +28,7 @@ export default function AiPage() {
                 </a>
                 .
             </p>
-            <AiView items={items} articles={articles} />
+            <AiView items={items} articles={articles} taxonomy={getTaxonomy()} />
         </>
     );
 }

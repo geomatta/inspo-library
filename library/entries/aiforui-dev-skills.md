@@ -2,8 +2,10 @@
 
 - URL: https://aiforui.dev/skills
 - Added: 2026-12-03
-- Types: site, principle
-- Area tags: ai, ai-workflows, motion, interaction, mobile
+- Kind: skill, site
+- Field: ai, design, tech
+- Purpose: usable, knowledge
+- Topic: ai-workflows, motion, interaction, mobile
 - Tech tags: agent-skills, npx-skills, Expo, Sonner
 - License: not stated on the page (described as free and open source; the repo licence was not checked)
 
@@ -30,7 +32,7 @@ Skill names (first 15 of 20): animation-vocabulary, pick-ui-library, prototype, 
 - Source of skill names for a later AI section.
 
 ## Related
-
+- Documented from this page: 21 skills from `emilkowalski/skills` under `ai/skills/` (the 20 listed on the page, plus `write-swift`, which the repo has but the page does not list).
 - [brad-frost-skills](brad-frost-skills.md): another agent-skills collection.
 
 ## Linked component

@@ -2,8 +2,10 @@
 
 - URL: https://github.com/bradfrost/skills
 - Added: 2026-12-03
-- Types: principle, site
-- Area tags: design-systems, ai-workflows
+- Kind: skill, site
+- Field: design, ai
+- Purpose: usable, knowledge
+- Topic: design-systems, ai-workflows
 - Tech tags: agent-skills, design-tokens
 - License: MIT
 

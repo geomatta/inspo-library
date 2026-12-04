@@ -2,8 +2,10 @@
 
 - URL: https://blog.codepen.io/docs/pens/codepen-ai/webmcp/
 - Added: 2026-12-03
-- Types: article
-- Area tags: ai, ai-workflows, interaction
+- Kind: article
+- Field: ai, tech
+- Purpose: knowledge
+- Topic: ai-workflows, interaction
 - Tech tags: WebMCP, document.modelContext, navigator.modelContextTesting, agent-browser, Chrome-extension
 - License: not stated
 

@@ -6,8 +6,10 @@ export type Entry = {
     title: string;
     url: string;
     added: string;
-    types: string[];
-    areaTags: string[];
+    kinds: string[];
+    fields: string[];
+    purposes: string[];
+    topics: string[];
     techTags: string[];
     summary: string;
 };
@@ -40,8 +42,10 @@ export const getEntries = (): Entry[] =>
                 title: (text.match(/^# (.+)$/m)?.[1].trim() ?? file).replaceAll('`', ''),
                 url: field(text, 'URL'),
                 added: field(text, 'Added'),
-                types: list(field(text, 'Types')),
-                areaTags: list(field(text, 'Area tags')),
+                kinds: list(field(text, 'Kind')),
+                fields: list(field(text, 'Field')),
+                purposes: list(field(text, 'Purpose')),
+                topics: list(field(text, 'Topic')),
                 techTags: list(field(text, 'Tech tags')),
                 summary: summary.replaceAll('`', ''),
             };

@@ -2,8 +2,10 @@
 
 - URL: https://iansilber.com/
 - Added: 2026-12-03
-- Types: site, demo
-- Area tags: interaction, art-direction, typography
+- Kind: site, demo
+- Field: design
+- Purpose: inspiration
+- Topic: interaction, art-direction, typography
 - Tech tags: canvas, text-on-a-circle
 - License: not stated
 

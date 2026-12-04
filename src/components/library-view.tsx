@@ -1,53 +1,147 @@
 'use client';
 
 import { useState } from 'react';
+import { FilterDropdown, useOpenMenu } from '@/components/filter-dropdown';
 import type { Entry } from '@/lib/entries';
+import type { Taxonomy, TaxonomyValue } from '@/lib/taxonomy';
 
 const REPO = 'https://github.com/geomatta/inspo-library/blob/develop/library/entries';
 
-function Chip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
-    return (
-        <button
-            type="button"
-            aria-pressed={active}
-            onClick={onClick}
-            data-pill=""
-            className="min-h-11 rounded-pill px-4 text-sm"
-        >
-            {label}
-        </button>
-    );
-}
+type Dim = 'kind' | 'field' | 'purpose' | 'topic';
+type Picked = Record<Dim, string[]>;
 
-export function LibraryView({ entries }: { entries: Entry[] }) {
-    const [type, setType] = useState<string | null>(null);
-    const [tag, setTag] = useState<string | null>(null);
+const DIMS: { dim: Dim; label: string; get: (e: Entry) => string[] }[] = [
+    { dim: 'kind', label: 'Kind', get: (e) => e.kinds },
+    { dim: 'field', label: 'Field', get: (e) => e.fields },
+    { dim: 'topic', label: 'Topic', get: (e) => e.topics },
+];
 
-    const types = [...new Set(entries.flatMap((e) => e.types))].sort((a, b) => a.localeCompare(b));
-    const tags = [...new Set(entries.flatMap((e) => e.areaTags))].sort((a, b) => a.localeCompare(b));
-    const shown = entries.filter(
-        (e) => (!type || e.types.includes(type)) && (!tag || e.areaTags.includes(tag)),
-    );
+/** Usable and buildable entries give something to take, so their badge is filled. */
+const TAKEABLE = new Set(['usable', 'buildable']);
+
+export function LibraryView({ entries, taxonomy }: { entries: Entry[]; taxonomy: Taxonomy }) {
+    const [picked, setPicked] = useState<Picked>({ kind: [], field: [], purpose: [], topic: [] });
+    const [open, setOpen] = useOpenMenu<Dim>();
+    const [query, setQuery] = useState('');
+
+    const valuesOf = (e: Entry, dim: Dim) =>
+        dim === 'purpose' ? e.purposes : DIMS.find((d) => d.dim === dim)!.get(e);
+    /** Within a dimension any picked value matches; across dimensions all must match. */
+    const words = query.toLowerCase().split(' ').filter(Boolean);
+    const matchesQuery = (e: Entry) => {
+        const hay = [
+            e.title,
+            e.summary,
+            ...e.kinds,
+            ...e.fields,
+            ...e.purposes,
+            ...e.topics,
+            ...e.techTags,
+        ]
+            .join(' ')
+            .toLowerCase();
+        return words.every((w) => hay.includes(w));
+    };
+    const matches = (e: Entry, skip?: Dim) =>
+        matchesQuery(e) &&
+        (Object.keys(picked) as Dim[]).every(
+            (dim) =>
+                dim === skip ||
+                picked[dim].length === 0 ||
+                picked[dim].some((v) => valuesOf(e, dim).includes(v)),
+        );
+    /** How many entries a value would show, given the other dimensions' picks. */
+    const countOf = (dim: Dim, value: string) =>
+        entries.filter((e) => matches(e, dim) && valuesOf(e, dim).includes(value)).length;
+    const visibleValues = (dim: Dim): TaxonomyValue[] =>
+        taxonomy[dim].filter((v) => picked[dim].includes(v.value) || countOf(dim, v.value) > 0);
+
+    const toggle = (dim: Dim, value: string) =>
+        setPicked((p) => ({
+            ...p,
+            [dim]: p[dim].includes(value) ? p[dim].filter((x) => x !== value) : [...p[dim], value],
+        }));
+    const pickPurpose = (value: string) =>
+        setPicked((p) => ({ ...p, purpose: p.purpose[0] === value ? [] : [value] }));
+    const clear = () => {
+        setPicked({ kind: [], field: [], purpose: [], topic: [] });
+        setQuery('');
+    };
+
+    const shown = entries.filter((e) => matches(e));
+    const filtering = words.length > 0 || Object.values(picked).some((v) => v.length > 0);
+    const labelOf = (dim: Dim, value: string) =>
+        taxonomy[dim].find((v) => v.value === value)?.label ?? value;
 
     return (
         <>
-            <div className="mt-6 flex flex-col gap-3">
-                <div role="group" aria-label="Filter by type" className="flex flex-wrap gap-2">
-                    <Chip label="All types" active={type === null} onClick={() => setType(null)} />
-                    {types.map((t) => (
-                        <Chip key={t} label={t} active={type === t} onClick={() => setType(t)} />
-                    ))}
-                </div>
-                <div role="group" aria-label="Filter by area" className="flex flex-wrap gap-2">
-                    <Chip label="All areas" active={tag === null} onClick={() => setTag(null)} />
-                    {tags.map((t) => (
-                        <Chip key={t} label={t} active={tag === t} onClick={() => setTag(t)} />
-                    ))}
+            <div role="group" aria-labelledby="purpose-label" className="mt-6">
+                <h2 id="purpose-label" className="text-lg font-semibold tracking-tight">
+                    What do you want to do?
+                </h2>
+                <div className="mt-3 grid grid-cols-2 gap-3 tablet:grid-cols-4">
+                    {visibleValues('purpose').map((v) => {
+                        const active = picked.purpose.includes(v.value);
+                        return (
+                            <button
+                                key={v.value}
+                                type="button"
+                                aria-pressed={active}
+                                onClick={() => pickPurpose(v.value)}
+                                data-pill=""
+                                className="flex min-h-11 flex-col items-start gap-1 rounded-card px-4 py-3 text-left"
+                            >
+                                <span className="flex items-baseline gap-2 text-base">
+                                    <span className="font-semibold">{v.label}</span>
+                                    <span className="opacity-70">
+                                        {countOf('purpose', v.value)}
+                                    </span>
+                                </span>
+                                <span className="text-sm opacity-80">{v.meaning}</span>
+                            </button>
+                        );
+                    })}
                 </div>
             </div>
-            <p className="mt-4 text-sm text-muted" aria-live="polite">
+
+            <div className="relative mt-6 flex flex-wrap items-center gap-3">
+                <label className="block w-full tablet:w-auto tablet:min-w-72">
+                    <span className="sr-only">Search the library</span>
+                    <input
+                        type="search"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        placeholder="Search anything: title, topic, tech…"
+                        className="min-h-11 w-full rounded-control border border-border bg-surface px-4 text-sm"
+                    />
+                </label>
+                {DIMS.map(({ dim, label }) => (
+                    <FilterDropdown
+                        key={dim}
+                        label={label}
+                        options={visibleValues(dim)}
+                        picked={picked[dim]}
+                        countOf={(v) => countOf(dim, v)}
+                        open={open === dim}
+                        onOpen={(o) => setOpen(o ? dim : null)}
+                        onToggle={(v) => toggle(dim, v)}
+                        onClear={() => setPicked((p) => ({ ...p, [dim]: [] }))}
+                    />
+                ))}
+            </div>
+
+            <p
+                className="mt-4 flex flex-wrap items-center gap-3 text-sm text-muted"
+                aria-live="polite"
+            >
                 {shown.length} of {entries.length} entries
+                {filtering && (
+                    <button type="button" onClick={clear} data-link="" className="min-h-11 px-2">
+                        Clear filters
+                    </button>
+                )}
             </p>
+
             <ul className="mt-4 grid gap-4 tablet:grid-cols-2 desktop:grid-cols-3">
                 {shown.map((e) => (
                     <li
@@ -56,12 +150,16 @@ export function LibraryView({ entries }: { entries: Entry[] }) {
                     >
                         <h2 className="text-lg font-semibold tracking-tight">{e.title}</h2>
                         <p className="flex flex-wrap gap-2 text-sm">
-                            {e.types.map((t) => (
-                                <span key={t} data-type-badge="" className="rounded-pill px-3 py-1">
-                                    {t}
+                            {e.purposes.map((p) => (
+                                <span
+                                    key={p}
+                                    data-type-badge={TAKEABLE.has(p) ? '' : undefined}
+                                    className={`rounded-pill px-3 py-1 ${TAKEABLE.has(p) ? '' : 'border border-border'}`}
+                                >
+                                    {labelOf('purpose', p)}
                                 </span>
                             ))}
-                            {e.areaTags.map((t) => (
+                            {[...e.kinds, ...e.fields, ...e.topics].map((t) => (
                                 <span
                                     key={t}
                                     className="rounded-pill border border-border px-3 py-1 text-muted"
