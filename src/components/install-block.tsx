@@ -3,7 +3,7 @@ import { CopyButton } from '@/components/copy-button';
 /** Splits "a then b" into steps. Slash commands each become a step. */
 const steps = (install: string) =>
     install
-        .split(/\s+then\s+/i)
+        .split(/ then /i)
         .map((s) => s.trim())
         .filter(Boolean);
 

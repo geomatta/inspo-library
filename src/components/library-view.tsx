@@ -23,8 +23,8 @@ export function LibraryView({ entries }: { entries: Entry[] }) {
     const [type, setType] = useState<string | null>(null);
     const [tag, setTag] = useState<string | null>(null);
 
-    const types = [...new Set(entries.flatMap((e) => e.types))].sort();
-    const tags = [...new Set(entries.flatMap((e) => e.areaTags))].sort();
+    const types = [...new Set(entries.flatMap((e) => e.types))].sort((a, b) => a.localeCompare(b));
+    const tags = [...new Set(entries.flatMap((e) => e.areaTags))].sort((a, b) => a.localeCompare(b));
     const shown = entries.filter(
         (e) => (!type || e.types.includes(type)) && (!tag || e.areaTags.includes(tag)),
     );

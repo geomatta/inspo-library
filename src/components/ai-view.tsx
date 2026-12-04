@@ -183,7 +183,7 @@ export function AiView({ items, articles }: { items: AiItem[]; articles: AiArtic
     const q = query.trim().toLowerCase();
     const filtering = Boolean(q || picked.length);
     const pool = tab === 'article' ? articles : items.filter((i) => i.kind === tab);
-    const tags = [...new Set(pool.flatMap((p) => p.areaTags))].sort();
+    const tags = [...new Set(pool.flatMap((p) => p.areaTags))].sort((a, b) => a.localeCompare(b));
     const inTag = (areaTags: string[]) =>
         picked.length === 0 || picked.some((t) => areaTags.includes(t));
     const toggle = (t: string) =>

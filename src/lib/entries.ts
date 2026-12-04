@@ -31,9 +31,10 @@ export const getEntries = (): Entry[] =>
             const text = readFileSync(join(dir, file), 'utf8');
             const summary =
                 text
-                    .match(/## What it is\s+([\s\S]*?)(\n## |$)/)?.[1]
+                    .split('## What it is')[1]
+                    ?.split('\n## ')[0]
                     .trim()
-                    .split(/\n\s*\n/)[0] ?? '';
+                    .split(/\n[ \t]*\n/)[0] ?? '';
             return {
                 slug: file.replace(/\.md$/, ''),
                 title: (text.match(/^# (.+)$/m)?.[1].trim() ?? file).replaceAll('`', ''),
