@@ -12,6 +12,8 @@ export type ComponentMeta = {
     entry: string;
     /** Extra npm dependencies beyond the allowed base set. */
     dependencies: string[];
+    /** Files in the instance's assets folder (fonts, images, SVGs), relative to the component folder. */
+    assets?: string[];
 };
 
 export const defineMeta = (meta: ComponentMeta) => meta;

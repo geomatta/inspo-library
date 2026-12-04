@@ -5,7 +5,9 @@ export default function Home() {
     const categories = getCategories();
     return (
         <>
-            <h1 className="text-2xl font-semibold tracking-tight">Components</h1>
+            <h1 data-gradient-text="" className="w-fit text-2xl font-semibold tracking-tight">
+                Components
+            </h1>
             <p className="mt-2 text-muted">Reusable components, grouped by purpose.</p>
             {categories.length === 0 ? (
                 <p className="mt-8 rounded-card border border-dashed border-border p-8 text-center text-muted">
@@ -17,6 +19,7 @@ export default function Home() {
                         <li key={name}>
                             <Link
                                 href={`/c/${name}`}
+                                data-card=""
                                 className="block min-h-11 rounded-card border border-border bg-surface-raised p-6 shadow-card"
                             >
                                 <span className="text-lg font-medium capitalize">{name}</span>

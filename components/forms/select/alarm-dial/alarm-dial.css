@@ -1,0 +1,418 @@
+/*
+ * AlarmDial: hours on a two-ring dial, minutes in quarters.
+ * Scoped by [data-alarm-dial]. Everything that needs `appearance: base-select`
+ * sits inside @supports; other browsers keep two native selects.
+ *
+ * Public variables (all optional, set on the root or any ancestor):
+ *   --alarm-dial-bg, -fg, -sub, -accent, -accent-ink, -rings, -rings-strong,
+ *   -dial-bg, -dial-fg, -dial-inner-fg, -hint, -radius, -padding,
+ *   -font, -digit-font, -hint-font, -dial-duration, -dial-ease
+ */
+
+[data-alarm-dial] {
+    --ad-bg: var(--alarm-dial-bg, oklch(0.19 0.02 50));
+    --ad-fg: var(--alarm-dial-fg, oklch(0.9 0.02 70));
+    --ad-sub: var(--alarm-dial-sub, oklch(0.72 0.03 70));
+    --ad-accent: var(--alarm-dial-accent, oklch(0.82 0.15 72));
+    --ad-accent-ink: var(--alarm-dial-accent-ink, oklch(0.2 0.03 60));
+    --ad-rings: var(--alarm-dial-rings, oklch(0.78 0.03 70));
+    --ad-rings-strong: var(--alarm-dial-rings-strong, oklch(0.96 0.02 70));
+    --ad-dial-bg: var(--alarm-dial-dial-bg, oklch(0.23 0.02 50));
+    --ad-dial-fg: var(--alarm-dial-dial-fg, oklch(0.92 0.02 70));
+    --ad-dial-inner-fg: var(--alarm-dial-dial-inner-fg, oklch(0.8 0.03 70));
+    --ad-hint: var(--alarm-dial-hint, oklch(0.8 0.08 72));
+    --ad-radius: var(--alarm-dial-radius, 20px);
+    --ad-padding: var(--alarm-dial-padding, 20px);
+    --ad-font: var(
+        --alarm-dial-font,
+        system-ui,
+        -apple-system,
+        'Segoe UI',
+        sans-serif
+    );
+    --ad-digit-font: var(--alarm-dial-digit-font, 'Bricolage Grotesque', system-ui, sans-serif);
+    --ad-hint-font: var(--alarm-dial-hint-font, 'Gochi Hand', 'Comic Sans MS', cursive);
+    --ad-dial-duration: var(--alarm-dial-dial-duration, 420ms);
+    --ad-dial-ease: var(--alarm-dial-dial-ease, cubic-bezier(0.3, 1.35, 0.5, 1));
+
+    position: relative;
+    box-sizing: border-box;
+    padding: var(--ad-padding);
+    border-radius: var(--ad-radius);
+    background: var(--ad-bg);
+    color: var(--ad-fg);
+    font: 400 15px / 1.5 var(--ad-font);
+    box-shadow:
+        oklch(0 0 0 / 0.05) 0 1px 2px,
+        oklch(0.3 0.03 60 / 0.1) 0 14px 34px;
+    -webkit-font-smoothing: antialiased;
+}
+
+[data-alarm-dial] *,
+[data-alarm-dial] *::before,
+[data-alarm-dial] *::after {
+    box-sizing: border-box;
+}
+
+[data-alarm-dial] [data-part='head'] {
+    margin-block-end: 12px;
+}
+
+[data-alarm-dial] h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+}
+
+[data-alarm-dial] [data-part='sub'] {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--ad-sub);
+}
+
+/* Time digits */
+[data-alarm-dial] [data-part='digits'] {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    color: var(--ad-accent);
+    font-family: var(--ad-digit-font);
+    font-size: 66px;
+    font-weight: 750;
+    font-variant: tabular-nums;
+    line-height: 1;
+    letter-spacing: -0.02em;
+}
+
+[data-alarm-dial] select {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+[data-alarm-dial] [data-part='colon'] {
+    padding-block-end: 8px;
+    opacity: 0.6;
+    animation: alarm-dial-colon-blink 1s steps(1) infinite;
+}
+
+/* Live text */
+[data-alarm-dial] [data-part='rings'] {
+    margin: 14px 0 0;
+    color: var(--ad-rings);
+    opacity: 0;
+}
+
+/* Shown, and its numbers and day filled, by the Reactive CSS rules in reactive.ts. */
+[data-alarm-dial] [data-part='today'],
+[data-alarm-dial] [data-part='tomorrow'] {
+    display: none;
+}
+
+[data-alarm-dial] [data-part='rings'] b {
+    color: var(--ad-rings-strong);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Handwritten hint */
+[data-alarm-dial] [data-part='hint'] {
+    position: absolute;
+    inset: 44px auto auto 132px;
+    z-index: 2;
+    margin: 0;
+    color: var(--ad-hint);
+    font: 400 clamp(21px, 3.2vmin, 26px) / 1 var(--ad-hint-font);
+    white-space: nowrap;
+    pointer-events: none;
+    transition:
+        opacity 500ms,
+        translate 500ms;
+}
+
+[data-alarm-dial] [data-part='hint-label'] {
+    display: inline-block;
+    rotate: -3deg;
+}
+
+[data-alarm-dial] [data-part='hint'] svg {
+    position: absolute;
+    inset: calc(100% - 2px) auto auto -20px;
+    block-size: 26px;
+    rotate: 205deg;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation: alarm-dial-hint-bob 2.4s ease-in-out infinite;
+}
+
+[data-alarm-dial] [data-part='hint'] path {
+    vector-effect: non-scaling-stroke;
+}
+
+/* Fallback (no base-select): plain selects, still usable. */
+@supports not (appearance: base-select) {
+    [data-alarm-dial] [data-part='digits'] select {
+        min-block-size: 2.75rem;
+        padding-inline: 0.5rem;
+        font-size: 1.5rem;
+    }
+}
+
+@supports (appearance: base-select) {
+    [data-alarm-dial] select,
+    [data-alarm-dial] select::picker(select) {
+        appearance: base-select;
+    }
+
+    [data-alarm-dial] select > button {
+        display: contents;
+    }
+
+    [data-alarm-dial] select option {
+        min-inline-size: 0;
+        min-block-size: 0;
+        padding: 0;
+        outline: none;
+        cursor: pointer;
+    }
+
+    [data-alarm-dial] select option::checkmark {
+        display: none;
+    }
+
+    [data-alarm-dial] select::picker-icon {
+        display: none;
+    }
+
+    /* Closed digits */
+    [data-alarm-dial] [data-part='hours'],
+    [data-alarm-dial] [data-part='mins'] {
+        inline-size: calc(2ch + 12px);
+        min-inline-size: 0;
+        max-inline-size: calc(2ch + 12px);
+        padding: 0 6px;
+        border: 0;
+        border-radius: 14px;
+        background: none;
+        transition: background-color 150ms;
+    }
+
+    [data-alarm-dial] [data-part='hours']:hover,
+    [data-alarm-dial] [data-part='hours']:open,
+    [data-alarm-dial] [data-part='mins']:hover,
+    [data-alarm-dial] [data-part='mins']:open {
+        background: oklch(1 0 0 / 0.07);
+    }
+
+    [data-alarm-dial] [data-part='hours']:focus-visible,
+    [data-alarm-dial] [data-part='mins']:focus-visible {
+        outline: 2px solid var(--ad-accent);
+        outline-offset: 2px;
+    }
+
+    /* Hours picker: the dial */
+    [data-alarm-dial] [data-part='hours']::picker(select) {
+        inline-size: 252px;
+        block-size: 252px;
+        margin-block: 10px;
+        padding: 0;
+        overflow: visible;
+        border: 1px solid oklch(0.82 0.15 72 / 0.25);
+        border-radius: 50%;
+        background:
+            radial-gradient(circle, var(--ad-accent) 0 4px, transparent 4.5px),
+            radial-gradient(
+                circle,
+                transparent 0 80px,
+                oklch(100% 0 0 / 0.035) 80.5px 81px,
+                transparent 81.5px
+            ),
+            var(--ad-dial-bg);
+        color: var(--ad-dial-fg);
+        font: 600 15px / 1 system-ui, sans-serif;
+        box-shadow: oklch(0.05 0.02 50 / 0.5) 0 24px 50px;
+        opacity: 0;
+        scale: 0.6;
+        rotate: -40deg;
+        transition:
+            opacity 200ms,
+            scale var(--ad-dial-duration) var(--ad-dial-ease),
+            rotate var(--ad-dial-duration) var(--ad-dial-ease),
+            display var(--ad-dial-duration) allow-discrete,
+            overlay var(--ad-dial-duration) allow-discrete;
+    }
+
+    [data-alarm-dial] [data-part='hours']:open::picker(select) {
+        opacity: 1;
+        scale: 1;
+        rotate: 0deg;
+    }
+
+    @starting-style {
+        [data-alarm-dial] [data-part='hours']:open::picker(select) {
+            opacity: 0;
+            scale: 0.6;
+            rotate: -40deg;
+        }
+    }
+
+    [data-alarm-dial] [data-part='hours'] option {
+        position: absolute;
+        z-index: 1;
+        inset: auto;
+        left: calc(50% - 16px + sin(var(--a)) * var(--r));
+        top: calc(50% - 16px - cos(var(--a)) * var(--r));
+        display: grid;
+        place-items: center;
+        inline-size: 32px;
+        block-size: 32px;
+        border-radius: 50%;
+        background: none;
+        transition:
+            background-color 120ms,
+            color 120ms;
+    }
+
+    /* Outer ring: 01 to 12. Inner ring: 13 to 23 and 00. */
+    [data-alarm-dial] [data-part='hours'] option:nth-of-type(-n + 12) {
+        --r: 100px;
+        --a: calc(var(--alarm-dial-k) * 30deg);
+    }
+
+    [data-alarm-dial] [data-part='hours'] option:nth-of-type(n + 13) {
+        --r: 64px;
+        --a: calc((var(--alarm-dial-k) - 12) * 30deg);
+        font-size: 12px;
+        color: var(--ad-dial-inner-fg);
+    }
+
+    [data-alarm-dial] [data-part='hours'] option:is(:hover, :focus-visible) {
+        background: oklch(0.82 0.15 72 / 0.2);
+    }
+
+    [data-alarm-dial] [data-part='hours'] option:checked {
+        background: var(--ad-accent);
+        color: var(--ad-accent-ink);
+    }
+
+    /* The hand: from the option to the centre */
+    [data-alarm-dial] [data-part='hours'] option:is(:checked, :hover, :focus-visible)::before {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        left: calc(50% - 1px);
+        top: 50%;
+        inline-size: 2px;
+        block-size: var(--r);
+        background: var(--ad-accent);
+        transform-origin: 50% 0;
+        rotate: var(--a);
+        opacity: 0.35;
+    }
+
+    [data-alarm-dial] [data-part='hours'] option:checked::before {
+        opacity: 1;
+    }
+
+    [data-alarm-dial] [data-part='hours']:open option {
+        animation: alarm-dial-in 380ms calc(var(--alarm-dial-k) * 14ms)
+            cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+    }
+
+    /* Minutes picker: four quarters */
+    [data-alarm-dial] [data-part='mins']::picker(select) {
+        box-sizing: border-box;
+        inline-size: 231px;
+        margin-block: 10px;
+        padding: 6px;
+        border: 1px solid oklch(0.82 0.15 72 / 0.25);
+        border-radius: 16px;
+        background: var(--ad-dial-bg);
+        color: var(--ad-dial-fg);
+        font: 700 22px / 1 var(--ad-digit-font);
+        box-shadow: oklch(0.05 0.02 50 / 0.5) 0 18px 40px;
+    }
+
+    [data-alarm-dial] [data-part='mins'] option {
+        float: left;
+        display: grid;
+        place-items: center;
+        inline-size: 50px;
+        block-size: 46px;
+        margin: 2px;
+        border-radius: 12px;
+        background: none;
+    }
+
+    [data-alarm-dial] [data-part='mins'] option:is(:hover, :focus-visible) {
+        background: oklch(0.82 0.15 72 / 0.2);
+    }
+
+    [data-alarm-dial] [data-part='mins'] option:checked {
+        background: var(--ad-accent);
+        color: var(--ad-accent-ink);
+    }
+}
+
+@keyframes alarm-dial-in {
+    0% {
+        opacity: 0;
+        scale: 0.3;
+    }
+}
+
+@keyframes alarm-dial-rings-in {
+    0% {
+        opacity: 0;
+        translate: 0 4px;
+    }
+}
+
+@keyframes alarm-dial-colon-blink {
+    50% {
+        opacity: 0.15;
+    }
+}
+
+@keyframes alarm-dial-hint-bob {
+    50% {
+        translate: 0 -4px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-alarm-dial] [data-part='hint'] svg,
+    [data-alarm-dial] [data-part='colon'] {
+        animation: none;
+    }
+
+    [data-alarm-dial] [data-part='hours']::picker(select) {
+        transition: none;
+    }
+
+    [data-alarm-dial] [data-part='hours']:open option {
+        animation: none;
+    }
+}
+
+@media (forced-colors: active) {
+    [data-alarm-dial] {
+        border: 1px solid CanvasText;
+    }
+
+    [data-alarm-dial] [data-part='hours'] option:checked,
+    [data-alarm-dial] [data-part='mins'] option:checked {
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+    }
+
+    [data-alarm-dial] [data-part='hours']:focus-visible,
+    [data-alarm-dial] [data-part='mins']:focus-visible {
+        outline-color: Highlight;
+    }
+}

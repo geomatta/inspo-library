@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
+import { NavLink } from '@/components/nav-link';
 import { ThemeToggle } from '@/components/theme-toggle';
 import '@/styles/globals.css';
 
@@ -19,11 +20,24 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <script dangerouslySetInnerHTML={{ __html: themeScript }} />
             </head>
             <body>
-                <header className="flex items-center justify-between border-b border-border px-4 py-3 tablet:px-8">
-                    <Link href="/" className="text-lg font-semibold tracking-tight">
+                <div data-field="" aria-hidden="true" />
+                <header
+                    data-gallery-header=""
+                    className="flex items-center justify-between px-4 py-3 tablet:px-8"
+                >
+                    <Link
+                        href="/"
+                        data-wordmark=""
+                        className="inline-flex min-h-11 items-center text-lg font-semibold tracking-tight"
+                    >
                         Inspo
                     </Link>
-                    <ThemeToggle />
+                    <nav aria-label="Main" className="flex items-center gap-2">
+                        <NavLink href="/">Components</NavLink>
+                        <NavLink href="/library">Library</NavLink>
+                        <NavLink href="/ai">AI</NavLink>
+                        <ThemeToggle />
+                    </nav>
                 </header>
                 <main className="mx-auto max-w-360 px-4 py-8 tablet:px-8">{children}</main>
                 <Analytics />

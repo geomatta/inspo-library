@@ -98,7 +98,7 @@ Sources of `gsap-*`, `frontend-design` and `design-taste-frontend` were inferred
 ```
 inspo-library/
 ├─ library/
-│  ├─ index.md            one line per entry: title, link, type, tags. Read first, always.
+│  ├─ index.md            one line per entry: title, link, types, tags. Read first, always.
 │  ├─ taxonomy.md         the tag list; reuse tags before adding new ones
 │  └─ entries/<slug>.md   one file per link
 ├─ components/
@@ -119,16 +119,17 @@ inspo-library/
 
 ### Library entries
 
-Every link gets an entry. Fields: title, URL, date added, type, area tags, tech tags, what it is, why it is good, the technique behind it, when to use it, related entries, linked component (if any).
+Every link gets an entry. Fields: title, URL, date added, types (one or more), area tags, tech tags, what it is, why it is good, the technique behind it, when to use it, related entries, linked component (if any).
 
-- Types: `component`, `demo`, `article`, `principle`, `site`.
-- Area tags (start set): motion, layout, typography, navigation, scroll, 3D, interaction, a11y, performance, mobile.
+- Types: `component`, `demo`, `article`, `principle`, `site`. An entry can have several types (for example a site that is also a principle).
+- Unclear or unreadable links: always open them in the Chrome DevTools browser to see what they are before choosing types and tags.
+- Area tags (start set): motion, layout, typography, navigation, scroll, 3D, interaction, a11y, performance, mobile. More are added as needed (see `library/taxonomy.md`).
 - Tech tags: free, for example GSAP, WebGL, CSS-only.
 - Pages that cannot be read as text (canvas, WebGL): use a screenshot or the page code, or ask George for a note.
 
 ### Components
 
-Built only when George says "build it", or Claude suggests it and George agrees. Building every demo automatically costs too many tokens.
+Built only when George says "build it", or Claude suggests it and George agrees. Building every demo automatically costs too many tokens. Only pieces reusable in website design and implementation are suggested; games, game mechanics and one-off art pieces stay entries and are never built as components. Every component also covers SEO, GEO (AI search), animation and optimization as listed in CLAUDE.md. Every unique example of a source becomes its own instance, copied exactly (screenshot comparison, own per-instance tokens, neutral demo container), with source assets downloaded into an `assets/` folder and a self-contained `PROMPT.md` per instance. See CLAUDE.md, Instances and fidelity.
 
 Categories by purpose (carousels, dropdowns, navigation, and so on), with sub-categories when a category grows. Carousels are only an example; any kind of component can go in.
 

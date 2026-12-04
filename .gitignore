@@ -7,3 +7,7 @@ next-env.d.ts
 .vercel
 .env*.local
 src/lib/registry.generated.ts
+public/c-assets
+
+public/ai
+public/llms.txt

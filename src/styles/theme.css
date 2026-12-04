@@ -18,13 +18,14 @@
     --breakpoint-desktop: 1440px;
 
     /* Colours, by role */
-    --color-surface: #ffffff;
-    --color-surface-raised: #f6f6f7;
-    --color-foreground: #111113;
-    --color-muted: #62626b;
-    --color-border: #e2e2e6;
-    --color-accent: #4f46e5;
+    --color-surface: #fffaf7;
+    --color-surface-raised: #fff1ec;
+    --color-foreground: #1a0f1c;
+    --color-muted: #6b5a6e;
+    --color-border: #f0d9d3;
+    --color-accent: #d4246a;
     --color-accent-foreground: #ffffff;
+    --color-on-brand: #1a0a16;
     --color-transparent: transparent;
     --color-current: currentColor;
 
@@ -56,11 +57,28 @@
 
 /* Dark theme overrides the role tokens. */
 .dark {
-    --color-surface: #0c0c0e;
-    --color-surface-raised: #17171a;
-    --color-foreground: #f4f4f5;
-    --color-muted: #a1a1aa;
-    --color-border: #2a2a30;
-    --color-accent: #818cf8;
-    --color-accent-foreground: #0c0c0e;
+    --color-surface: #0f0816;
+    --color-surface-raised: #1b1026;
+    --color-foreground: #f8f1fa;
+    --color-muted: #b6a7c6;
+    --color-border: #34224a;
+    --color-accent: #ff5c93;
+    --color-accent-foreground: #1a0a16;
+    --color-on-brand: #1a0a16;
+}
+
+/* Brand gradients: GTA VI sunset (pink, orange, gold). */
+:root {
+    --gradient-brand: linear-gradient(115deg, #ff2e7e 0%, #ff7a2f 55%, #ffbb3a 100%);
+    --glow-pink: rgb(255 46 126 / 0.14);
+    --glow-orange: rgb(255 122 47 / 0.12);
+    --glow-violet: rgb(109 40 217 / 0.08);
+    --glow-shadow: rgb(255 46 126 / 0.28);
+}
+
+.dark {
+    --glow-pink: rgb(255 46 126 / 0.2);
+    --glow-orange: rgb(255 122 47 / 0.12);
+    --glow-violet: rgb(124 58 237 / 0.22);
+    --glow-shadow: rgb(255 46 126 / 0.35);
 }

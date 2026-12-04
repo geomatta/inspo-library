@@ -1,0 +1,381 @@
+/*
+ * ShopSign: a text input, a lettering select whose picker previews each
+ * lettering, and a chalkboard sign that shows the words in the chosen one.
+ * Scoped by [data-shop-sign]. base-select rules sit inside @supports.
+ *
+ * Public variables (all optional):
+ *   --shop-sign-bg, -fg, -muted, -line, -field-bg, -accent, -hint,
+ *   -board-bg, -board-fg, -board-frame, -radius, -padding, -font, -hint-font
+ */
+
+[data-shop-sign] {
+    --ss-bg: var(--shop-sign-bg, oklch(0.97 0.02 85));
+    --ss-fg: var(--shop-sign-fg, oklch(0.24 0.02 60));
+    --ss-line: var(--shop-sign-line, oklch(0.24 0.02 60 / 0.2));
+    --ss-field-bg: var(--shop-sign-field-bg, oklch(1 0 0));
+    --ss-accent: var(--shop-sign-accent, oklch(0.45 0.1 160));
+    --ss-hint: var(--shop-sign-hint, oklch(0.5 0.03 60));
+    --ss-board-bg: var(--shop-sign-board-bg, oklch(0.27 0.035 160));
+    --ss-board-fg: var(--shop-sign-board-fg, oklch(0.93 0.06 90));
+    --ss-board-frame: var(--shop-sign-board-frame, oklch(0.36 0.05 60));
+    --ss-radius: var(--shop-sign-radius, 20px);
+    --ss-padding: var(--shop-sign-padding, 20px);
+    --ss-font: var(--shop-sign-font, system-ui, -apple-system, 'Segoe UI', sans-serif);
+    --ss-hint-font: var(--shop-sign-hint-font, 'Gochi Hand', 'Comic Sans MS', cursive);
+
+    position: relative;
+    box-sizing: border-box;
+    padding: var(--ss-padding);
+    border-radius: var(--ss-radius);
+    background: var(--ss-bg);
+    color: var(--ss-fg);
+    font: 400 15px / 1.5 var(--ss-font);
+    box-shadow:
+        oklch(0 0 0 / 0.05) 0 1px 2px,
+        oklch(0.3 0.03 60 / 0.1) 0 14px 34px;
+    -webkit-font-smoothing: antialiased;
+}
+
+[data-shop-sign] *,
+[data-shop-sign] *::before,
+[data-shop-sign] *::after {
+    box-sizing: border-box;
+}
+
+[data-shop-sign] [data-part='head'] {
+    margin-block-end: 12px;
+}
+
+[data-shop-sign] h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+}
+
+[data-shop-sign] [data-part='sub'] {
+    margin: 2px 0 0;
+    font-size: 13px;
+    opacity: 0.65;
+}
+
+/* Lettering rules: used by the picker rows, the closed select and the sign */
+[data-shop-sign] [data-face='fraunces'] {
+    font-family: Fraunces, Georgia, serif;
+}
+
+[data-shop-sign] [data-face='bricolage'] {
+    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+    font-weight: 750;
+}
+
+[data-shop-sign] [data-face='instrument'] {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-style: italic;
+}
+
+[data-shop-sign] [data-face='unbounded'] {
+    font-family: Unbounded, system-ui, sans-serif;
+    letter-spacing: -0.01em;
+}
+
+[data-shop-sign] [data-face='caveat'] {
+    font-family: Caveat, cursive;
+}
+
+[data-shop-sign] [data-face='dmmono'] {
+    font-family: 'DM Mono', ui-monospace, monospace;
+    letter-spacing: -0.02em;
+}
+
+/* Text input */
+[data-shop-sign] [data-part='line'] {
+    display: grid;
+    gap: 4px;
+    margin-block-end: 10px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+[data-shop-sign] [data-part='line'] > span {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    opacity: 0.6;
+}
+
+[data-shop-sign] input {
+    padding: 10px 12px;
+    border: 1px solid var(--ss-line);
+    border-radius: 10px;
+    background: var(--ss-field-bg);
+    color: inherit;
+    font: 400 16px / 1.2 system-ui, sans-serif;
+}
+
+[data-shop-sign] input:focus-visible {
+    outline: 2px solid var(--ss-accent);
+    outline-offset: 1px;
+}
+
+/* Chalkboard sign */
+[data-shop-sign] [data-part='sign'] {
+    display: grid;
+    place-items: center;
+    min-block-size: 104px;
+    margin: 14px 0 0;
+    padding: 14px 18px;
+    border: 6px solid var(--ss-board-frame);
+    border-radius: 8px;
+    background: var(--ss-board-bg);
+    color: var(--ss-board-fg);
+    font-size: clamp(26px, 4.2vw, 36px);
+    line-height: 1.1;
+    text-align: center;
+    overflow-wrap: anywhere;
+    box-shadow: oklch(0 0 0 / 0.35) 0 0 30px inset;
+}
+
+/* Handwritten hint */
+[data-shop-sign] [data-part='hint'] {
+    position: absolute;
+    inset: 68px 20px auto auto;
+    z-index: 2;
+    margin: 0;
+    color: var(--ss-hint);
+    font: 400 clamp(21px, 3.2vmin, 26px) / 1 var(--ss-hint-font);
+    white-space: nowrap;
+    pointer-events: none;
+    transition:
+        opacity 500ms,
+        translate 500ms;
+}
+
+[data-shop-sign] [data-part='hint-label'] {
+    display: inline-block;
+    rotate: -4deg;
+}
+
+[data-shop-sign] [data-part='hint'] svg {
+    position: absolute;
+    inset: calc(100% + 2px) auto auto -16px;
+    block-size: 22px;
+    rotate: 200deg;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation: shop-sign-hint-bob 2.4s ease-in-out infinite;
+}
+
+[data-shop-sign] [data-part='hint'] path {
+    vector-effect: non-scaling-stroke;
+}
+
+@media (width < 480px) {
+    [data-shop-sign] [data-part='hint'] svg {
+        inset-inline-start: 6px;
+    }
+}
+
+/* Fallback (no base-select): a native select, still usable. */
+@supports not (appearance: base-select) {
+    [data-shop-sign] [data-part='faces'] {
+        inline-size: 100%;
+        min-block-size: 2.75rem;
+        padding-inline: 0.5rem;
+    }
+}
+
+@supports (appearance: base-select) {
+    [data-shop-sign] select,
+    [data-shop-sign] select::picker(select) {
+        appearance: base-select;
+    }
+
+    [data-shop-sign] select {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    [data-shop-sign] select > button {
+        display: contents;
+    }
+
+    [data-shop-sign] select option {
+        min-inline-size: 0;
+        min-block-size: 0;
+        padding: 0;
+        outline: none;
+        cursor: pointer;
+    }
+
+    [data-shop-sign] select option::checkmark {
+        display: none;
+    }
+
+    /* Closed control */
+    [data-shop-sign] [data-part='faces'] {
+        display: flex;
+        align-items: center;
+        inline-size: 100%;
+        min-block-size: 44px;
+        padding: 8px 12px;
+        border: 1px solid var(--ss-line);
+        border-radius: 12px;
+        background: var(--ss-field-bg);
+    }
+
+    [data-shop-sign] [data-part='faces']:hover {
+        border-color: oklch(0.24 0.02 60 / 0.4);
+    }
+
+    [data-shop-sign] [data-part='faces']:focus-visible {
+        outline: 2px solid var(--ss-accent);
+        outline-offset: 2px;
+    }
+
+    [data-shop-sign] [data-part='faces']::picker-icon {
+        content: '\25be';
+        margin-inline-start: auto;
+        opacity: 0.6;
+    }
+
+    [data-shop-sign] [data-part='faces'] selectedcontent {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        flex: 1 1 0%;
+        min-inline-size: 0;
+    }
+
+    [data-shop-sign] [data-part='faces'] selectedcontent [data-part='fname'] {
+        flex: 0 0 auto;
+        font-size: 12px;
+        font-weight: 600;
+        opacity: 0.6;
+    }
+
+    [data-shop-sign] [data-part='faces'] selectedcontent [data-part='say'] {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-size: 18px;
+    }
+
+    /* Open picker: one row per lettering */
+    [data-shop-sign] [data-part='faces']::picker(select) {
+        box-sizing: border-box;
+        inline-size: anchor-size(width);
+        margin-block: 8px;
+        padding: 6px;
+        border: 1px solid oklch(0.24 0.02 60 / 0.12);
+        border-radius: 14px;
+        background: oklch(1 0 0);
+        color: var(--ss-fg);
+        box-shadow: oklch(0.15 0.02 60 / 0.2) 0 18px 40px;
+    }
+
+    [data-shop-sign] [data-part='faces'] option {
+        position: relative;
+        display: grid;
+        gap: 2px;
+        padding: 8px 44px 8px 14px;
+        border-radius: 10px;
+        background: none;
+        transition: background-color 120ms;
+    }
+
+    [data-shop-sign] [data-part='faces'] option [data-part='fname'] {
+        font: 600 10.5px / 1 system-ui, sans-serif;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        opacity: 0.5;
+    }
+
+    [data-shop-sign] [data-part='faces'] option [data-part='say'] {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-size: 24px;
+        line-height: 1.2;
+    }
+
+    [data-shop-sign] [data-part='faces'] option:is(:hover, :focus-visible) {
+        background: oklch(0.24 0.02 60 / 0.05);
+    }
+
+    [data-shop-sign] [data-part='faces'] option:checked {
+        background: oklch(0.45 0.1 160 / 0.08);
+    }
+
+    [data-shop-sign] [data-part='faces'] option:checked::after {
+        content: '';
+        position: absolute;
+        inset-inline-end: 14px;
+        inset-block-start: calc(50% - 10px);
+        inline-size: 20px;
+        aspect-ratio: 1 / 1;
+        border-radius: 50%;
+        background: url('./assets/check.svg') center / 100% auto no-repeat var(--ss-accent);
+    }
+
+    [data-shop-sign] [data-part='faces']:open option {
+        animation: shop-sign-line-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1)
+            calc(0.04s * var(--shop-sign-i)) backwards;
+    }
+}
+
+@keyframes shop-sign-line-in {
+    0% {
+        opacity: 0;
+        translate: -14px 0;
+    }
+}
+
+@keyframes shop-sign-hint-bob {
+    50% {
+        translate: 0 -4px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-shop-sign] [data-part='hint'] svg {
+        animation: none;
+    }
+
+    [data-shop-sign] [data-part='faces']:open option {
+        animation: none;
+    }
+}
+
+@media (forced-colors: active) {
+    [data-shop-sign] {
+        border: 1px solid CanvasText;
+    }
+
+    [data-shop-sign] [data-part='sign'] {
+        border-color: CanvasText;
+    }
+
+    [data-shop-sign] [data-part='faces'] option:checked {
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+    }
+
+    [data-shop-sign] input:focus-visible,
+    [data-shop-sign] [data-part='faces']:focus-visible {
+        outline-color: Highlight;
+    }
+}
+
+/* Touch: input keeps a 44px tap target; desktop keeps the source height. */
+@media (pointer: coarse) {
+    [data-shop-sign] input {
+        min-block-size: 44px;
+    }
+}

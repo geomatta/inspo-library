@@ -1,0 +1,514 @@
+/*
+ * Who's awake?: teammate select with live local time, and a card that turns to
+ * night when the chosen teammate is probably asleep (customizable select).
+ * Own implementation. Look measured from the source pen
+ * https://codepen.io/Maseone/pen/01a22332-7bc9-7302-aea6-b860cb87e6f9 (card "Who's awake?").
+ *
+ * Everything that needs `appearance: base-select` sits inside @supports; other
+ * browsers keep a normal native select. Restyle through the --whos-awake-*
+ * tokens below (set them on the root with the `style` prop).
+ */
+
+@keyframes whos-awake-hop {
+    0% {
+        opacity: 0.2;
+        translate: 0 7px;
+    }
+}
+
+/* 0 = day, 1 = night. Registered so the change animates. */
+@property --whos-awake-night {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+
+[data-whos-awake] {
+    --whos-awake-font: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --whos-awake-card-border: oklch(0.24 0.01 260 / 0.08);
+    --whos-awake-card-radius: 18px;
+    --whos-awake-card-padding: 20px;
+    --whos-awake-card-shadow:
+        oklch(0 0 0 / 0.04) 0 1px 2px,
+        oklch(0.3 0.02 260 / 0.07) 0 12px 32px;
+    --whos-awake-control-radius: 12px;
+    --whos-awake-control-height: 42px;
+    --whos-awake-focus: oklch(0.55 0.17 255);
+    --whos-awake-ico-bg-day: oklch(0.24 0.01 260 / 0.07);
+    --whos-awake-avatar-bg: 90% 0.06;
+    --whos-awake-avatar-ink: 42% 0.11;
+    --whos-awake-awake-dot: oklch(0.68 0.16 150);
+    --whos-awake-asleep-dot: oklch(0.82 0.1 90);
+    --whos-awake-asleep-opacity: 0.55;
+
+    /* Day and night pairs. The working colours below mix them by the night value. */
+    --whos-awake-card-bg-day: oklch(100% 0 0);
+    --whos-awake-card-bg-night: oklch(23% 0.05 272);
+    --whos-awake-control-bg-day: oklch(100% 0 0);
+    --whos-awake-control-bg-night: oklch(31% 0.05 272);
+    --whos-awake-picker-bg-day: oklch(100% 0 0);
+    --whos-awake-picker-bg-night: oklch(27% 0.05 272);
+    --whos-awake-ink-day: oklch(24% 0.01 260);
+    --whos-awake-ink-night: oklch(94% 0.02 272);
+    --whos-awake-line-day: oklch(24% 0.01 260 / 0.16);
+    --whos-awake-line-night: oklch(94% 0.02 272 / 0.18);
+    --whos-awake-hover-day: oklch(24% 0.01 260 / 0.06);
+    --whos-awake-hover-night: oklch(94% 0.02 272 / 0.1);
+    --whos-awake-muted-day: oklch(50% 0.01 260);
+    --whos-awake-muted-night: oklch(76% 0.03 272);
+    --whos-awake-night-duration: 900ms;
+    --whos-awake-hop-duration: 320ms;
+
+    --whos-awake-card-bg: color-mix(
+        in oklch,
+        var(--whos-awake-card-bg-day),
+        var(--whos-awake-card-bg-night) calc(var(--whos-awake-night) * 100%)
+    );
+    --whos-awake-control-bg: color-mix(
+        in oklch,
+        var(--whos-awake-control-bg-day),
+        var(--whos-awake-control-bg-night) calc(var(--whos-awake-night) * 100%)
+    );
+    --whos-awake-picker-bg: color-mix(
+        in oklch,
+        var(--whos-awake-picker-bg-day),
+        var(--whos-awake-picker-bg-night) calc(var(--whos-awake-night) * 100%)
+    );
+    --whos-awake-ink: color-mix(
+        in oklch,
+        var(--whos-awake-ink-day),
+        var(--whos-awake-ink-night) calc(var(--whos-awake-night) * 100%)
+    );
+    --whos-awake-control-line: color-mix(
+        in oklch,
+        var(--whos-awake-line-day),
+        var(--whos-awake-line-night) calc(var(--whos-awake-night) * 100%)
+    );
+    --whos-awake-hover: color-mix(
+        in oklch,
+        var(--whos-awake-hover-day),
+        var(--whos-awake-hover-night) calc(var(--whos-awake-night) * 100%)
+    );
+    --whos-awake-muted: color-mix(
+        in oklch,
+        var(--whos-awake-muted-day),
+        var(--whos-awake-muted-night) calc(var(--whos-awake-night) * 100%)
+    );
+    --whos-awake-ico-bg: var(--whos-awake-ico-bg-day);
+
+    transition: --whos-awake-night var(--whos-awake-night-duration);
+}
+
+/* ---- Shared card and select base (measured from the source card) ---- */
+
+[data-whos-awake] {
+    position: relative;
+    box-sizing: border-box;
+    padding: var(--whos-awake-card-padding);
+    color: var(--whos-awake-ink);
+    font: 400 15px / 1.5 var(--whos-awake-font);
+    text-align: start;
+    background: var(--whos-awake-card-bg);
+    border: 1px solid var(--whos-awake-card-border);
+    border-radius: var(--whos-awake-card-radius);
+    box-shadow: var(--whos-awake-card-shadow);
+    -webkit-font-smoothing: antialiased;
+}
+
+[data-whos-awake] *,
+[data-whos-awake] *::before,
+[data-whos-awake] *::after {
+    box-sizing: border-box;
+}
+
+[data-whos-awake] h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+}
+
+[data-whos-awake] [data-part='head'] {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-block-end: 16px;
+}
+
+[data-whos-awake] [data-part='sub'],
+[data-whos-awake] [data-part='note'] {
+    margin: 2px 0 0;
+    color: var(--whos-awake-muted);
+    font-size: 13px;
+}
+
+/* Fallback: browsers without base-select show a plain native select. */
+[data-whos-awake] [data-part='select'] {
+    min-block-size: var(--whos-awake-control-height);
+    padding-inline: 12px;
+    color: var(--whos-awake-ink);
+    font: inherit;
+    background: var(--whos-awake-control-bg);
+    border: 1px solid var(--whos-awake-control-line);
+    border-radius: var(--whos-awake-control-radius);
+}
+
+[data-whos-awake] [data-part='sep'] {
+    white-space: pre;
+}
+
+/* Touch: tap targets are at least 44px. */
+@media (pointer: coarse) {
+    [data-whos-awake] [data-part='select'] {
+        min-block-size: max(var(--whos-awake-control-height), 44px);
+    }
+}
+
+/* Handwritten hint */
+[data-whos-awake] [data-part='hint'] {
+    position: absolute;
+    z-index: 2;
+    margin: 0;
+    color: var(--whos-awake-hint-ink);
+    font: 400 clamp(21px, 3.2vmin, 26px) / 1 var(--whos-awake-hint-font);
+    white-space: nowrap;
+    pointer-events: none;
+    transition:
+        opacity 500ms,
+        translate 500ms;
+}
+
+[data-whos-awake] [data-part='hint'] svg {
+    position: absolute;
+    overflow: visible;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2.2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation: whos-awake-bob 2.4s ease-in-out infinite;
+}
+
+[data-whos-awake] [data-part='hint'] path {
+    vector-effect: non-scaling-stroke;
+}
+
+[data-whos-awake] [data-part='hint-label'] {
+    display: inline-block;
+    rotate: var(--tilt, -4deg);
+}
+
+@keyframes whos-awake-bob {
+    50% {
+        translate: var(--bob, 0 -4px);
+    }
+}
+
+@keyframes whos-awake-in {
+    0% {
+        opacity: 0;
+        translate: 0 -4px;
+    }
+}
+
+@supports (appearance: base-select) {
+    [data-whos-awake] [data-part='select'],
+    [data-whos-awake] [data-part='select']::picker(select) {
+        appearance: base-select;
+    }
+
+    [data-whos-awake] [data-part='sep'] {
+        display: none;
+    }
+
+    [data-whos-awake] [data-part='select'] {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-block-size: var(--whos-awake-control-height);
+        padding: 5px 12px 5px 7px;
+        color: var(--whos-awake-ink);
+        font: inherit;
+        line-height: 1.25;
+        cursor: pointer;
+        background: var(--whos-awake-control-bg);
+        border: 1px solid var(--whos-awake-control-line);
+        border-radius: var(--whos-awake-control-radius);
+        box-shadow: oklch(0 0 0 / 0.06) 0 1px 2px;
+        transition:
+            border-color 150ms,
+            box-shadow 150ms,
+            background-color 250ms,
+            color 250ms;
+    }
+
+    [data-whos-awake] [data-part='select']:hover {
+        border-color: color-mix(in oklch, var(--whos-awake-control-line), currentcolor 25%);
+    }
+
+    [data-whos-awake] [data-part='select']:focus-visible {
+        outline: 2px solid var(--whos-awake-focus);
+        outline-offset: 2px;
+    }
+
+    [data-whos-awake] [data-part='select']:open {
+        box-shadow: 0 0 0 4px color-mix(in oklch, var(--whos-awake-focus) 18%, transparent);
+    }
+
+    [data-whos-awake] [data-part='select'] > button {
+        display: contents;
+    }
+
+    [data-whos-awake] [data-part='select'] selectedcontent {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        min-inline-size: 0;
+    }
+
+    [data-whos-awake] selectedcontent [data-part='desc'] {
+        display: none;
+    }
+
+    [data-whos-awake] [data-part='select']::picker-icon {
+        content: '';
+        inline-size: 10px;
+        block-size: 6px;
+        margin-inline-start: auto;
+        background: currentcolor;
+        opacity: 0.5;
+        mask: url('./assets/chevron.svg') center / contain no-repeat;
+        transition: rotate 300ms cubic-bezier(0.3, 1.5, 0.5, 1);
+    }
+
+    [data-whos-awake] [data-part='select']:open::picker-icon {
+        rotate: 180deg;
+    }
+
+    [data-whos-awake] [data-part='select']::picker(select) {
+        margin-block: 6px;
+        padding: 5px;
+        color: var(--whos-awake-ink);
+        background: var(--whos-awake-picker-bg);
+        border: 1px solid oklch(0.24 0.01 260 / 0.1);
+        border-radius: calc(var(--whos-awake-control-radius) + 3px);
+        box-shadow:
+            oklch(0.2 0.02 260 / 0.18) 0 14px 36px,
+            oklch(0.2 0.02 260 / 0.08) 0 2px 6px;
+        opacity: 0;
+        translate: 0 -6px;
+        scale: 0.96;
+        transform-origin: 50% 0;
+        transition:
+            opacity 160ms,
+            translate 260ms cubic-bezier(0.2, 1.2, 0.4, 1),
+            scale 260ms cubic-bezier(0.2, 1.2, 0.4, 1),
+            display 260ms allow-discrete,
+            overlay 260ms allow-discrete;
+    }
+
+    [data-whos-awake] [data-part='select']:open::picker(select) {
+        opacity: 1;
+        translate: 0;
+        scale: 1;
+    }
+
+    @starting-style {
+        [data-whos-awake] [data-part='select']:open::picker(select) {
+            opacity: 0;
+            translate: 0 -6px;
+            scale: 0.96;
+        }
+    }
+
+    [data-whos-awake] [data-part='select'] option {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-block-size: 40px;
+        padding: 6px 30px 6px 7px;
+        cursor: pointer;
+        border-radius: calc(var(--whos-awake-control-radius) - 3px);
+        outline: none;
+        transition: background-color 120ms;
+    }
+
+    [data-whos-awake] [data-part='select']:open option {
+        animation: 280ms cubic-bezier(0.2, 0.9, 0.3, 1) calc(0.024s * var(--i, 0)) 1 normal backwards
+            running whos-awake-in;
+    }
+
+    [data-whos-awake] [data-part='select'] option:hover,
+    [data-whos-awake] [data-part='select'] option:focus-visible {
+        background: var(--whos-awake-hover);
+    }
+
+    [data-whos-awake] [data-part='select'] option:checked {
+        font-weight: 600;
+    }
+
+    [data-whos-awake] [data-part='select'] option::checkmark {
+        position: absolute;
+        inset-inline-end: 10px;
+        color: var(--whos-awake-focus);
+        font-weight: 700;
+    }
+
+    [data-whos-awake] [data-part='ico'] {
+        display: grid;
+        flex: 0 0 auto;
+        place-items: center;
+        inline-size: 28px;
+        aspect-ratio: 1 / 1;
+        font: 600 13px / 1 system-ui, sans-serif;
+        font-style: normal;
+        background: var(--whos-awake-ico-bg);
+        border-radius: 50%;
+    }
+
+    [data-whos-awake] [data-part='txt'] {
+        display: grid;
+        min-inline-size: 0;
+    }
+
+    [data-whos-awake] [data-part='desc'] {
+        font-size: 12px;
+        font-weight: 400;
+        opacity: 0.6;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-whos-awake] [data-part='select']::picker(select),
+    [data-whos-awake] [data-part='select']::picker-icon,
+    [data-whos-awake] [data-part='hint'] {
+        transition: none;
+    }
+
+    [data-whos-awake] [data-part='select']:open option,
+    [data-whos-awake] [data-part='hint'] svg {
+        animation: none;
+    }
+}
+
+@media (forced-colors: active) {
+    [data-whos-awake] {
+        border-color: CanvasText;
+    }
+
+    [data-whos-awake] [data-part='select'],
+    [data-whos-awake] [data-part='select']::picker(select) {
+        color: CanvasText;
+        background: Canvas;
+        border-color: CanvasText;
+    }
+
+    [data-whos-awake] [data-part='select'] option:checked,
+    [data-whos-awake] [data-part='select'] option:hover {
+        color: HighlightText;
+        background: Highlight;
+        forced-color-adjust: none;
+    }
+
+    [data-whos-awake] [data-part='ico'] {
+        border: 1px solid CanvasText;
+    }
+}
+
+/* ---- Who's awake specifics ---- */
+
+[data-whos-awake] [data-part='select'] {
+    inline-size: 100%;
+}
+
+@supports (appearance: base-select) {
+    [data-whos-awake] [data-part='select'] selectedcontent {
+        flex: 1 1 0%;
+    }
+
+    [data-whos-awake] [data-part='ico'] {
+        color: oklch(var(--whos-awake-avatar-ink) var(--h));
+        font-size: 11px;
+        background: oklch(var(--whos-awake-avatar-bg) var(--h));
+    }
+
+    [data-whos-awake] [data-part='aside'] {
+        min-inline-size: 7ch;
+        margin-inline-start: auto;
+        padding-inline-start: 14px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 400;
+        text-align: end;
+        opacity: 0.7;
+    }
+
+    /* The list reserves room for the moon so the times never shift. */
+    [data-whos-awake] option [data-part='aside']::after {
+        content: ' \263E';
+        opacity: 0;
+    }
+}
+
+/* Clock face */
+[data-whos-awake] [data-part='face'] {
+    display: grid;
+    margin-block-start: 22px;
+}
+
+[data-whos-awake] [data-part='big'] {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    font-size: clamp(48px, 8vw, 64px);
+    font-style: normal;
+    font-variant: tabular-nums;
+    font-weight: 650;
+    line-height: 1;
+    letter-spacing: -0.035em;
+}
+
+[data-whos-awake] [data-part='seconds'] {
+    margin-inline-start: 6px;
+    font-size: 0.38em;
+    letter-spacing: 0;
+    opacity: 0.5;
+}
+
+[data-whos-awake] [data-part='day'] {
+    margin: 8px 0 0;
+    opacity: 0.65;
+}
+
+[data-whos-awake] [data-part='say'] {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 16px 0 0;
+    font-size: 14px;
+}
+
+[data-whos-awake] [data-part='say']::before {
+    content: '';
+    inline-size: 8px;
+    aspect-ratio: 1 / 1;
+    background: var(--whos-awake-awake-dot);
+    border-radius: 50%;
+    box-shadow: color-mix(in oklch, var(--whos-awake-awake-dot) 20%, transparent) 0 0 0 4px;
+}
+
+/* The awake text shows by default. The reactive rules swap it when the teammate is asleep. */
+[data-whos-awake] [data-part='asleep-text'] {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-whos-awake] {
+        transition: none;
+    }
+
+    [data-whos-awake] selectedcontent {
+        animation: none !important;
+    }
+}

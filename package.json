@@ -8,10 +8,10 @@
         "node": ">=24"
     },
     "scripts": {
-        "registry": "node scripts/build-registry.mjs",
-        "predev": "node scripts/build-registry.mjs",
+        "registry": "node scripts/build-registry.mjs && node scripts/build-ai-index.mjs",
+        "predev": "node scripts/build-registry.mjs && node scripts/build-ai-index.mjs",
         "dev": "next dev",
-        "prebuild": "node scripts/build-registry.mjs",
+        "prebuild": "node scripts/build-registry.mjs && node scripts/build-ai-index.mjs",
         "build": "next build",
         "start": "next start",
         "lint": "eslint --fix .",
@@ -22,10 +22,12 @@
     },
     "dependencies": {
         "@radix-ui/react-slot": "^1.5.0",
+        "@reactivecss/core": "0.10.0",
         "@vercel/analytics": "^2.0.1",
         "@vercel/speed-insights": "^2.1.1",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
+        "img-auto-parallax": "0.3.2",
         "next": "^16.4.6",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",

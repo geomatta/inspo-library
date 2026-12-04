@@ -1,0 +1,399 @@
+/*
+ * Pass: boarding-pass card with a seat-map picker.
+ * Scoped by [data-pass]. The customizable select (appearance: base-select)
+ * sits inside @supports, so other browsers keep a normal native select.
+ *
+ * Tokens (all optional, set on the instance or an ancestor):
+ *   --pass-bg, --pass-ink, --pass-blue, --pass-radius, --pass-notch,
+ *   --pass-notch-y, --pass-font, --pass-trigger-bg, --pass-trigger-border,
+ *   --pass-picker-bg, --pass-picker-border, --pass-picker-shadow,
+ *   --pass-seat-bg, --pass-seat-hover, --pass-seat-exit, --pass-seat-taken-a,
+ *   --pass-seat-taken-b, --pass-seat-ink, --pass-ease, --pass-swap-duration
+ */
+
+[data-pass] {
+    --ps-bg: var(--pass-bg, oklch(0.97 0.008 240));
+    --ps-ink: var(--pass-ink, oklch(0.24 0.02 255));
+    --ps-blue: var(--pass-blue, oklch(52% 0.17 255));
+    --ps-radius: var(--pass-radius, 20px);
+    --ps-notch: var(--pass-notch, 11px);
+    --ps-notch-y: var(--pass-notch-y, 86px);
+    --ps-font: var(--pass-font, system-ui, -apple-system, 'Segoe UI', sans-serif);
+    --ps-trigger-bg: var(--pass-trigger-bg, oklch(1 0 0));
+    --ps-trigger-border: var(--pass-trigger-border, oklch(0.24 0.02 255 / 0.35));
+    --ps-picker-bg: var(--pass-picker-bg, oklch(0.99 0.004 240));
+    --ps-picker-border: var(--pass-picker-border, oklch(0.24 0.02 255 / 0.12));
+    --ps-picker-shadow: var(--pass-picker-shadow, oklch(0.1 0.03 255 / 0.35) 0 18px 40px);
+    --ps-seat-bg: var(--pass-seat-bg, oklch(0.91 0.04 245));
+    --ps-seat-hover: var(--pass-seat-hover, oklch(0.82 0.08 245));
+    --ps-seat-exit: var(--pass-seat-exit, oklch(0.91 0.07 160));
+    --ps-seat-taken-a: var(--pass-seat-taken-a, oklch(0.88 0.005 240));
+    --ps-seat-taken-b: var(--pass-seat-taken-b, oklch(0.93 0.005 240));
+    --ps-seat-ink: var(--pass-seat-ink, oklch(1 0 0));
+    --ps-ease: var(--pass-ease, cubic-bezier(0.2, 0.7, 0.3, 1));
+
+    position: relative;
+    box-sizing: border-box;
+    padding: 20px;
+    border-radius: var(--ps-radius);
+    color: var(--ps-ink);
+    background: var(--ps-bg);
+    font: 400 15px / 1.5 var(--ps-font);
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    /* Ticket notches: a half circle cut out of each side edge. */
+    mask:
+        radial-gradient(
+                var(--ps-notch) at 0 var(--ps-notch-y),
+                rgb(0 0 0 / 0) 98%,
+                rgb(0 0 0)
+            )
+            left center / 51% 100% no-repeat,
+        radial-gradient(
+                var(--ps-notch) at 100% var(--ps-notch-y),
+                rgb(0 0 0 / 0) 98%,
+                rgb(0 0 0)
+            )
+            right center / 51% 100% no-repeat;
+}
+
+[data-pass] *,
+[data-pass] *::before,
+[data-pass] *::after {
+    box-sizing: border-box;
+}
+
+/* Route */
+[data-pass] [data-part='route'] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-block-end: 18px;
+    border-block-end: 2px dashed oklch(0.24 0.02 255 / 0.2);
+}
+
+[data-pass] [data-part='route'] > div {
+    display: grid;
+}
+
+[data-pass] [data-part='route'] > div:last-child {
+    text-align: end;
+}
+
+[data-pass] [data-part='code'] {
+    font: 800 30px / 1 var(--ps-font);
+    letter-spacing: -0.01em;
+}
+
+[data-pass] [data-part='place'] {
+    font-size: 12px;
+    opacity: 0.6;
+}
+
+[data-pass] [data-part='plane'] {
+    flex: none;
+    inline-size: 26px;
+    aspect-ratio: 1;
+    background: var(--ps-blue);
+    mask: url('./assets/plane.svg') center / contain no-repeat;
+    rotate: 90deg;
+}
+
+/* Seat row */
+[data-pass] [data-part='seatrow'] {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-block-start: 18px;
+}
+
+[data-pass] [data-part='lab'] {
+    display: block;
+    margin: 0 0 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.55;
+}
+
+[data-pass] [data-part='facts'] {
+    display: flex;
+    gap: 18px;
+    margin: 0;
+}
+
+[data-pass] [data-part='facts'] > div {
+    display: grid;
+}
+
+[data-pass] [data-part='facts'] dt {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.55;
+}
+
+[data-pass] [data-part='facts'] dd {
+    margin: 0;
+    font-weight: 650;
+}
+
+[data-pass] [data-part='note'] {
+    margin: 14px 0 0;
+    font-size: 12px;
+    opacity: 0.6;
+}
+
+/* Fallback (no base-select): a plain native select. */
+[data-pass] [data-part='seats'] {
+    min-block-size: 44px;
+    padding: 4px 12px 4px 8px;
+    color: inherit;
+    font: inherit;
+    background: var(--ps-trigger-bg);
+    border: 1.5px dashed var(--ps-trigger-border);
+    border-radius: 10px;
+}
+
+/* Used by the reactive rule in reactive.ts: facts fade in when the seat changes. */
+@keyframes pass-swap-in {
+    0% {
+        opacity: 0;
+        translate: 0 4px;
+    }
+}
+
+@keyframes pass-seat-in {
+    0% {
+        opacity: 0;
+        scale: 0.4;
+    }
+}
+
+@supports (appearance: base-select) {
+    [data-pass] [data-part='seats'],
+    [data-pass] [data-part='seats']::picker(select) {
+        appearance: base-select;
+    }
+
+    /* Closed control: dashed ticket stub with the chair and the seat */
+    [data-pass] [data-part='seats'] {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-block-size: 0;
+        padding: 4px 12px 4px 8px;
+        color: inherit;
+        font: inherit;
+        background: var(--ps-trigger-bg);
+        border: 1.5px dashed var(--ps-trigger-border);
+        border-radius: 10px;
+        cursor: pointer;
+    }
+
+    [data-pass] [data-part='seats'] > button {
+        display: contents;
+    }
+
+    [data-pass] [data-part='seats']:hover {
+        border-color: var(--ps-blue);
+    }
+
+    [data-pass] [data-part='seats']:focus-visible {
+        outline: 2px solid var(--ps-blue);
+        outline-offset: 2px;
+    }
+
+    [data-pass] [data-part='chair'] {
+        flex: none;
+        inline-size: 20px;
+        aspect-ratio: 1;
+        background: var(--ps-blue);
+        mask: url('./assets/chair.svg') center / contain no-repeat;
+    }
+
+    [data-pass] [data-part='seats']::picker-icon {
+        content: '';
+        inline-size: 8px;
+        block-size: 5px;
+        background: currentcolor;
+        opacity: 0.5;
+        clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+
+    /* Picker: an aircraft-nose shaped seat map */
+    [data-pass] [data-part='seats']::picker(select) {
+        box-sizing: border-box;
+        inline-size: 236px;
+        margin-block: 8px;
+        padding: 30px 14px 14px;
+        color: var(--ps-ink);
+        font: 600 10.5px / 1 var(--ps-font);
+        background: var(--ps-picker-bg);
+        border: 1px solid var(--ps-picker-border);
+        border-radius: 110px 110px 18px 18px;
+        box-shadow: var(--ps-picker-shadow);
+        opacity: 0;
+        translate: 0 -8px;
+        transition:
+            opacity 180ms,
+            translate 260ms cubic-bezier(0.2, 1.1, 0.4, 1),
+            display 260ms allow-discrete,
+            overlay 260ms allow-discrete;
+    }
+
+    [data-pass] [data-part='seats']:open::picker(select) {
+        opacity: 1;
+        translate: 0;
+    }
+
+    @starting-style {
+        [data-pass] [data-part='seats']:open::picker(select) {
+            opacity: 0;
+            translate: 0 -8px;
+        }
+    }
+
+    [data-pass] [data-part='seats'] optgroup {
+        padding: 0;
+    }
+
+    [data-pass] [data-part='seats'] legend {
+        display: flex;
+        box-sizing: border-box;
+        inline-size: 100%;
+        margin-block-end: 8px;
+        padding: 0;
+        font: inherit;
+        opacity: 0.5;
+    }
+
+    [data-pass] [data-part='seats'] legend span {
+        inline-size: 46px;
+        text-align: center;
+    }
+
+    [data-pass] [data-part='seats'] legend span:nth-child(2) {
+        margin-inline-end: 20px;
+    }
+
+    [data-pass] [data-part='seats'] option {
+        float: left;
+        display: grid;
+        place-items: center;
+        inline-size: 40px;
+        block-size: 40px;
+        min-inline-size: 0;
+        min-block-size: 0;
+        margin: 3px;
+        padding: 0;
+        color: inherit;
+        background: var(--ps-seat-bg);
+        border-radius: 10px 10px 6px 6px;
+        outline: none;
+        cursor: pointer;
+        transition:
+            background-color 120ms,
+            color 120ms,
+            scale 120ms;
+    }
+
+    [data-pass] [data-part='seats'] option::checkmark {
+        display: none;
+    }
+
+    /* Aisle gap after column B */
+    [data-pass] [data-part='seats'] option:nth-of-type(4n + 2) {
+        margin-inline-end: 23px;
+    }
+
+    [data-pass] [data-part='seats'] option[data-exit] {
+        margin-block-start: 12px;
+        background: var(--ps-seat-exit);
+    }
+
+    [data-pass] [data-part='seats'] option:is(:hover, :focus-visible):not(:disabled) {
+        background: var(--ps-seat-hover);
+        scale: 1.08;
+    }
+
+    [data-pass] [data-part='seats'] option:disabled {
+        color: transparent;
+        background: repeating-linear-gradient(
+            -45deg,
+            var(--ps-seat-taken-a) 0 4px,
+            var(--ps-seat-taken-b) 4px 8px
+        );
+        cursor: not-allowed;
+    }
+
+    [data-pass] [data-part='seats'] option:checked,
+    [data-pass] [data-part='seats'] option:checked:is(:hover, :focus-visible) {
+        color: var(--ps-seat-ink);
+        background: var(--ps-blue);
+    }
+
+    /* Seats pop in one after another when the map opens */
+    [data-pass] [data-part='seats']:open option {
+        animation-name: pass-seat-in;
+        animation-duration: 300ms;
+        animation-timing-function: cubic-bezier(0.3, 1.5, 0.5, 1);
+        animation-delay: calc(0.014s * (-2 + sibling-index()));
+        animation-fill-mode: backwards;
+    }
+
+    @media (pointer: coarse) {
+        [data-pass] [data-part='seats'] {
+            min-block-size: 44px;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-pass] [data-part='seats']::picker(select),
+    [data-pass] [data-part='seats'] option {
+        transition: none;
+    }
+
+    [data-pass] [data-part='seats']:open option {
+        animation: none;
+    }
+}
+
+@media (forced-colors: active) {
+    [data-pass] {
+        mask: none;
+        border: 1px solid CanvasText;
+    }
+
+    [data-pass] [data-part='plane'],
+    [data-pass] [data-part='chair'] {
+        forced-color-adjust: none;
+        background: CanvasText;
+    }
+
+    [data-pass] [data-part='seats'],
+    [data-pass] [data-part='seats']::picker(select) {
+        border-color: CanvasText;
+    }
+
+    [data-pass] [data-part='seats'] option {
+        border: 1px solid CanvasText;
+    }
+
+    [data-pass] [data-part='seats'] option:disabled {
+        color: GrayText;
+        background: Canvas;
+        border-style: dashed;
+    }
+
+    [data-pass] [data-part='seats'] option:checked {
+        forced-color-adjust: none;
+        color: HighlightText;
+        background: Highlight;
+    }
+}
