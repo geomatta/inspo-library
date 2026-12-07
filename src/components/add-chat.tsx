@@ -323,7 +323,7 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
                     <p
                         key={i}
                         data-chat={m.from}
-                        className="max-w-[85%] rounded-card px-4 py-3 break-words"
+                        className="max-w-[85%] rounded-card px-4 py-3 wrap-break-word"
                     >
                         {m.body}
                     </p>
@@ -345,8 +345,8 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
                                 <img src={review.image} alt="" width={96} height={96} className="h-24 w-24 shrink-0 rounded-control object-cover" />
                             ) : null}
                             <div className="min-w-0">
-                                <p className="font-semibold break-words">{review.title}</p>
-                                {review.description ? <p className="mt-1 text-sm text-muted break-words">{review.description}</p> : null}
+                                <p className="font-semibold wrap-break-word">{review.title}</p>
+                                {review.description ? <p className="mt-1 text-sm text-muted wrap-break-word">{review.description}</p> : null}
                                 <p className="mt-1 text-sm text-muted break-all">{review.url}</p>
                             </div>
                         </div>
@@ -491,7 +491,7 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
                         className="flex flex-col gap-2 border-b border-border p-4"
                     >
                         {thread.map((m, i) => (
-                            <p key={i} data-chat={m.from} className="max-w-[85%] rounded-card px-4 py-2 text-sm break-words">
+                            <p key={i} data-chat={m.from} className="max-w-[85%] rounded-card px-4 py-2 text-sm wrap-break-word">
                                 {m.body}
                             </p>
                         ))}
