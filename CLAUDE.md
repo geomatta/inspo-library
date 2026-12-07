@@ -58,7 +58,7 @@ Read `docs/PLAN.md` for the plan. This file holds the rules that apply on every 
 ## Working rules
 
 - Commit when George says "commit", at once and without a confirmation prompt: the word is standing permission. Commit only on that word. Push only when George says "push".
-- Slack intake runs are the one exception to the branch and commit rules: a scheduled run creates `intake/<date>-<time>` from `develop`, commits the new entries, pushes and opens a PR to `develop`. It never merges and never touches `main`. Steps in the skill's `references/slack.md`; design in `docs/PLAN.md`.
+- Slack intake runs are the one exception to the branch and commit rules: a scheduled run creates `intake/<date>-<time>` from `develop`, commits the new entries, pushes and opens a PR to `develop`. It merges that PR into `develop` itself once every check passes and SonarCloud shows no open issue (standing permission from George, 2026-12-07); on any failure it leaves the PR open. It never touches `main`. Steps in the skill's `references/slack.md`; design in `docs/PLAN.md`.
 - Branches: `main` production, `develop` integration. Feature branches `feature/<name>` from `develop`. Ask George before creating a branch.
 - Ask before adding a library or installing a skill.
 - Stop any dev server you start when the task is done.

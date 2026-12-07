@@ -1,12 +1,38 @@
 # One Slack intake scan: Claude runs the `inspo` skill command `slack`,
 # then this script shows a Windows toast when the run found something or failed.
 # Report file written by the run: ~/.claude/inspo/slack-last-run.json
-# See docs/PLAN.md (Slack intake) and the skill's references/slack.md.
+# A cheap check (Haiku, a few thousand tokens) runs first: it answers NEW or NONE.
+# Only NEW (or any unclear answer) starts the full run. Result of every check:
+# ~/.claude/inspo/slack-last-check.txt. See docs/PLAN.md (Slack intake) and the skill's references/slack.md.
 
 $ErrorActionPreference = 'Stop'
 $inspo = Join-Path $env:USERPROFILE '.claude\inspo'
 $last = Join-Path $inspo 'slack-last-run.json'
+$check = Join-Path $inspo 'slack-last-check.txt'
 $library = Split-Path -Parent $PSScriptRoot
+
+function Test-NewWork {
+    $config = Get-Content (Join-Path $inspo 'config.json') -Raw | ConvertFrom-Json
+    $stateFile = Join-Path $inspo 'slack-state.json'
+    $state = if (Test-Path $stateFile) { Get-Content $stateFile -Raw | ConvertFrom-Json } else { $null }
+    $lastTs = if ($state -and $state.lastTs) { [string] $state.lastTs } else { '0' }
+    $pending = @(if ($state) { $state.pending })
+    # A pending link older than 7 days must be dropped by the full run.
+    $old = @($pending | Where-Object { ([datetime]::UtcNow - ([datetime] $_.askedAt).ToUniversalTime()).TotalDays -gt 7 })
+    if ($old.Count -gt 0) { return $true }
+
+    $threads = ($pending | ForEach-Object { $_.threadTs }) -join ', '
+    if (-not $threads) { $threads = 'none' }
+    $prompt = "Read-only check, change nothing. Slack channel $($config.slackChannelId). " +
+        "1) Read channel messages newer than ts $lastTs. Count those that contain an http(s) link and are not from the bot user U0CQ59SNGHF and do not end with 'Sent using Claude'. " +
+        "2) For each pending thread ts ($threads), read the thread and count replies from people (not the bot U0CQ59SNGHF, not 'Sent using Claude') that were posted after the bot's last message in that thread. " +
+        "Answer with exactly one word: NEW if any new link or any person's reply exists, otherwise NONE."
+    $tools = 'mcp__claude_ai_Slack__slack_read_channel,mcp__claude_ai_Slack__slack_read_thread'
+    $answer = (claude -p $prompt --model haiku --allowedTools $tools | Out-String).Trim()
+    Set-Content $check "$([datetime]::UtcNow.ToString('o')) check: $answer"
+    # Fail safe: anything except a clear NONE starts the full run.
+    return ($answer -notmatch '^\W*NONE\W*$')
+}
 
 function Show-Toast([string] $title, [string] $text) {
     [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
@@ -20,6 +46,8 @@ function Show-Toast([string] $title, [string] $text) {
     [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($app).Show($toast)
 }
 
+if (-not (Test-NewWork)) { exit 0 }
+
 if (Test-Path $last) { Remove-Item $last }
 
 # Unattended tools: git, gh, node, file work, web fetch, and the three Slack calls the run needs.
@@ -27,7 +55,7 @@ $tools = 'Bash(git:*),Bash(gh:*),Bash(node:*),Read,Write,Edit,Glob,Grep,WebFetch
     'mcp__claude_ai_Slack__slack_read_channel,mcp__claude_ai_Slack__slack_read_thread,mcp__claude_ai_Slack__slack_send_message'
 
 Set-Location $library
-claude -p 'Use the inspo skill: slack' --allowedTools $tools | Out-Null
+claude -p 'Use the inspo skill: slack' --model sonnet --allowedTools $tools | Out-Null
 
 if (-not (Test-Path $last)) {
     Show-Toast 'Inspo intake: no report' 'The run ended without a report. Check slack-runs.log.'
