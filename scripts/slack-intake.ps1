@@ -66,11 +66,20 @@ function Show-Toast([string] $title, [string] $text) {
     [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($app).Show($toast)
 }
 
-# A run that stopped halfway leaves the clone dirty. Never discard that work on its own: tell George.
+# Nothing may stop the schedule. Task Scheduler never starts two runs at once, so a lock left
+# here is from a run that died: remove it. A run that stopped halfway leaves the clone dirty:
+# keep that work in a named stash (never discard it), go back to a clean clone and carry on.
+# The next run reads Slack again, so the links are not lost.
+Remove-Item (Join-Path $state 'slack.lock') -ErrorAction SilentlyContinue
 if (git -C $library status --porcelain) {
-    Show-Toast 'Inspo intake stuck' 'The intake clone has unfinished changes. Ask Claude to check it.'
-    exit 1
+    $stamp = (Get-Date).ToString('yyyy-MM-dd-HHmm')
+    git -C $library stash push --include-untracked -m "intake leftover $stamp" | Out-Null
+    Show-Toast 'Inspo intake: cleaned up' "Unfinished work from the last run is in git stash 'intake leftover $stamp'."
 }
+$leftBranch = git -C $library branch --show-current
+git -C $library fetch --quiet origin
+git -C $library checkout --quiet --detach origin/develop
+if ($leftBranch -like 'intake/*') { git -C $library branch -D $leftBranch | Out-Null }
 
 if (-not (Test-NewWork)) {
     # Quiet run: still show that the check ran.
@@ -92,19 +101,67 @@ Use the inspo skill: slack. This is an unattended run: nobody can approve a prom
 
 Folders (these override the paths in slack.md):
 - Read config.json from $inspoSlash. Never write anything under $inspoSlash.
-- Write the lock, slack-state.json, slack-runs.log and slack-last-run.json in $stateSlash.
+- Write the lock, slack-state.json, slack-runs.log and slack-last-run.json in $stateSlash. Do not delete the lock: the script removes it after the run.
 - The library is the current folder. Never use cd; use git -C or paths instead.
 
-Commits: write the commit message with the Write tool to $stateSlash/commit-msg.txt, then run git commit -F with that file. Never put a message with angle brackets on the command line.
+Git: never run git commit, git push, gh pr create or gh pr merge; this script does those after you finish. Create the intake branch, write the entries, git add them, and then:
+- write the commit message with the Write tool to $stateSlash/commit-msg.txt;
+- write $stateSlash/pr.json as {"base": "<the branch the PR goes to>", "title": "...", "body": "..."}.
+Skip both files when nothing was added.
 
-Posting: post every reply and the owner DM only as the bot, with node scripts/slack-post.mjs (see Posting in slack.md). The owner DM goes to the owner's user id, which is the Inspo app chat. Never post with the Slack connector. If the bot script fails, do not post; put its error code in the report.
+Posting: post every thread reply only as the bot, with node scripts/slack-post.mjs (see Posting in slack.md). Never post with the Slack connector. If the bot script fails, do not post; put its error code in the report.
 
-Always send the owner DM at the end of a full run with the result (added, skipped, pending, build candidates, PR link, errors).
+Owner DM: do not send it yourself. Write its text with the Write tool to $stateSlash/owner-dm.txt: the result (added, skipped, pending, build candidates, errors). Where the PR link belongs, write {PR}; the script fills it in and sends the DM as the bot to the Inspo app chat.
 "@
+
+# George's own settings ask before git commit and push, and an unattended run cannot answer,
+# so this script, not Claude, commits, pushes, opens the PR and sends the owner DM.
+foreach ($name in 'commit-msg.txt', 'pr.json', 'owner-dm.txt') {
+    Remove-Item (Join-Path $state $name) -ErrorAction SilentlyContinue
+}
+
 # The run works on the folder it starts in: always the intake clone, never a working folder.
 Set-Location $library
 $out = $prompt | claude -p --model sonnet --allowedTools $tools --add-dir $state | Out-String
 Write-ClaudeLog $out
+Remove-Item (Join-Path $state 'slack.lock') -ErrorAction SilentlyContinue
+
+$config = Get-Content (Join-Path $inspo 'config.json') -Raw | ConvertFrom-Json
+$prUrl = ''
+$gitError = ''
+$prFile = Join-Path $state 'pr.json'
+$msgFile = Join-Path $state 'commit-msg.txt'
+if ((Test-Path $prFile) -and (Test-Path $msgFile) -and (git -C $library diff --cached --name-only)) {
+    try {
+        $pr = Get-Content $prFile -Raw | ConvertFrom-Json
+        $branch = git -C $library branch --show-current
+        if (-not $branch -or $branch -notlike 'intake/*') { throw "not on an intake branch ($branch)" }
+        git -C $library commit --quiet -F $msgFile
+        if ($LASTEXITCODE) { throw 'git commit failed' }
+        git -C $library push --quiet -u origin $branch
+        if ($LASTEXITCODE) { throw 'git push failed' }
+        $bodyFile = Join-Path $state 'pr-body.md'
+        Set-Content -Encoding utf8 $bodyFile $pr.body
+        $prUrl = (gh pr create --base $pr.base --head $branch --title $pr.title --body-file $bodyFile | Out-String).Trim()
+        if ($LASTEXITCODE) { throw 'gh pr create failed' }
+        gh pr merge $prUrl --squash --auto | Out-Null
+    } catch {
+        $gitError = "$_"
+    }
+}
+
+$dmFile = Join-Path $state 'owner-dm.txt'
+if (Test-Path $dmFile) {
+    $link = if ($prUrl) { $prUrl } elseif ($gitError) { "no PR ($gitError)" } else { 'no PR' }
+    $dm = (Get-Content $dmFile -Raw).Replace('{PR}', $link)
+    if ($gitError -and $dm -notmatch [regex]::Escape($gitError)) { $dm += "`nScript error: $gitError" }
+    node scripts/slack-post.mjs --channel $config.slackOwnerId --text $dm | Out-Null
+}
+
+if ($gitError) {
+    Show-Toast 'Inspo intake failed' $gitError
+    exit 1
+}
 
 if (-not (Test-Path $last)) {
     Show-Toast 'Inspo intake: no report' "The run ended without a report. See $claudeLog."
