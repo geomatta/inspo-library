@@ -16,8 +16,13 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 
+// Output is one line: strip control characters (log injection).
+function clean(s) {
+  return String(s).replace(/[\u0000-\u001f\u007f]/g, ' ')
+}
+
 function fail(code) {
-  console.log(code)
+  console.log(clean(code))
   process.exit(1)
 }
 
@@ -78,4 +83,4 @@ try {
 }
 
 if (!res.ok) fail(String(res.error))
-console.log(a.permalink ? `ok ${res.permalink}` : `ok ${res.ts}`)
+console.log(clean(a.permalink ? `ok ${res.permalink}` : `ok ${res.ts}`))
