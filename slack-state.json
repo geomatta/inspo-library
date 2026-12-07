@@ -1,13 +1,20 @@
-﻿{
-  "lastTs": "1796631754.137289",
+{
+  "lastTs": "1796634551.732219",
   "pending": [
     {
       "url": "https://x.com/almonk/status/2128782424326738428",
       "threadTs": "1796631754.137289",
       "askedAt": "2026-12-07T08:40:00.000Z",
-      "picks": { "Kind": "article", "Field": "design", "Purpose": "inspiration", "Topic": "interaction" },
+      "reAskedAt": "2026-12-07T09:36:30.000Z",
+      "picks": { "Kind": "article", "Field": "tech", "Purpose": "inspiration", "Topic": "other (needs a word)" },
+      "questions": { "4": "Topic" }
+    },
+    {
+      "url": "https://tryjuice.ai/",
+      "threadTs": "1796634538.810409",
+      "askedAt": "2026-12-07T09:36:30.000Z",
+      "picks": { "Kind": "tool", "Field": "ai", "Purpose": "usable", "Topic": "ai-workflows" },
       "questions": { "1": "Kind", "2": "Field", "3": "Purpose", "4": "Topic" }
     }
   ]
 }
-
