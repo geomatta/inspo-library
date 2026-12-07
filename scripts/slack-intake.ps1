@@ -1,4 +1,4 @@
-# One Slack intake scan: Claude runs the `inspo` skill command `slack`,
+﻿# One Slack intake scan: Claude runs the `inspo` skill command `slack`,
 # then this script shows a Windows toast for every run (also when nothing is new).
 # A cheap check (Haiku, a few thousand tokens) runs first: it answers NEW or NONE.
 # Only NEW (or any unclear answer) starts the full run. See docs/PLAN.md (Slack intake)
@@ -71,6 +71,49 @@ function Show-Toast([string] $title, [string] $text) {
 # keep that work in a named stash (never discard it), go back to a clean clone and carry on.
 # The next run reads Slack again, so the links are not lost.
 Remove-Item (Join-Path $state 'slack.lock') -ErrorAction SilentlyContinue
+# Push with the gh login (the personal account), never the machine's default git credentials.
+git -C $library config --local --replace-all credential.https://github.com.helper '""' | Out-Null
+git -C $library config --local --add credential.https://github.com.helper '!gh auth git-credential' | Out-Null
+
+# Commits, pushes and opens the PR for the run's staged entries. Returns the PR URL.
+# A commit that is already there (an earlier publish failed) is pushed again, not lost.
+function Publish-Intake {
+    $ErrorActionPreference = 'Continue'   # git and gh write progress to stderr
+    $prFile = Join-Path $state 'pr.json'
+    $msgFile = Join-Path $state 'commit-msg.txt'
+    if (-not (Test-Path $prFile)) { return '' }
+    $pr = Get-Content $prFile -Raw -Encoding UTF8 | ConvertFrom-Json
+    $branch = git -C $library branch --show-current
+    if ($branch -notlike 'intake/*') { throw "not on an intake branch ($branch)" }
+    if (git -C $library diff --cached --name-only) {
+        if (-not (Test-Path $msgFile)) { throw 'commit-msg.txt missing' }
+        git -C $library commit --quiet -F $msgFile 2>$null
+        if ($LASTEXITCODE) { throw 'git commit failed' }
+    }
+    if (-not (git -C $library rev-list "origin/$($pr.base)..HEAD")) { return '' }
+    git -C $library push --quiet -u origin $branch 2>$null
+    if ($LASTEXITCODE) { throw 'git push failed' }
+    $bodyFile = Join-Path $state 'pr-body.md'
+    Set-Content -Encoding utf8 $bodyFile $pr.body
+    Push-Location $library
+    try {
+        $url = (gh pr view $branch --json url -q .url 2>$null | Out-String).Trim()
+        if (-not $url) {
+            $url = (gh pr create --base $pr.base --head $branch --title $pr.title --body-file $bodyFile 2>$null | Out-String).Trim()
+            if ($LASTEXITCODE) { throw 'gh pr create failed' }
+        }
+        gh pr merge $url --squash --auto 2>$null | Out-Null
+    } finally { Pop-Location }
+    return $url
+}
+
+# A run whose publish failed leaves its commit on an intake branch: publish it now.
+if ((git -C $library branch --show-current) -like 'intake/*' -and -not (git -C $library status --porcelain)) {
+    try { $null = Publish-Intake } catch {
+        Show-Toast 'Inspo intake: publish retry failed' "$_. The commit stays on branch $(git -C $library branch --show-current)."
+        exit 1
+    }
+}
 if (git -C $library status --porcelain) {
     $stamp = (Get-Date).ToString('yyyy-MM-dd-HHmm')
     git -C $library stash push --include-untracked -m "intake leftover $stamp" | Out-Null
@@ -129,31 +172,12 @@ Remove-Item (Join-Path $state 'slack.lock') -ErrorAction SilentlyContinue
 $config = Get-Content (Join-Path $inspo 'config.json') -Raw | ConvertFrom-Json
 $prUrl = ''
 $gitError = ''
-$prFile = Join-Path $state 'pr.json'
-$msgFile = Join-Path $state 'commit-msg.txt'
-if ((Test-Path $prFile) -and (Test-Path $msgFile) -and (git -C $library diff --cached --name-only)) {
-    try {
-        $pr = Get-Content $prFile -Raw | ConvertFrom-Json
-        $branch = git -C $library branch --show-current
-        if (-not $branch -or $branch -notlike 'intake/*') { throw "not on an intake branch ($branch)" }
-        git -C $library commit --quiet -F $msgFile
-        if ($LASTEXITCODE) { throw 'git commit failed' }
-        git -C $library push --quiet -u origin $branch
-        if ($LASTEXITCODE) { throw 'git push failed' }
-        $bodyFile = Join-Path $state 'pr-body.md'
-        Set-Content -Encoding utf8 $bodyFile $pr.body
-        $prUrl = (gh pr create --base $pr.base --head $branch --title $pr.title --body-file $bodyFile | Out-String).Trim()
-        if ($LASTEXITCODE) { throw 'gh pr create failed' }
-        gh pr merge $prUrl --squash --auto | Out-Null
-    } catch {
-        $gitError = "$_"
-    }
-}
+try { $prUrl = Publish-Intake } catch { $gitError = "$_" }
 
 $dmFile = Join-Path $state 'owner-dm.txt'
 if (Test-Path $dmFile) {
     $link = if ($prUrl) { $prUrl } elseif ($gitError) { "no PR ($gitError)" } else { 'no PR' }
-    $dm = (Get-Content $dmFile -Raw).Replace('{PR}', $link)
+    $dm = (Get-Content $dmFile -Raw -Encoding UTF8).Replace('{PR}', $link)
     if ($gitError -and $dm -notmatch [regex]::Escape($gitError)) { $dm += "`nScript error: $gitError" }
     node scripts/slack-post.mjs --channel $config.slackOwnerId --text $dm | Out-Null
 }
