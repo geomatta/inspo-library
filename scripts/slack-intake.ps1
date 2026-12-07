@@ -9,7 +9,15 @@ $ErrorActionPreference = 'Stop'
 $inspo = Join-Path $env:USERPROFILE '.claude\inspo'
 $last = Join-Path $inspo 'slack-last-run.json'
 $check = Join-Path $inspo 'slack-last-check.txt'
+$claudeLog = Join-Path $inspo 'slack-claude.log'
 $library = Split-Path -Parent $PSScriptRoot
+
+# Keeps the full run's output, so a run that stops halfway leaves a trace. Last 2000 lines only.
+function Write-ClaudeLog([string] $text) {
+    Add-Content $claudeLog "=== $([datetime]::UtcNow.ToString('o')) full run`n$text"
+    $lines = Get-Content $claudeLog
+    if ($lines.Count -gt 2000) { $lines | Select-Object -Last 2000 | Set-Content $claudeLog }
+}
 
 function Test-NewWork {
     $config = Get-Content (Join-Path $inspo 'config.json') -Raw | ConvertFrom-Json
@@ -46,6 +54,12 @@ function Show-Toast([string] $title, [string] $text) {
     [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($app).Show($toast)
 }
 
+# A run that stopped halfway leaves the clone dirty. Never discard that work on its own: tell George.
+if (git -C $library status --porcelain) {
+    Show-Toast 'Inspo intake stuck' 'The intake clone has unfinished changes. Ask Claude to check it.'
+    exit 1
+}
+
 if (-not (Test-NewWork)) {
     # Quiet run: still show that the check ran.
     Show-Toast 'Inspo intake: nothing new' "Checked Slack at $((Get-Date).ToString('HH:mm'))."
@@ -59,7 +73,10 @@ $tools = 'Bash(git:*),Bash(gh:*),Bash(node:*),Read,Write,Edit,Glob,Grep,WebFetch
     'mcp__claude_ai_Slack__slack_read_channel,mcp__claude_ai_Slack__slack_read_thread,mcp__claude_ai_Slack__slack_send_message'
 
 Set-Location $library
-claude -p 'Use the inspo skill: slack' --model sonnet --allowedTools $tools | Out-Null
+# --add-dir: the run writes its lock, state and report in ~/.claude/inspo, outside the clone.
+# Without it those writes are refused in an unattended run and the run stops halfway.
+$out = claude -p 'Use the inspo skill: slack' --model sonnet --allowedTools $tools --add-dir $inspo | Out-String
+Write-ClaudeLog $out
 
 if (-not (Test-Path $last)) {
     Show-Toast 'Inspo intake: no report' 'The run ended without a report. Check slack-runs.log.'
