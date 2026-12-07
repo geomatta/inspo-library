@@ -69,13 +69,18 @@ if (-not (Test-NewWork)) {
 if (Test-Path $last) { Remove-Item $last }
 
 # Unattended tools: git, gh, node, file work, web fetch, and the three Slack calls the run needs.
+# No Slack send tool on purpose: every reply and DM goes out as the bot through slack-post.mjs.
+# If the bot cannot post, the run reports the error instead of posting as George.
 $tools = 'Bash(git:*),Bash(gh:*),Bash(node:*),Read,Write,Edit,Glob,Grep,WebFetch,' +
-    'mcp__claude_ai_Slack__slack_read_channel,mcp__claude_ai_Slack__slack_read_thread,mcp__claude_ai_Slack__slack_send_message'
+    'mcp__claude_ai_Slack__slack_read_channel,mcp__claude_ai_Slack__slack_read_thread'
+$prompt = 'Use the inspo skill: slack. Post every reply and DM only as the bot, with ' +
+    '"node scripts/slack-post.mjs" (see Posting). Never post with the Slack connector. ' +
+    'If the bot script fails, do not post; put its error code in the report.'
 
 Set-Location $library
 # --add-dir: the run writes its lock, state and report in ~/.claude/inspo, outside the clone.
 # Without it those writes are refused in an unattended run and the run stops halfway.
-$out = claude -p 'Use the inspo skill: slack' --model sonnet --allowedTools $tools --add-dir $inspo | Out-String
+$out = claude -p $prompt --model sonnet --allowedTools $tools --add-dir $inspo | Out-String
 Write-ClaudeLog $out
 
 if (-not (Test-Path $last)) {
