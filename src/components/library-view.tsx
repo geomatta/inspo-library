@@ -146,6 +146,8 @@ export function LibraryView({ entries, taxonomy }: { entries: Entry[]; taxonomy:
                 {shown.map((e) => (
                     <li
                         key={e.slug}
+                        id={e.slug}
+                        data-entry=""
                         className="flex flex-col gap-3 rounded-card border border-border bg-surface-raised p-6 shadow-card"
                     >
                         <h2 className="text-lg font-semibold tracking-tight">{e.title}</h2>

@@ -24,7 +24,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <div data-field="" aria-hidden="true" />
                 <header
                     data-gallery-header=""
-                    className="flex items-center justify-between px-4 py-3 tablet:px-8"
+                    data-glass=""
+                    className="sticky top-0 z-30 flex items-center justify-between px-4 py-3 tablet:px-8"
                 >
                     <Link
                         href="/"
@@ -33,8 +34,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     >
                         Inspo
                     </Link>
-                    <nav aria-label="Main" className="flex items-center gap-2">
-                        <NavLink href="/">Components</NavLink>
+                    <nav aria-label="Main" className="flex items-center gap-1 tablet:gap-2">
+                        <NavLink href="/components">Components</NavLink>
                         <NavLink href="/library">Library</NavLink>
                         <NavLink href="/ai">AI</NavLink>
                         <SearchDialog />

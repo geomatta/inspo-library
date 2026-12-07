@@ -17,7 +17,7 @@ export type Entry = {
 const dir = join(process.cwd(), 'library', 'entries');
 
 const field = (text: string, name: string) =>
-    text.match(new RegExp(`^- ${name}:\\s*(.+)$`, 'm'))?.[1].trim() ?? '';
+    text.match(new RegExp(`^- ${name}:[ \\t]*(.+)$`, 'm'))?.[1].trim() ?? '';
 
 const list = (value: string) =>
     value
