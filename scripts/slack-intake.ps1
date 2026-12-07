@@ -95,6 +95,8 @@ Folders (these override the paths in slack.md):
 - Write the lock, slack-state.json, slack-runs.log and slack-last-run.json in $stateSlash.
 - The library is the current folder. Never use cd; use git -C or paths instead.
 
+Branches (these override slack.md): fetch origin, create intake/<date>-<time> from origin/content (not develop), open the PR to content, and enable auto-merge on it. A workflow promotes content into develop and main. Append each build candidate to library/build-queue.md in the same PR (format at the top of that file).
+
 Commits: write the commit message with the Write tool to $stateSlash/commit-msg.txt, then run git commit -F with that file. Never put a message with angle brackets on the command line.
 
 Posting: post every reply and the owner DM only as the bot, with node scripts/slack-post.mjs (see Posting in slack.md). The owner DM goes to the owner's user id, which is the Inspo app chat. Never post with the Slack connector. If the bot script fails, do not post; put its error code in the report.

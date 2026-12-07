@@ -3,9 +3,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { headers } from 'next/headers';
-import { buildEntry, buildIndexLine, findInIndex, normalizeUrl, slugify } from '@/lib/add-entry';
+import { buildEntry, buildIndexLine, buildQueueLine, findInIndex, normalizeUrl, slugify } from '@/lib/add-entry';
 import { getEntries } from '@/lib/entries';
-import { branchExists, fileExists, openEntryPr, readIndex } from '@/lib/github-pr';
+import { branchExists, fileExists, openEntryPr, readIndex, webPrState } from '@/lib/github-pr';
 import { checkLink, pageIsBlocked } from '@/lib/link-safety';
 import { fetchPreview } from '@/lib/link-preview';
 import type { Picks } from '@/lib/suggest-tags';
@@ -38,7 +38,7 @@ export type PreviewResult =
 type Duplicate = { status: 'duplicate'; existing: string; slug?: string };
 
 export type AddResult =
-    | { status: 'added'; prUrl: string; autoMerge: boolean }
+    | { status: 'added'; prUrl: string; pr: number; slug: string; autoMerge: boolean }
     | { status: 'dry-run'; slug: string; entry: string; indexLine: string }
     | Duplicate
     | { status: 'refused' }
@@ -201,6 +201,10 @@ export async function addLink(
             return { status: 'duplicate', existing: title };
         }
         markdown = markdown.trim() + '\n';
+        // Rebuild picks join the build queue in the same PR (library/build-queue.md).
+        const queueLine = picks.purpose.includes('buildable')
+            ? buildQueueLine({ title, url, slug, date: entry.date, via: 'web' })
+            : undefined;
         const pr = await openEntryPr({
             slug,
             title,
@@ -208,9 +212,55 @@ export async function addLink(
             indexText: index.text,
             indexSha: index.sha,
             indexLine,
+            queueLine,
         });
-        return { status: 'added', ...pr };
+        return { status: 'added', slug, ...pr };
     } catch {
         return fail();
+    }
+}
+
+/**
+ * Where a web add is, for the "on the shelf" toast:
+ * cataloguing (PR open) → shelving (merged into content, waiting for main and the deploy) → live.
+ * live = the slug is in the production search index, so the card really exists on the site.
+ */
+export type AddStage = 'cataloguing' | 'shelving' | 'live' | 'failed';
+
+const productionHost = () => process.env.VERCEL_PROJECT_PRODUCTION_URL;
+
+const isLive = async (slug: string) => {
+    const host = productionHost();
+    if (!host) return false;
+    try {
+        const res = await fetch(`https://${host}/search-index.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return false;
+        const records = (await res.json()) as { id?: string }[];
+        return Array.isArray(records) && records.some((r) => r.id === slug);
+    } catch {
+        return false;
+    }
+};
+
+export async function addStatus(q: { pr: number; slug: string; startedAt: number }): Promise<{ stage: AddStage }> {
+    if (limited(`status:${await clientKey()}`, 240)) return { stage: 'cataloguing' };
+    const slug = String(q.slug ?? '');
+    if (!/^[a-z0-9-]{1,80}$/.test(slug)) return { stage: 'failed' };
+    // Dry run: walk through the stages in about 15 seconds, for local testing.
+    if (dryRun()) {
+        const s = (Date.now() - Number(q.startedAt)) / 1000;
+        return { stage: s < 5 ? 'cataloguing' : s < 15 ? 'shelving' : 'live' };
+    }
+    const pr = Number(q.pr);
+    if (!Number.isInteger(pr) || pr < 1) return { stage: 'failed' };
+    try {
+        const state = await webPrState(pr);
+        if (!state) return { stage: 'failed' };
+        if (state.open) return { stage: 'cataloguing' };
+        if (!state.merged) return { stage: 'failed' };
+        return { stage: (await isLive(slug)) ? 'live' : 'shelving' };
+    } catch {
+        // A GitHub hiccup is not a failure: the watcher asks again.
+        return { stage: 'cataloguing' };
     }
 }

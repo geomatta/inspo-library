@@ -9,7 +9,8 @@ $ErrorActionPreference = 'Stop'
 $script = Join-Path $PSScriptRoot 'slack-intake.ps1'
 
 $action = New-ScheduledTaskAction -Execute 'powershell.exe' `
-    -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$script`""
+    -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$script`"" `
+    -WorkingDirectory (Split-Path -Parent $PSScriptRoot)
 
 # Daily trigger with a 15 minute repetition for a full day (copied from a one-time trigger).
 $always = New-ScheduledTaskTrigger -Daily -At '00:00'

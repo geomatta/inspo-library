@@ -88,6 +88,10 @@ export const buildIndexLine = (e: NewEntry) => {
     return `${clean(e.title)} | ${e.url} | ${p.kind.join(', ')} | ${p.field.join(', ')} | ${p.purpose.join(', ')} | ${p.topic.join(', ')}`;
 };
 
+/** One line of library/build-queue.md: title | source | entry file | added date | via. */
+export const buildQueueLine = (e: { title: string; url: string; slug: string; date: string; via: 'web' | 'slack' }) =>
+    `${clean(e.title)} | ${e.url} | library/entries/${e.slug}.md | added ${e.date} | via ${e.via}`;
+
 /** Finds a link in the text of library/index.md. Returns the title of the existing entry. */
 export const findInIndex = (indexText: string, url: string) => {
     const target = normalizeUrl(url);
