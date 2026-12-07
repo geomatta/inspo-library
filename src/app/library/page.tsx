@@ -13,7 +13,9 @@ export default function LibraryPage() {
     const entries = getEntries();
     return (
         <>
-            <h1 className="text-2xl font-semibold tracking-tight">Library</h1>
+            <h1 data-gradient-text="" className="w-fit text-2xl font-semibold tracking-tight">
+                Library
+            </h1>
             <p className="mt-2 text-muted">
                 Saved links, each with what it is and the technique behind it.
             </p>
