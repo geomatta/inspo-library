@@ -158,19 +158,20 @@ export function SearchDialog() {
                 onClick={open}
                 data-pill=""
                 aria-haspopup="dialog"
-                className="inline-flex min-h-11 items-center gap-2 rounded-control px-4 text-sm"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control text-sm tablet:px-4"
             >
                 <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none">
                     <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" strokeWidth="1.8" />
                     <path d="m13 13 4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
                 </svg>
-                Search
+                <span className="sr-only tablet:not-sr-only">Search</span>
                 <kbd className="hidden text-sm text-muted tablet:inline">Ctrl K</kbd>
             </button>
 
             <dialog
                 ref={dialog}
                 data-search-dialog=""
+                data-glass="strong"
                 aria-label="Search the site"
                 onClick={(e) => {
                     if (e.target === dialog.current) close();

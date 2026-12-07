@@ -20,10 +20,27 @@ const hasInstall = (i: AiItem) => !/^not found/i.test(i.install);
 const href = (i: AiItem) => `/ai/${kindPath(i.kind)}/${i.slug}`;
 /** Skills from a plugin or built-in set group by provider; the rest group by source repo. */
 const keyOf = (i: AiItem) => (!i.providedBy || i.providedBy === 'user' ? i.source : i.providedBy);
+/** A readable name for a source: owner/repo for GitHub, else the page slug as words (or the host). */
+const sourceLabel = (src: string) => {
+    const gh = /^https?:\/\/(?:www\.)?github\.com\/(.+?)\/?$/.exec(src);
+    if (gh) return gh[1];
+    try {
+        const u = new URL(src);
+        const words = (u.pathname.split('/').filter(Boolean).pop() ?? '')
+            .replace(/^\d+-/, '')
+            .replace(/[-_]+/g, ' ')
+            .replace(/\b(\w+) s\b/g, "$1's")
+            .trim();
+        return words ? words[0].toUpperCase() + words.slice(1) : u.hostname.replace(/^www\./, '');
+    } catch {
+        return src;
+    }
+};
 const labelOf = (i: AiItem) =>
-    i.providedBy && i.providedBy !== 'user'
-        ? i.providedBy
-        : i.source.replace(/^https?:\/\/(www\.)?github\.com\//, '');
+    i.providedBy && i.providedBy !== 'user' ? i.providedBy : sourceLabel(i.source);
+const nounOf = (kind: AiItem['kind']) => {
+    return kind === 'mcp' ? 'servers' : 'skills';
+};
 
 type Group = { key: string; label: string; items: AiItem[] };
 
@@ -143,10 +160,10 @@ function CollectionCard({
                 className="flex min-h-11 w-full flex-col gap-3 text-left"
             >
                 <span className="flex items-start justify-between gap-3">
-                    <span className="text-lg font-semibold tracking-tight break-words">
+                    <span className="min-w-0 text-lg font-semibold tracking-tight wrap-break-word">
                         {group.label}
                     </span>
-                    <span data-count="" aria-label={`${count} skills`}>
+                    <span data-count="" aria-label={`${count} ${nounOf(first.kind)}`} className="shrink-0">
                         {count === total ? count : `${count}/${total}`}
                     </span>
                 </span>
@@ -163,7 +180,7 @@ function CollectionCard({
                 </div>
             )}
             <p className="text-sm text-accent" aria-hidden="true" data-more-hint="">
-                {open ? 'Click the title to close' : `Click to open ${count} skills`}
+                {open ? 'Click the title to close' : `Click to open ${count} ${nounOf(first.kind)}`}
             </p>
             <ul
                 id={panel}

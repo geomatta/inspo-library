@@ -46,7 +46,11 @@ function Show-Toast([string] $title, [string] $text) {
     [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($app).Show($toast)
 }
 
-if (-not (Test-NewWork)) { exit 0 }
+if (-not (Test-NewWork)) {
+    # Quiet run: still show that the check ran.
+    Show-Toast 'Inspo intake: nothing new' "Checked Slack at $((Get-Date).ToString('HH:mm'))."
+    exit 0
+}
 
 if (Test-Path $last) { Remove-Item $last }
 
@@ -75,4 +79,6 @@ if ($r.pending -gt 0) { $parts += "$($r.pending) waiting for an answer" }
 if (@($r.candidates).Count -gt 0) { $parts += "$(@($r.candidates).Count) to build" }
 if ($parts.Count -gt 0) {
     Show-Toast 'Inspo intake' (($parts -join ', ') + '. Details in your Slack DM.')
+} else {
+    Show-Toast 'Inspo intake: nothing new' "Checked Slack at $((Get-Date).ToString('HH:mm'))."
 }
