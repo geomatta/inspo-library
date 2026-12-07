@@ -16,3 +16,4 @@ Overriding heading levels with the headingoffset HTML attribute | https://blog.m
 WCAG Accessibility Guidelines Explorer | https://emesstyle.com/a11y-design/ | site, tool | design, tech | knowledge, usable | a11y, design-systems; WCAG-2.2, markdown
 pen.dev | https://www.pen.dev/ | site, tool | design, ai | usable, inspiration | ai-workflows, interaction, performance, motion; agentic-canvas, MCP, WebMCP, CLI, WebGL, shaders, Tailwind
 Hallmark: design skill for coding agents | https://www.usehallmark.com/ | skill, site | design, ai | usable, inspiration | ai-workflows, art-direction, a11y; agent-skills, npx-skills, sloplint, themes, HTML, CSS
+Buttons, in time | https://mac-buttons-timeline.vercel.app/ | demo | design | inspiration | interaction, motion, art-direction; timeline, scrubber, keyboard-controls
