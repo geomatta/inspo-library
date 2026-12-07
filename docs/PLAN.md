@@ -242,7 +242,7 @@ A Slack channel where anyone can post links. A scheduled Claude run picks them u
 
 Decisions (grilled with George, 2026-12-04):
 
-- **Where and when:** Windows Task Scheduler runs `scripts/slack-intake.ps1` on weekdays at 10:00 and 16:00 (`scripts/register-slack-task.ps1` registers it, after the first manual run is reviewed). The script runs `claude -p` with the `inspo` skill command `slack` (`references/slack.md` in the skill repo has the steps). A missed run starts when the PC is back on.
+- **Where and when:** Windows Task Scheduler runs `scripts/slack-intake.ps1` every 15 minutes, all day, every day, and at logon (`scripts/register-slack-task.ps1` registers it). It runs from a separate clone (`libraryPath` in `~/.claude/inspo/config.json`), so a run never switches branches in a working folder. Every run shows a Windows notification, also when nothing is new. The script runs `claude -p` with the `inspo` skill command `slack` (`references/slack.md` in the skill repo has the steps). A missed run starts when the PC is back on.
 - **Links:** every link in the channel is read; the channel carries no client secrets. Entries never name the poster, the workspace or the employer. The text next to a link is a hint for the tags only.
 - **Unclear links:** the run replies in the link's thread with the numbered questions from `add` (values, meanings, recommended pick, "or type your own") and stores the link as pending. The poster or George answers in the thread; a later run writes the entry. No answer after 7 days: the link is dropped and reported.
 - **Posters see nothing else:** no reactions, no channel summary, no "added" reply. Components are never built by a run, and a `build` reply in Slack does nothing. George starts every build in a session.

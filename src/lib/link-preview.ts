@@ -147,7 +147,8 @@ export const fetchPreview = async (start: URL): Promise<Preview> => {
             const image = meta(head, 'og:image');
             const headings = [...res.body.matchAll(/<h[12][^>]*>([\s\S]*?)<\/h[12]>/gi)]
                 .slice(0, 6)
-                .map((m) => decode(m[1].replace(/<[^>]+>/g, '')))
+                // [^<>] stops at the next "<", so a page full of unclosed "<" cannot cause backtracking.
+                .map((m) => decode(m[1].replace(/<[^<>]*>/g, '')))
                 .join(' ');
             return {
                 status: 'ok',
