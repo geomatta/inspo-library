@@ -1,15 +1,27 @@
 # One Slack intake scan: Claude runs the `inspo` skill command `slack`,
-# then this script shows a Windows toast when the run found something or failed.
-# Report file written by the run: ~/.claude/inspo/slack-last-run.json
+# then this script shows a Windows toast for every run (also when nothing is new).
 # A cheap check (Haiku, a few thousand tokens) runs first: it answers NEW or NONE.
-# Only NEW (or any unclear answer) starts the full run. Result of every check:
-# ~/.claude/inspo/slack-last-check.txt. See docs/PLAN.md (Slack intake) and the skill's references/slack.md.
+# Only NEW (or any unclear answer) starts the full run. See docs/PLAN.md (Slack intake)
+# and the skill's references/slack.md.
+#
+# Folders:
+# - ~/.claude/inspo: config.json and the bot token. Read only for the run.
+# - %LOCALAPPDATA%\inspo: everything the run writes (lock, state, logs, report, commit message).
+#   Claude Code refuses writes under ~/.claude in an unattended run, so state cannot live there.
 
 $ErrorActionPreference = 'Stop'
 $inspo = Join-Path $env:USERPROFILE '.claude\inspo'
-$last = Join-Path $inspo 'slack-last-run.json'
-$check = Join-Path $inspo 'slack-last-check.txt'
-$claudeLog = Join-Path $inspo 'slack-claude.log'
+$state = Join-Path $env:LOCALAPPDATA 'inspo'
+New-Item -ItemType Directory -Force $state | Out-Null
+# One-time move of the state that used to live in ~/.claude/inspo.
+foreach ($name in 'slack-state.json', 'slack-runs.log') {
+    $old = Join-Path $inspo $name
+    $new = Join-Path $state $name
+    if ((Test-Path $old) -and -not (Test-Path $new)) { Copy-Item $old $new }
+}
+$last = Join-Path $state 'slack-last-run.json'
+$check = Join-Path $state 'slack-last-check.txt'
+$claudeLog = Join-Path $state 'slack-claude.log'
 $library = Split-Path -Parent $PSScriptRoot
 
 # Keeps the full run's output, so a run that stops halfway leaves a trace. Last 2000 lines only.
@@ -21,10 +33,10 @@ function Write-ClaudeLog([string] $text) {
 
 function Test-NewWork {
     $config = Get-Content (Join-Path $inspo 'config.json') -Raw | ConvertFrom-Json
-    $stateFile = Join-Path $inspo 'slack-state.json'
-    $state = if (Test-Path $stateFile) { Get-Content $stateFile -Raw | ConvertFrom-Json } else { $null }
-    $lastTs = if ($state -and $state.lastTs) { [string] $state.lastTs } else { '0' }
-    $pending = @(if ($state) { $state.pending })
+    $stateFile = Join-Path $state 'slack-state.json'
+    $s = if (Test-Path $stateFile) { Get-Content $stateFile -Raw | ConvertFrom-Json } else { $null }
+    $lastTs = if ($s -and $s.lastTs) { [string] $s.lastTs } else { '0' }
+    $pending = @(if ($s) { $s.pending })
     # A pending link older than 7 days must be dropped by the full run.
     $old = @($pending | Where-Object { ([datetime]::UtcNow - ([datetime] $_.askedAt).ToUniversalTime()).TotalDays -gt 7 })
     if ($old.Count -gt 0) { return $true }
@@ -36,7 +48,7 @@ function Test-NewWork {
         "2) For each pending thread ts ($threads), read the thread and count replies from people (not the bot U0CQ59SNGHF, not 'Sent using Claude') that were posted after the bot's last message in that thread. " +
         "Answer with exactly one word: NEW if any new link or any person's reply exists, otherwise NONE."
     $tools = 'mcp__claude_ai_Slack__slack_read_channel,mcp__claude_ai_Slack__slack_read_thread'
-    $answer = (claude -p $prompt --model haiku --allowedTools $tools | Out-String).Trim()
+    $answer = ($prompt | claude -p --model haiku --allowedTools $tools | Out-String).Trim()
     Set-Content $check "$([datetime]::UtcNow.ToString('o')) check: $answer"
     # Fail safe: anything except a clear NONE starts the full run.
     return ($answer -notmatch '^\W*NONE\W*$')
@@ -68,23 +80,32 @@ if (-not (Test-NewWork)) {
 
 if (Test-Path $last) { Remove-Item $last }
 
-# Unattended tools: git, gh, node, file work, web fetch, and the three Slack calls the run needs.
+# Unattended tools: git, gh, node, file work, web fetch, and the two Slack read calls.
 # No Slack send tool on purpose: every reply and DM goes out as the bot through slack-post.mjs.
-# If the bot cannot post, the run reports the error instead of posting as George.
 $tools = 'Bash(git:*),Bash(gh:*),Bash(node:*),Read,Write,Edit,Glob,Grep,WebFetch,' +
     'mcp__claude_ai_Slack__slack_read_channel,mcp__claude_ai_Slack__slack_read_thread'
-$prompt = 'Use the inspo skill: slack. Post every reply and DM only as the bot, with ' +
-    '"node scripts/slack-post.mjs" (see Posting). Never post with the Slack connector. ' +
-    'If the bot script fails, do not post; put its error code in the report.'
+$stateSlash = $state -replace '\\', '/'
+$inspoSlash = $inspo -replace '\\', '/'
+# Sent on stdin: PowerShell 5.1 cuts a native argument at an inner double quote.
+$prompt = @"
+Use the inspo skill: slack. This is an unattended run: nobody can approve a prompt, so follow these rules exactly.
 
-Set-Location $library
-# --add-dir: the run writes its lock, state and report in ~/.claude/inspo, outside the clone.
-# Without it those writes are refused in an unattended run and the run stops halfway.
-$out = claude -p $prompt --model sonnet --allowedTools $tools --add-dir $inspo | Out-String
+Folders (these override the paths in slack.md):
+- Read config.json from $inspoSlash. Never write anything under $inspoSlash.
+- Write the lock, slack-state.json, slack-runs.log and slack-last-run.json in $stateSlash.
+- The library is the current folder. Never use cd; use git -C or paths instead.
+
+Commits: write the commit message with the Write tool to $stateSlash/commit-msg.txt, then run git commit -F with that file. Never put a message with angle brackets on the command line.
+
+Posting: post every reply and the owner DM only as the bot, with node scripts/slack-post.mjs (see Posting in slack.md). The owner DM goes to the owner's user id, which is the Inspo app chat. Never post with the Slack connector. If the bot script fails, do not post; put its error code in the report.
+
+Always send the owner DM at the end of a full run with the result (added, skipped, pending, build candidates, PR link, errors).
+"@
+$out = $prompt | claude -p --model sonnet --allowedTools $tools --add-dir $state | Out-String
 Write-ClaudeLog $out
 
 if (-not (Test-Path $last)) {
-    Show-Toast 'Inspo intake: no report' 'The run ended without a report. Check slack-runs.log.'
+    Show-Toast 'Inspo intake: no report' "The run ended without a report. See $claudeLog."
     exit 1
 }
 
@@ -100,7 +121,7 @@ if ($r.skipped -gt 0) { $parts += "$($r.skipped) skipped" }
 if ($r.pending -gt 0) { $parts += "$($r.pending) waiting for an answer" }
 if (@($r.candidates).Count -gt 0) { $parts += "$(@($r.candidates).Count) to build" }
 if ($parts.Count -gt 0) {
-    Show-Toast 'Inspo intake' (($parts -join ', ') + '. Details in your Slack DM.')
+    Show-Toast 'Inspo intake' (($parts -join ', ') + '. Details in the Inspo app chat.')
 } else {
     Show-Toast 'Inspo intake: nothing new' "Checked Slack at $((Get-Date).ToString('HH:mm'))."
 }
