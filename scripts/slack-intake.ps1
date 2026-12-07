@@ -101,6 +101,8 @@ Posting: post every reply and the owner DM only as the bot, with node scripts/sl
 
 Always send the owner DM at the end of a full run with the result (added, skipped, pending, build candidates, PR link, errors).
 "@
+# The run works on the folder it starts in: always the intake clone, never a working folder.
+Set-Location $library
 $out = $prompt | claude -p --model sonnet --allowedTools $tools --add-dir $state | Out-String
 Write-ClaudeLog $out
 
