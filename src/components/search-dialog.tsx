@@ -99,7 +99,7 @@ export function SearchDialog() {
         input.current?.focus();
         if (index === null && !failed) {
             fetch('/search-index.json')
-                .then((r) => (r.ok ? (r.json() as Promise<SearchRecord[]>) : Promise.reject()))
+                .then((r) => (r.ok ? (r.json() as Promise<SearchRecord[]>) : Promise.reject(new Error('search index'))))
                 .then(setIndex)
                 .catch(() => setFailed(true));
         }
