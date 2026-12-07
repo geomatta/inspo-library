@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { NavLink } from '@/components/nav-link';
+import { SearchDialog } from '@/components/search-dialog';
 import { ThemeToggle } from '@/components/theme-toggle';
 import '@/styles/globals.css';
 
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                         <NavLink href="/">Components</NavLink>
                         <NavLink href="/library">Library</NavLink>
                         <NavLink href="/ai">AI</NavLink>
+                        <SearchDialog />
                         <ThemeToggle />
                     </nav>
                 </header>

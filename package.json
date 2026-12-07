@@ -8,10 +8,10 @@
         "node": ">=24"
     },
     "scripts": {
-        "registry": "node scripts/build-registry.mjs && node scripts/build-ai-index.mjs",
-        "predev": "node scripts/build-registry.mjs && node scripts/build-ai-index.mjs",
+        "registry": "node scripts/build-registry.mjs && node scripts/build-ai-index.mjs && node scripts/build-search-index.mjs",
+        "predev": "node scripts/build-registry.mjs && node scripts/build-ai-index.mjs && node scripts/build-search-index.mjs",
         "dev": "next dev",
-        "prebuild": "node scripts/build-registry.mjs && node scripts/build-ai-index.mjs",
+        "prebuild": "node scripts/build-registry.mjs && node scripts/build-ai-index.mjs && node scripts/build-search-index.mjs",
         "build": "next build",
         "start": "next start",
         "lint": "eslint --fix .",
