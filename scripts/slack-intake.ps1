@@ -43,23 +43,37 @@ function Test-NewWork {
 
     $threads = ($pending | ForEach-Object { $_.threadTs }) -join ', '
     if (-not $threads) { $threads = 'none' }
-    $prompt = "Read-only check, change nothing. Slack channel $($config.slackChannelId). " +
-        "1) Read channel messages newer than ts $lastTs. Count those that contain an http(s) link and are not from the bot user U0CQ59SNGHF and do not end with 'Sent using Claude'. " +
-        "2) For each pending thread ts ($threads), read the thread and count replies from people (not the bot U0CQ59SNGHF, not 'Sent using Claude') that were posted after the bot's last message in that thread. " +
-        "Answer with exactly one word: NEW if any new link or any person's reply exists, otherwise NONE."
+    # The model only reports data (timestamps as JSON); the decision is made here, in code. A model
+    # asked "is there anything new?" answered NEW with nothing new and started paid full runs.
+    $prompt = "Read-only check, change nothing. Slack channel $($config.slackChannelId). Bot user: U0CQ59SNGHF. " +
+        "1) Read the channel's top-level messages with ts greater than $lastTs. " +
+        "2) For each pending thread ts ($threads), read the thread. " +
+        "Reply with ONLY this JSON, no other text: " +
+        '{"messages":[{"ts":"<ts>","from":"<user id>","hasLink":<true if the text contains an http(s) link>,"claudeFooter":<true if the text ends with Sent using Claude>}],' +
+        '"threads":[{"threadTs":"<ts>","lastBotTs":"<ts of the newest reply from the bot, or empty>","lastPersonTs":"<ts of the newest reply from anyone else (not the bot, no Sent using Claude footer), or empty>"}]}'
     $tools = 'mcp__claude_ai_Slack__slack_read_channel,mcp__claude_ai_Slack__slack_read_thread'
     $answer = ($prompt | claude -p --model haiku --allowedTools $tools | Out-String).Trim()
     Set-Content $check "$([datetime]::UtcNow.ToString('o')) check: $answer"
     $fails = Join-Path $state 'check-fails.txt'
-    if ($answer -match '^\W*(NEW|NONE)\W*$') {
-        Remove-Item $fails -ErrorAction SilentlyContinue
-        return ($answer -match '^\W*NEW\W*$')
+    $data = $null
+    $start = $answer.IndexOf('{'); $end = $answer.LastIndexOf('}')
+    if ($start -ge 0 -and $end -gt $start) {
+        try { $data = $answer.Substring($start, $end - $start + 1) | ConvertFrom-Json } catch { $data = $null }
     }
-    # An unclear answer (the check could not read Slack) must not start a paid full run: the loop
+    if ($data -and ($data.PSObject.Properties.Name -contains 'messages')) {
+        Remove-Item $fails -ErrorAction SilentlyContinue
+        $newLink = @($data.messages | Where-Object { $_.hasLink -eq $true -and $_.from -ne 'U0CQ59SNGHF' -and $_.claudeFooter -ne $true }).Count -gt 0
+        $reply = @($data.threads | Where-Object {
+                $_.lastPersonTs -and ((-not $_.lastBotTs) -or ([decimal] $_.lastPersonTs -gt [decimal] $_.lastBotTs))
+            }).Count -gt 0
+        return ($newLink -or $reply)
+    }
+    # An unreadable answer (the check could not read Slack) must not start a paid full run: the loop
     # checks every 2 minutes. Count it, and tell George after 5 in a row (about 10 minutes).
     $n = 1 + [int] (Get-Content $fails -ErrorAction SilentlyContinue)
     Set-Content $fails $n
     if ($n -eq 5) { Show-Toast 'Inspo intake: cannot read Slack' "The check failed $n times in a row. See $check." }
+    return $false
     return $false
 }
 
