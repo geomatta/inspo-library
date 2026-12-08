@@ -121,7 +121,7 @@ if (git -C $library status --porcelain) {
 }
 $leftBranch = git -C $library branch --show-current
 git -C $library fetch --quiet origin
-git -C $library checkout --quiet --detach origin/develop
+git -C $library checkout --quiet --detach origin/content
 if ($leftBranch -like 'intake/*') { git -C $library branch -D $leftBranch | Out-Null }
 
 if (-not (Test-NewWork)) {
@@ -147,12 +147,14 @@ Folders (these override the paths in slack.md):
 - Write the lock, slack-state.json, slack-runs.log and slack-last-run.json in $stateSlash. Do not delete the lock: the script removes it after the run.
 - The library is the current folder. Never use cd; use git -C or paths instead.
 
-Git: never run git commit, git push, gh pr create or gh pr merge; this script does those after you finish. Create the intake branch, write the entries, git add them, and then:
+Git (overrides step 7 of slack.md): never run git commit, git push, gh pr create or gh pr merge; this script does those after you finish. The library is on origin/content (detached). Create the branch intake/<yyyy-mm-dd-hhmm> from it, write the entries and the index lines, append each build candidate to library/build-queue.md (format at the top of that file), git add them, and then:
 - write the commit message with the Write tool to $stateSlash/commit-msg.txt;
-- write $stateSlash/pr.json as {"base": "<the branch the PR goes to>", "title": "...", "body": "..."}.
-Skip both files when nothing was added.
+- write $stateSlash/pr.json as {"base": "content", "title": "...", "body": "..."}.
+Skip both files when nothing was added. A workflow promotes content into develop and main.
 
 Posting: post every thread reply only as the bot, with node scripts/slack-post.mjs (see Posting in slack.md). Never post with the Slack connector. If the bot script fails, do not post; put its error code in the report.
+
+Added reply: for every link you wrote an entry for in this run, post ONE reply in that link's Slack thread as the bot, right after writing the entry: ":white_check_mark: Added to the library: <title>. It goes live after the next deploy: https://inspo-library-seven.vercel.app/library#<slug>". A link that already got an unclear-link question gets the Added reply in the same thread once the owner's answer finished the entry. Never reply twice for the same link.
 
 Owner DM: do not send it yourself. Write its text with the Write tool to $stateSlash/owner-dm.txt: the result (added, skipped, pending, build candidates, errors). Where the PR link belongs, write {PR}; the script fills it in and sends the DM as the bot to the Inspo app chat.
 "@
