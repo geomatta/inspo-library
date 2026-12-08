@@ -50,9 +50,23 @@ function Test-NewWork {
     $tools = 'mcp__claude_ai_Slack__slack_read_channel,mcp__claude_ai_Slack__slack_read_thread'
     $answer = ($prompt | claude -p --model haiku --allowedTools $tools | Out-String).Trim()
     Set-Content $check "$([datetime]::UtcNow.ToString('o')) check: $answer"
-    # Fail safe: anything except a clear NONE starts the full run.
-    return ($answer -notmatch '^\W*NONE\W*$')
+    $fails = Join-Path $state 'check-fails.txt'
+    if ($answer -match '^\W*(NEW|NONE)\W*$') {
+        Remove-Item $fails -ErrorAction SilentlyContinue
+        return ($answer -match '^\W*NEW\W*$')
+    }
+    # An unclear answer (the check could not read Slack) must not start a paid full run: the loop
+    # checks every 2 minutes. Count it, and tell George after 5 in a row (about 10 minutes).
+    $n = 1 + [int] (Get-Content $fails -ErrorAction SilentlyContinue)
+    Set-Content $fails $n
+    if ($n -eq 5) { Show-Toast 'Inspo intake: cannot read Slack' "The check failed $n times in a row. See $check." }
+    return $false
 }
+
+# After a failed full run, wait 30 minutes before the next one, so a broken setup does not
+# start a paid run every 2 minutes.
+$backoffFile = Join-Path $state 'backoff-until.txt'
+function Set-Backoff { Set-Content $backoffFile ([datetime]::UtcNow.AddMinutes(30).ToString('o')) }
 
 function Show-Toast([string] $title, [string] $text) {
     [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
@@ -104,12 +118,74 @@ function Publish-Intake {
         }
         gh pr merge $url --squash --auto 2>$null | Out-Null
     } finally { Pop-Location }
+    # Back to the code branch: the next run loads this script and the tools from develop.
+    git -C $library checkout --quiet --detach origin/develop 2>$null
+    git -C $library branch -D $branch 2>$null | Out-Null
     return $url
+}
+
+# Thread replies "Added" go out only when the entry is live on production (main deployed).
+# The run lists its added links in added-links.json; once its PR is open they move to
+# live-replies.json, and every run (also a quiet one) replies for those that are live.
+$site = 'https://inspo-library-seven.vercel.app'
+$liveFile = Join-Path $state 'live-replies.json'
+$addedFile = Join-Path $state 'added-links.json'
+
+# Reads a JSON file as a flat list of items. Windows PowerShell 5.1 wraps arrays in a
+# {value, Count} object when they were written by ConvertTo-Json -InputObject: unwrap it.
+function Read-List([string] $path) {
+    if (-not (Test-Path $path)) { return @() }
+    $j = Get-Content $path -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($null -eq $j) { return @() }
+    $items = @()
+    foreach ($e in @($j)) {
+        if ($e.PSObject.Properties.Name -contains 'value') { $items += @($e.value) } else { $items += $e }
+    }
+    return @($items | Where-Object { $_.slug })
+}
+
+# Writes a list as a plain JSON array, one object per item.
+function Write-List([string] $path, $items) {
+    $json = '[' + ((@($items) | ForEach-Object { $_ | ConvertTo-Json -Compress -Depth 4 }) -join ',') + ']'
+    [IO.File]::WriteAllText($path, $json, (New-Object Text.UTF8Encoding $false))
+}
+
+# Windows PowerShell 5.1 cuts a native argument at an inner double quote: escape them.
+# Posts as the bot; returns the script's one-line answer ("ok <ts>" or an error code).
+function Send-Slack([string] $channel, [string] $text, [string] $thread = '') {
+    $safe = $text -replace '"', '\"'
+    $argv = @('--channel', $channel, '--text', $safe)
+    if ($thread) { $argv += @('--thread', $thread) }
+    return (node (Join-Path $library 'scripts/slack-post.mjs') @argv | Out-String).Trim()
+}
+
+function Add-LiveReplies {
+    if (-not (Test-Path $addedFile)) { return }
+    $new = Read-List $addedFile
+    $old = Read-List $liveFile
+    $all = @($old) + @($new | Where-Object { $s = $_.slug; -not ($old | Where-Object { $_.slug -eq $s }) })
+    Write-List $liveFile $all
+    Remove-Item $addedFile
+}
+
+function Send-LiveReplies {
+    $todo = Read-List $liveFile
+    if ($todo.Count -eq 0) { return }
+    $index = (Invoke-WebRequest -UseBasicParsing "$site/search-index.json?t=$([guid]::NewGuid())").Content
+    $config = Get-Content (Join-Path $inspo 'config.json') -Raw | ConvertFrom-Json
+    $left = @()
+    foreach ($a in $todo) {
+        if ($index -notmatch ('"id":"' + [regex]::Escape($a.slug) + '"')) { $left += $a; continue }
+        $text = ":white_check_mark: Added to the library and live: $($a.title). $site/library#$($a.slug)"
+        $out = Send-Slack $config.slackChannelId $text $a.threadTs
+        if ($out -notmatch '^ok ') { $left += $a }   # keep it, try again next run
+    }
+    Write-List $liveFile $left
 }
 
 # A run whose publish failed leaves its commit on an intake branch: publish it now.
 if ((git -C $library branch --show-current) -like 'intake/*' -and -not (git -C $library status --porcelain)) {
-    try { $null = Publish-Intake } catch {
+    try { if (Publish-Intake) { Add-LiveReplies } } catch {
         Show-Toast 'Inspo intake: publish retry failed' "$_. The commit stays on branch $(git -C $library branch --show-current)."
         exit 1
     }
@@ -124,9 +200,14 @@ git -C $library fetch --quiet origin
 git -C $library checkout --quiet --detach origin/develop
 if ($leftBranch -like 'intake/*') { git -C $library branch -D $leftBranch | Out-Null }
 
+try { Send-LiveReplies } catch { }   # a failed reply never stops the run
+
+if ((Test-Path $backoffFile) -and ([datetime]::UtcNow -lt ([datetime] (Get-Content $backoffFile -Raw)).ToUniversalTime())) {
+    exit 0   # backing off after a failed run
+}
+
 if (-not (Test-NewWork)) {
-    # Quiet run: still show that the check ran.
-    Show-Toast 'Inspo intake: nothing new' "Checked Slack at $((Get-Date).ToString('HH:mm'))."
+    # Quiet run: no toast (the loop checks every 2 minutes).
     exit 0
 }
 
@@ -138,65 +219,79 @@ $tools = 'Bash(git:*),Bash(gh:*),Bash(node:*),Read,Write,Edit,Glob,Grep,WebFetch
     'mcp__claude_ai_Slack__slack_read_channel,mcp__claude_ai_Slack__slack_read_thread'
 $stateSlash = $state -replace '\\', '/'
 $inspoSlash = $inspo -replace '\\', '/'
+# The Skill tool can fail in an unattended run, and the files sit in a versioned folder that a
+# plugin update renames. The newest installed copy is given to the run by path.
+$skillRoot = Join-Path $env:USERPROFILE '.claude\plugins\cache\geostudio\inspo'
+$skillDir = Join-Path (Get-ChildItem $skillRoot -Directory | Sort-Object { [version] $_.Name } -Descending | Select-Object -First 1).FullName 'skills\inspo'
+$skillSlash = $skillDir -replace '\\', '/'
 # Sent on stdin: PowerShell 5.1 cuts a native argument at an inner double quote.
 $prompt = @"
 Use the inspo skill: slack. This is an unattended run: nobody can approve a prompt, so follow these rules exactly.
+If the Skill tool fails, do not stop: Read $skillSlash/SKILL.md and $skillSlash/references/slack.md and follow them. Also Read $skillSlash/references/add.md when slack.md points to it.
 
 Folders (these override the paths in slack.md):
 - Read config.json from $inspoSlash. Never write anything under $inspoSlash.
 - Write the lock, slack-state.json, slack-runs.log and slack-last-run.json in $stateSlash. Do not delete the lock: the script removes it after the run.
 - The library is the current folder. Never use cd; use git -C or paths instead.
 
-Git: never run git commit, git push, gh pr create or gh pr merge; this script does those after you finish. Create the intake branch, write the entries, git add them, and then:
+Git (overrides step 7 of slack.md): never run git commit, git push, gh pr create or gh pr merge; this script does those after you finish. The library is on origin/develop (detached), which holds the tools. Entries belong on content: first run git fetch origin, then create the branch with git checkout -b intake/<yyyy-mm-dd-hhmm> origin/content. Check library/index.md on that branch for duplicates, write the entries and the index lines, append each build candidate to library/build-queue.md (format at the top of that file), git add them, and then:
 - write the commit message with the Write tool to $stateSlash/commit-msg.txt;
-- write $stateSlash/pr.json as {"base": "<the branch the PR goes to>", "title": "...", "body": "..."}.
-Skip both files when nothing was added.
+- write $stateSlash/pr.json as {"base": "content", "title": "...", "body": "..."}.
+Skip both files when nothing was added. A workflow promotes content into develop and main.
 
 Posting: post every thread reply only as the bot, with node scripts/slack-post.mjs (see Posting in slack.md). Never post with the Slack connector. If the bot script fails, do not post; put its error code in the report.
+
+Picked-up reply: as soon as you know a new link is going to be added (the page is read, it is not a duplicate, not suspicious, not unclear), post ONE reply in its thread as the bot: :books: Checked in at the front desk! Our librarian is cataloguing "<title>" and finding it a shelf. Post it before you write the entry. Do not post it for an unclear link (its tag question is the acknowledgement), a duplicate, or a suspicious link. Start a duplicate reply with :book: Already on the shelf. A link finished from the owner's answer gets no picked-up reply.
+
+Added links (overrides the Added reply in slack.md): do not post any "Added" reply yourself. The entry is not live yet. Instead write $stateSlash/added-links.json with the Write tool: a JSON array with one object per entry written in this run, {"slug": "<entry slug>", "title": "<entry title>", "threadTs": "<ts of the Slack message that holds the link>"}. This includes a link that was unclear before and finished from the owner's answer in this run (its threadTs is the link message's ts). The script replies in that thread, as the bot, once the entry is live on production.
 
 Owner DM: do not send it yourself. Write its text with the Write tool to $stateSlash/owner-dm.txt: the result (added, skipped, pending, build candidates, errors). Where the PR link belongs, write {PR}; the script fills it in and sends the DM as the bot to the Inspo app chat.
 "@
 
 # George's own settings ask before git commit and push, and an unattended run cannot answer,
 # so this script, not Claude, commits, pushes, opens the PR and sends the owner DM.
-foreach ($name in 'commit-msg.txt', 'pr.json', 'owner-dm.txt') {
+foreach ($name in 'commit-msg.txt', 'pr.json', 'owner-dm.txt', 'added-links.json') {
     Remove-Item (Join-Path $state $name) -ErrorAction SilentlyContinue
 }
 
 # The run works on the folder it starts in: always the intake clone, never a working folder.
 Set-Location $library
-$out = $prompt | claude -p --model sonnet --allowedTools $tools --add-dir $state | Out-String
+$out = $prompt | claude -p --model sonnet --allowedTools $tools --add-dir $state --add-dir $skillDir | Out-String
 Write-ClaudeLog $out
 Remove-Item (Join-Path $state 'slack.lock') -ErrorAction SilentlyContinue
 
 $config = Get-Content (Join-Path $inspo 'config.json') -Raw | ConvertFrom-Json
 $prUrl = ''
 $gitError = ''
-try { $prUrl = Publish-Intake } catch { $gitError = "$_" }
+try { $prUrl = Publish-Intake; if ($prUrl) { Add-LiveReplies } } catch { $gitError = "$_" }
 
 $dmFile = Join-Path $state 'owner-dm.txt'
 if (Test-Path $dmFile) {
     $link = if ($prUrl) { $prUrl } elseif ($gitError) { "no PR ($gitError)" } else { 'no PR' }
     $dm = (Get-Content $dmFile -Raw -Encoding UTF8).Replace('{PR}', $link)
     if ($gitError -and $dm -notmatch [regex]::Escape($gitError)) { $dm += "`nScript error: $gitError" }
-    node scripts/slack-post.mjs --channel $config.slackOwnerId --text $dm | Out-Null
+    Send-Slack $config.slackOwnerId $dm | Out-Null
 }
 
 if ($gitError) {
+    Set-Backoff
     Show-Toast 'Inspo intake failed' $gitError
     exit 1
 }
 
 if (-not (Test-Path $last)) {
+    Set-Backoff
     Show-Toast 'Inspo intake: no report' "The run ended without a report. See $claudeLog."
     exit 1
 }
 
 $r = Get-Content $last -Raw | ConvertFrom-Json
 if ($r.error) {
+    Set-Backoff
     Show-Toast 'Inspo intake failed' ([string] $r.error)
     exit 1
 }
+Remove-Item $backoffFile -ErrorAction SilentlyContinue
 
 $parts = @()
 if ($r.added -gt 0) { $parts += "$($r.added) added" }
@@ -205,6 +300,4 @@ if ($r.pending -gt 0) { $parts += "$($r.pending) waiting for an answer" }
 if (@($r.candidates).Count -gt 0) { $parts += "$(@($r.candidates).Count) to build" }
 if ($parts.Count -gt 0) {
     Show-Toast 'Inspo intake' (($parts -join ', ') + '. Details in the Inspo app chat.')
-} else {
-    Show-Toast 'Inspo intake: nothing new' "Checked Slack at $((Get-Date).ToString('HH:mm'))."
 }
