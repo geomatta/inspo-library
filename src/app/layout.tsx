@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
@@ -48,7 +49,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     </nav>
                 </header>
                 <main className="mx-auto max-w-360 px-4 py-8 tablet:px-8">{children}</main>
-                <AddLinkSection taxonomy={getTaxonomy()} />
+                <Suspense fallback={null}>
+                    <AddLinkSection taxonomy={getTaxonomy()} />
+                </Suspense>
                 <SiteFooter />
                 <Toaster />
                 <AddWatcher />
