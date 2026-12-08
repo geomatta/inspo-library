@@ -80,7 +80,7 @@ function ItemCard({ item, nested }: { item: AiItem; nested: AiItem[] }) {
             data-stack={nested.length > 0 && !open ? '' : undefined}
             className={`flex flex-col gap-3 rounded-card border border-border bg-surface-raised p-6 shadow-card ${open ? 'col-span-full' : ''}`}
         >
-            <h3 className="text-lg font-semibold tracking-tight break-words">
+            <h3 className="text-lg font-semibold tracking-tight wrap-break-word">
                 <Link href={href(item)} data-link="">
                     {item.name}
                 </Link>

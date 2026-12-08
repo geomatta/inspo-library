@@ -2,3 +2,7 @@
 *.png binary
 *.jpg binary
 *.woff2 binary
+
+# Append-only lists: a local merge keeps the lines from both sides instead of conflicting.
+library/index.md merge=union
+library/build-queue.md merge=union

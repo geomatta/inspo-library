@@ -2,9 +2,55 @@
 
 import { useEffect, useId, useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
-import { addLink, previewLink, type PreviewResult } from '@/app/add/actions';
+import { addLink, previewLink, type AddStage, type PreviewResult } from '@/app/add/actions';
+import { STAGE_EVENT } from '@/components/add-watcher';
+import { addPending } from '@/lib/pending-adds';
 import { suggestTags, type Picks } from '@/lib/suggest-tags';
 import type { Taxonomy } from '@/lib/taxonomy';
+
+const STEPS: { stage: AddStage; label: string }[] = [
+    { stage: 'cataloguing', label: 'Cataloguing' },
+    { stage: 'shelving', label: 'Shelving' },
+    { stage: 'live', label: 'On the shelf' },
+];
+
+const stepState = (i: number, at: number) => {
+    if (i < at) return 'done';
+    return i === at ? 'now' : 'next';
+};
+
+/** Three-step progress under the check-in message; follows the watcher's stage events. */
+function ShelfProgress({ slug }: { slug: string }) {
+    const [stage, setStage] = useState<AddStage>('cataloguing');
+    useEffect(() => {
+        const on = (e: Event) => {
+            const d = (e as CustomEvent<{ slug: string; stage: AddStage }>).detail;
+            if (d.slug === slug) setStage(d.stage);
+        };
+        window.addEventListener(STAGE_EVENT, on);
+        return () => window.removeEventListener(STAGE_EVENT, on);
+    }, [slug]);
+    if (stage === 'failed') {
+        return <span className="mt-3 block text-sm">This one got stuck at the front desk. A librarian will look at it.</span>;
+    }
+    const at = STEPS.findIndex((s) => s.stage === stage);
+    return (
+        <span role="list" aria-label="Progress" data-shelf-steps="" className="mt-3 flex flex-wrap gap-2 text-sm">
+            {STEPS.map((s, i) => (
+                <span
+                    key={s.stage}
+                    role="listitem"
+                    aria-current={i === at ? 'step' : undefined}
+                    data-step={stepState(i, at)}
+                    className="inline-flex min-h-8 items-center gap-2 rounded-pill border border-border px-3"
+                >
+                    <span aria-hidden="true" data-step-dot="" className="size-2 rounded-pill" />
+                    {s.label}
+                </span>
+            ))}
+        </span>
+    );
+}
 
 type Dim = keyof Picks;
 
@@ -220,6 +266,8 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
 
     const add = () => {
         if (!review || pending) return;
+        // Asked on this click (a user gesture), and only once: the answer is remembered by the browser.
+        if ('Notification' in window && Notification.permission === 'default') void Notification.requestPermission();
         say('you', 'Add it to the library.');
         start(async () => {
             const r = await addLink({
@@ -246,21 +294,16 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
             }
             setReview(null);
             setDone(true);
-            if (r.status === 'dry-run') {
-                return say('bot', `Dry run: would add library/entries/${r.slug}.md and the index line “${r.indexLine}”.`);
-            }
+            // Dry run (local testing) walks through the same stages without a PR (pr 0).
+            const pr = r.status === 'added' ? r.pr : 0;
+            addPending({ pr, slug: r.slug, title, startedAt: Date.now() });
             say(
                 'bot',
                 <>
-                    Added. A pull request is open:{' '}
-                    <a href={r.prUrl} target="_blank" rel="noopener noreferrer" data-link="">
-                        view it on GitHub
-                    </a>
-                    .{' '}
-                    {r.autoMerge
-                        ? 'It merges by itself when the checks pass, and the link shows in the library after the next deploy.'
-                        : 'It needs a review before it merges.'}{' '}
-                    A fuller write-up is added later.
+                    <strong>Checked in!</strong> Your link is at the front desk. Our librarian is cataloguing it and
+                    finding it a good shelf. Feel free to wander off — we&rsquo;ll tap you on the shoulder when it&rsquo;s
+                    ready to borrow.
+                    <ShelfProgress slug={r.slug} />
                 </>,
             );
         });
@@ -280,7 +323,7 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
                     <p
                         key={i}
                         data-chat={m.from}
-                        className="max-w-[85%] rounded-card px-4 py-3 break-words"
+                        className="max-w-[85%] rounded-card px-4 py-3 wrap-break-word"
                     >
                         {m.body}
                     </p>
@@ -302,8 +345,8 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
                                 <img src={review.image} alt="" width={96} height={96} className="h-24 w-24 shrink-0 rounded-control object-cover" />
                             ) : null}
                             <div className="min-w-0">
-                                <p className="font-semibold break-words">{review.title}</p>
-                                {review.description ? <p className="mt-1 text-sm text-muted break-words">{review.description}</p> : null}
+                                <p className="font-semibold wrap-break-word">{review.title}</p>
+                                {review.description ? <p className="mt-1 text-sm text-muted wrap-break-word">{review.description}</p> : null}
                                 <p className="mt-1 text-sm text-muted break-all">{review.url}</p>
                             </div>
                         </div>
@@ -448,7 +491,7 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
                         className="flex flex-col gap-2 border-b border-border p-4"
                     >
                         {thread.map((m, i) => (
-                            <p key={i} data-chat={m.from} className="max-w-[85%] rounded-card px-4 py-2 text-sm break-words">
+                            <p key={i} data-chat={m.from} className="max-w-[85%] rounded-card px-4 py-2 text-sm wrap-break-word">
                                 {m.body}
                             </p>
                         ))}

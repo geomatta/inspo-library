@@ -608,6 +608,68 @@ body:has([data-hero]) {
     outline-offset: 4px;
 }
 
+/*
+ * Toasts: a top-layer popover (also above an open modal dialog). Bottom centre on mobile,
+ * bottom right from tablet up, clear of the safe areas. Enters with a short rise and fade.
+ */
+[data-toaster] {
+    position: fixed;
+    inset: auto 0 0 auto;
+    width: min(24rem, 100vw - 2rem);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+    inset-inline: 0;
+    margin-inline: auto;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+@media (width >= 1024px) {
+    [data-toaster] {
+        inset-inline: auto max(2rem, env(safe-area-inset-right)) ;
+        margin-inline: 0;
+        bottom: max(2rem, env(safe-area-inset-bottom));
+    }
+}
+
+[data-toast] {
+    color: var(--color-foreground);
+    animation: toast-in 200ms var(--ease-out-soft) backwards;
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-toast] {
+        animation-name: enter-fade;
+    }
+}
+
+/* Check-in progress: done and current steps take the accent, later ones stay muted. */
+[data-shelf-steps] [data-step-dot] {
+    background: var(--color-border);
+}
+
+[data-shelf-steps] [data-step='done'] [data-step-dot],
+[data-shelf-steps] [data-step='now'] [data-step-dot] {
+    background: var(--color-accent);
+}
+
+[data-shelf-steps] [data-step='now'] {
+    border-color: var(--color-accent);
+}
+
+[data-shelf-steps] [data-step='next'] {
+    color: var(--color-muted);
+}
+
 [data-chat-box]:has([aria-invalid='true']),
 [data-chat-box]:has([aria-invalid='true']):focus-within {
     border-color: var(--color-danger);

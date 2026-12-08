@@ -1,6 +1,12 @@
 {
-    "editor.defaultFormatter": "esbenp.prettier-vscode",
-    "editor.formatOnSave": true,
-    "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" },
-    "typescript.preferences.preferTypeOnlyAutoImports": true
+	"editor.defaultFormatter": "esbenp.prettier-vscode",
+	"editor.formatOnSave": true,
+	"editor.codeActionsOnSave": {
+		"source.fixAll.eslint": "explicit"
+	},
+	"typescript.preferences.preferTypeOnlyAutoImports": true,
+	"sonarlint.connectedMode.project": {
+		"connectionId": "geomatta",
+		"projectKey": "geomatta_inspo-library"
+	}
 }

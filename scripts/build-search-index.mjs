@@ -58,6 +58,8 @@ if (existsSync(entriesDir)) {
         const tags = ['Kind', 'Field', 'Purpose', 'Topic', 'Tech tags'].flatMap((k) => list(field(text, k)));
         records.push({
             type: 'Library',
+            // Entry slug: the Add page checks it to know a new link is live on the site.
+            id: file.replace(/\.md$/, ''),
             title,
             sub: clip(plain(summary), 110),
             href: field(text, 'URL'),

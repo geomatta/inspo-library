@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
+import { AddWatcher } from '@/components/add-watcher';
 import { NavLink } from '@/components/nav-link';
+import { Toaster } from '@/components/toast';
 import { SearchDialog } from '@/components/search-dialog';
 import { ThemeToggle } from '@/components/theme-toggle';
 import '@/styles/globals.css';
@@ -43,6 +45,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     </nav>
                 </header>
                 <main className="mx-auto max-w-360 px-4 py-8 tablet:px-8">{children}</main>
+                <Toaster />
+                <AddWatcher />
                 <Analytics />
                 <SpeedInsights />
             </body>
