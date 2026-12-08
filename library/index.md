@@ -18,3 +18,8 @@ pen.dev | https://www.pen.dev/ | site, tool | design, ai | usable, inspiration |
 Hallmark: design skill for coding agents | https://www.usehallmark.com/ | skill, site | design, ai | usable, inspiration | ai-workflows, art-direction, a11y; agent-skills, npx-skills, sloplint, themes, HTML, CSS
 Buttons, in time | https://mac-buttons-timeline.vercel.app/ | demo | design | inspiration | interaction, motion, art-direction; timeline, scrubber, keyboard-controls
 Sling Button — React Micro Interaction React Bits | https://reactbits.dev/micro/sling-button?strokeWidth=5&launchSpeed=3000 | demo | tech | inspiration, buildable | interaction
+Cuelume: interaction sounds for the web | https://cuelume.dev/ | library, site | tech, design | usable | interaction, a11y; Web-Audio-API, sound-synthesis, npm, zero-dependencies
+ramka: the lightbox for React | https://ramka.dev/ | library, site | tech, design | usable, buildable | interaction, motion, a11y, mobile; React, View-Transitions, scroll-snap, Next.js, unstyled
+Eleven v4: emotional range demo | https://elevenlabs.io/emotional-range | site, demo | design, ai | inspiration | interaction, art-direction; text-to-speech, audio-demo
+Juice Playground | https://tryjuice.ai/ | tool | ai | usable | ai-workflows; JS-rendered
+React Anatomy (Chrome extension) | https://chromewebstore.google.com/detail/react-anatomy/cllgnlljmehhoemdlfngkkpienkglkml | tool | tech | usable | design-systems; Chrome-extension, React, devtools
