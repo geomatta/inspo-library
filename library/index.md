@@ -30,3 +30,4 @@ Is npm finally safe? | https://newsletter.humanwhocodes.com/posts/is-npm-finally
 Rolling Number | https://rolling.kitlangton.dev/ | demo | tech, design | usable, buildable | motion; rolling-number
 Infinite Editorial Canvas | https://infinite-canvas-vgpu.vercel.app/ | demo | design | inspiration | motion; vgpu
 Contentful for Figma | https://www.contentful.com/blog/contentful-for-figma/ | article | design | knowledge | design-systems
+Squints | https://squints.app/ | site | tech, design | inspiration | motion, layout
