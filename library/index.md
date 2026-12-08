@@ -27,3 +27,5 @@ Vlak: React design system | https://vlak.dev/ | site, library | design, tech | u
 Torph: dependency-free text morphing | https://torph.lochie.me/ | library, site | tech, design | usable, buildable | motion, typography; React, Vue, Svelte, zero-dependencies
 MicroLighter: a zero-dep syntax highlighter | https://davatron5000.github.io/microlighter/ | library, site | tech | usable | performance; vanilla-JS, CSS-Highlight-API, TextMate-grammars, zero-dependencies
 Is npm finally safe? | https://newsletter.humanwhocodes.com/posts/is-npm-finally-safe | article | tech | knowledge | ; npm, supply-chain-security, install-scripts (Proposed topic: security)
+Rolling Number | https://rolling.kitlangton.dev/ | demo | tech, design | usable, buildable | motion; rolling-number
+Infinite Editorial Canvas | https://infinite-canvas-vgpu.vercel.app/ | demo | design | inspiration | motion; vgpu
