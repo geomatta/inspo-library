@@ -121,8 +121,8 @@ inspo-library/
 
 Every link gets an entry. Fields: title, URL, date added, kind, field, purpose, topic (each one or more values), tech tags, what it is, why it is good, the technique behind it, when to use it, related entries, linked component (if any).
 
-- Four dimensions, defined in `library/taxonomy.md` (single source: the gallery, the skill and the Slack intake read it): Kind (what the link is: site, article, demo, component, library, skill, tool, course), Field (what it affects: design, tech, ai, content), Purpose (what a person can do with it: inspiration = look, knowledge = learn, usable = use, buildable = rebuild) and Topic (the subject, for example motion or a11y). Several values per dimension are allowed.
-- The gallery asks "What do you want to do?" first (Purpose), then Kind, Field and Topic. Same layout on mobile and desktop.
+- Four dimensions, defined in `library/taxonomy.md` (single source: the gallery, the skill and the Slack intake read it): Kind, shown as "Format" (what the link is: site, article, demo, component, library, skill, tool, course), Field, shown as "Area" (what it affects: design, tech, ai, content), Purpose (what a person can do with it: inspiration = look, knowledge = learn, usable = use, buildable = rebuild) and Topic, shown as "Subject" (the subject, for example motion or a11y). Several values per dimension are allowed.
+- The gallery asks "What do you want to do?" first (Purpose), then Format, Area and Subject. Same layout on mobile and desktop.
 - Unclear or unreadable links: open them in the Chrome DevTools browser first. Still unclear: ask, listing each dimension's values with a one-line meaning, a recommended pick, and "or type your own". A value outside the list is saved on a `Proposed` line, then judged: fits an existing value, becomes a new one with a definition, or is dropped.
 - Tech tags: free, for example GSAP, WebGL, CSS-only.
 - Pages that cannot be read as text (canvas, WebGL): use a screenshot or the page code, or ask George for a note.
@@ -218,7 +218,7 @@ Patterns taken from a private company Next.js starter as ideas only. That starte
 
 - The homepage chat reads a link, suggests tags and opens a `web/<slug>` PR to `content` that auto-merges (`src/app/add/actions.ts`, `src/lib/github-pr.ts`).
 - The chat then shows "Checked in!" with three steps: Cataloguing (PR open), Shelving (merged, waiting for `main` and the deploy), On the shelf (the slug is in the production `/search-index.json`).
-- The pending add is kept in `localStorage`. `src/components/add-watcher.tsx` checks it every 15 s on any page. When the link is live, a toast and a browser notification say "On the shelf" with a link to `/library#<slug>`. After a closed PR or 30 minutes, a "Stuck at the front desk" toast links to the PR.
+- The pending add is kept in `localStorage`. `src/components/add-watcher.tsx` checks it every 15 s on any page. Each link gets one status toast (id = slug, `src/components/toast.tsx`) that updates in place through Cataloguing, Shelving and On the shelf (`src/components/shelf-steps.tsx`; the current step pulses, a static ring under reduced motion). It is not shown while the Add dialog is open. When live it links to the entry page `/library/<slug>` and a browser notification fires. After a closed PR or 30 minutes, a "Stuck at the front desk" toast links to the PR.
 - Links tagged Rebuild (`buildable`) are added to `library/build-queue.md` in the same PR. The Slack intake does the same for its build candidates. Say "build queue" to plan the builds.
 
 ## Deployment (Vercel)
