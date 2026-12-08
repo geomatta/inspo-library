@@ -43,18 +43,11 @@ function Test-NewWork {
     $old = @($pending | Where-Object { ([datetime]::UtcNow - ([datetime] $_.askedAt).ToUniversalTime()).TotalDays -gt 7 })
     if ($old.Count -gt 0) { return $true }
 
-    $threads = ($pending | ForEach-Object { $_.threadTs }) -join ', '
+    $threads = ($pending | ForEach-Object { $_.threadTs }) -join ','
     if (-not $threads) { $threads = 'none' }
-    # The model only reports data (timestamps as JSON); the decision is made here, in code. A model
-    # asked "is there anything new?" answered NEW with nothing new and started paid full runs.
-    $prompt = "Read-only check, change nothing. Slack channel $($config.slackChannelId). Bot user: U0CQ59SNGHF. " +
-        "1) Read the channel's top-level messages with ts greater than $lastTs. " +
-        "2) For each pending thread ts ($threads), read the thread. " +
-        "Reply with ONLY this JSON, no other text: " +
-        '{"messages":[{"ts":"<ts>","from":"<user id>","hasLink":<true if the text contains an http(s) link>,"claudeFooter":<true if the text ends with Sent using Claude>}],' +
-        '"threads":[{"threadTs":"<ts>","lastBotTs":"<ts of the newest reply from the bot, or empty>","lastPersonTs":"<ts of the newest reply from anyone else (not the bot, no Sent using Claude footer), or empty>"}]}'
-    $tools = 'mcp__claude_ai_Slack__slack_read_channel,mcp__claude_ai_Slack__slack_read_thread'
-    $answer = ($prompt | claude -p --model haiku --allowedTools $tools | Out-String).Trim()
+    # No model: scripts/slack-check.mjs reads Slack with the bot token (channels:history, groups:history)
+    # and reports data (timestamps as JSON); the decision is made here, in code.
+    $answer = (node (Join-Path $library 'scripts/slack-check.mjs') --channel $config.slackChannelId --after $lastTs --threads $threads | Out-String).Trim()
     Set-Content $check "$([datetime]::UtcNow.ToString('o')) check: $answer"
     $fails = Join-Path $state 'check-fails.txt'
     $data = $null
