@@ -174,11 +174,14 @@ function Send-LiveReplies {
     $index = (Invoke-WebRequest -UseBasicParsing "$site/search-index.json?t=$([guid]::NewGuid())").Content
     $config = Get-Content (Join-Path $inspo 'config.json') -Raw | ConvertFrom-Json
     $left = @()
-    foreach ($a in $todo) {
-        if ($index -notmatch ('"id":"' + [regex]::Escape($a.slug) + '"')) { $left += $a; continue }
+    for ($i = 0; $i -lt $todo.Count; $i++) {
+        $a = $todo[$i]
+        if (-not $index.Contains('"id":"' + $a.slug + '"')) { $left += $a; continue }
         $text = ":white_check_mark: Added to the library and live: $($a.title). $site/library#$($a.slug)"
         $out = Send-Slack $config.slackChannelId $text $a.threadTs
         if ($out -notmatch '^ok ') { $left += $a }   # keep it, try again next run
+        # Save after every send: a run that is killed halfway must not send the same reply twice.
+        Write-List $liveFile (@($left) + @($todo | Select-Object -Skip ($i + 1)))
     }
     Write-List $liveFile $left
 }
