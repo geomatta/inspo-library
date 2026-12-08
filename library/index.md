@@ -23,3 +23,7 @@ ramka: the lightbox for React | https://ramka.dev/ | library, site | tech, desig
 Eleven v4: emotional range demo | https://elevenlabs.io/emotional-range | site, demo | design, ai | inspiration | interaction, art-direction; text-to-speech, audio-demo
 Juice Playground | https://tryjuice.ai/ | tool | ai | usable | ai-workflows; JS-rendered
 React Anatomy (Chrome extension) | https://chromewebstore.google.com/detail/react-anatomy/cllgnlljmehhoemdlfngkkpienkglkml | tool | tech | usable | design-systems; Chrome-extension, React, devtools
+Vlak: React design system | https://vlak.dev/ | site, library | design, tech | usable | design-systems; React, CSS-first, native-elements, AI-components
+Torph: dependency-free text morphing | https://torph.lochie.me/ | library, site | tech, design | usable, buildable | motion, typography; React, Vue, Svelte, zero-dependencies
+MicroLighter: a zero-dep syntax highlighter | https://davatron5000.github.io/microlighter/ | library, site | tech | usable | performance; vanilla-JS, CSS-Highlight-API, TextMate-grammars, zero-dependencies
+Is npm finally safe? | https://newsletter.humanwhocodes.com/posts/is-npm-finally-safe | article | tech | knowledge | ; npm, supply-chain-security, install-scripts (Proposed topic: security)
