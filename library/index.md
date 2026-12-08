@@ -31,3 +31,4 @@ Rolling Number | https://rolling.kitlangton.dev/ | demo | tech, design | usable,
 Infinite Editorial Canvas | https://infinite-canvas-vgpu.vercel.app/ | demo | design | inspiration | motion; vgpu
 Contentful for Figma | https://www.contentful.com/blog/contentful-for-figma/ | article | design | knowledge | design-systems
 Squints | https://squints.app/ | site | tech, design | inspiration | motion, layout
+interior.dev — Micro-interactions for React | https://www.interior.dev/ | site | tech | inspiration | motion, interaction
