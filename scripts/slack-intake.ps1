@@ -162,8 +162,7 @@ if ($leftBranch -like 'intake/*') { git -C $library branch -D $leftBranch | Out-
 try { Send-LiveReplies } catch { }   # a failed reply never stops the run
 
 if (-not (Test-NewWork)) {
-    # Quiet run: still show that the check ran.
-    Show-Toast 'Inspo intake: nothing new' "Checked Slack at $((Get-Date).ToString('HH:mm'))."
+    # Quiet run: no toast (the loop checks every 2 minutes).
     exit 0
 }
 
@@ -190,6 +189,8 @@ Git (overrides step 7 of slack.md): never run git commit, git push, gh pr create
 Skip both files when nothing was added. A workflow promotes content into develop and main.
 
 Posting: post every thread reply only as the bot, with node scripts/slack-post.mjs (see Posting in slack.md). Never post with the Slack connector. If the bot script fails, do not post; put its error code in the report.
+
+Picked-up reply: as soon as you know a new link is going to be added (the page is read, it is not a duplicate, not suspicious, not unclear), post ONE reply in its thread as the bot: 📚 Checked in at the front desk! Our librarian is cataloguing "<title>" and finding it a shelf. Post it before you write the entry. Do not post it for an unclear link (its tag question is the acknowledgement), a duplicate, or a suspicious link. Start a duplicate reply with 📖 Already on the shelf. A link finished from the owner's answer gets no picked-up reply.
 
 Added links (overrides the Added reply in slack.md): do not post any "Added" reply yourself. The entry is not live yet. Instead write $stateSlash/added-links.json with the Write tool: a JSON array with one object per entry written in this run, {"slug": "<entry slug>", "title": "<entry title>", "threadTs": "<ts of the Slack message that holds the link>"}. This includes a link that was unclear before and finished from the owner's answer in this run (its threadTs is the link message's ts). The script replies in that thread, as the bot, once the entry is live on production.
 
@@ -244,6 +245,4 @@ if ($r.pending -gt 0) { $parts += "$($r.pending) waiting for an answer" }
 if (@($r.candidates).Count -gt 0) { $parts += "$(@($r.candidates).Count) to build" }
 if ($parts.Count -gt 0) {
     Show-Toast 'Inspo intake' (($parts -join ', ') + '. Details in the Inspo app chat.')
-} else {
-    Show-Toast 'Inspo intake: nothing new' "Checked Slack at $((Get-Date).ToString('HH:mm'))."
 }
