@@ -131,18 +131,45 @@ $site = 'https://inspo-library-seven.vercel.app'
 $liveFile = Join-Path $state 'live-replies.json'
 $addedFile = Join-Path $state 'added-links.json'
 
+# Reads a JSON file as a flat list of items. Windows PowerShell 5.1 wraps arrays in a
+# {value, Count} object when they were written by ConvertTo-Json -InputObject: unwrap it.
+function Read-List([string] $path) {
+    if (-not (Test-Path $path)) { return @() }
+    $j = Get-Content $path -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($null -eq $j) { return @() }
+    $items = @()
+    foreach ($e in @($j)) {
+        if ($e.PSObject.Properties.Name -contains 'value') { $items += @($e.value) } else { $items += $e }
+    }
+    return @($items | Where-Object { $_.slug })
+}
+
+# Writes a list as a plain JSON array, one object per item.
+function Write-List([string] $path, $items) {
+    $json = '[' + ((@($items) | ForEach-Object { $_ | ConvertTo-Json -Compress -Depth 4 }) -join ',') + ']'
+    [IO.File]::WriteAllText($path, $json, (New-Object Text.UTF8Encoding $false))
+}
+
+# Windows PowerShell 5.1 cuts a native argument at an inner double quote: escape them.
+# Posts as the bot; returns the script's one-line answer ("ok <ts>" or an error code).
+function Send-Slack([string] $channel, [string] $text, [string] $thread = '') {
+    $safe = $text -replace '"', '\"'
+    $argv = @('--channel', $channel, '--text', $safe)
+    if ($thread) { $argv += @('--thread', $thread) }
+    return (node (Join-Path $library 'scripts/slack-post.mjs') @argv | Out-String).Trim()
+}
+
 function Add-LiveReplies {
     if (-not (Test-Path $addedFile)) { return }
-    $new = @(Get-Content $addedFile -Raw -Encoding UTF8 | ConvertFrom-Json)
-    $old = @(if (Test-Path $liveFile) { Get-Content $liveFile -Raw -Encoding UTF8 | ConvertFrom-Json })
+    $new = Read-List $addedFile
+    $old = Read-List $liveFile
     $all = @($old) + @($new | Where-Object { $s = $_.slug; -not ($old | Where-Object { $_.slug -eq $s }) })
-    ConvertTo-Json -InputObject @($all) -Depth 4 | Set-Content -Encoding utf8 $liveFile
+    Write-List $liveFile $all
     Remove-Item $addedFile
 }
 
 function Send-LiveReplies {
-    if (-not (Test-Path $liveFile)) { return }
-    $todo = @(Get-Content $liveFile -Raw -Encoding UTF8 | ConvertFrom-Json)
+    $todo = Read-List $liveFile
     if ($todo.Count -eq 0) { return }
     $index = (Invoke-WebRequest -UseBasicParsing "$site/search-index.json?t=$([guid]::NewGuid())").Content
     $config = Get-Content (Join-Path $inspo 'config.json') -Raw | ConvertFrom-Json
@@ -150,10 +177,10 @@ function Send-LiveReplies {
     foreach ($a in $todo) {
         if ($index -notmatch ('"id":"' + [regex]::Escape($a.slug) + '"')) { $left += $a; continue }
         $text = ":white_check_mark: Added to the library and live: $($a.title). $site/library#$($a.slug)"
-        $out = (node (Join-Path $library 'scripts/slack-post.mjs') --channel $config.slackChannelId --thread $a.threadTs --text $text | Out-String).Trim()
+        $out = Send-Slack $config.slackChannelId $text $a.threadTs
         if ($out -notmatch '^ok ') { $left += $a }   # keep it, try again next run
     }
-    ConvertTo-Json -InputObject @($left) -Depth 4 | Set-Content -Encoding utf8 $liveFile
+    Write-List $liveFile $left
 }
 
 # A run whose publish failed leaves its commit on an intake branch: publish it now.
@@ -214,7 +241,7 @@ Skip both files when nothing was added. A workflow promotes content into develop
 
 Posting: post every thread reply only as the bot, with node scripts/slack-post.mjs (see Posting in slack.md). Never post with the Slack connector. If the bot script fails, do not post; put its error code in the report.
 
-Picked-up reply: as soon as you know a new link is going to be added (the page is read, it is not a duplicate, not suspicious, not unclear), post ONE reply in its thread as the bot: 📚 Checked in at the front desk! Our librarian is cataloguing "<title>" and finding it a shelf. Post it before you write the entry. Do not post it for an unclear link (its tag question is the acknowledgement), a duplicate, or a suspicious link. Start a duplicate reply with 📖 Already on the shelf. A link finished from the owner's answer gets no picked-up reply.
+Picked-up reply: as soon as you know a new link is going to be added (the page is read, it is not a duplicate, not suspicious, not unclear), post ONE reply in its thread as the bot: :books: Checked in at the front desk! Our librarian is cataloguing "<title>" and finding it a shelf. Post it before you write the entry. Do not post it for an unclear link (its tag question is the acknowledgement), a duplicate, or a suspicious link. Start a duplicate reply with :book: Already on the shelf. A link finished from the owner's answer gets no picked-up reply.
 
 Added links (overrides the Added reply in slack.md): do not post any "Added" reply yourself. The entry is not live yet. Instead write $stateSlash/added-links.json with the Write tool: a JSON array with one object per entry written in this run, {"slug": "<entry slug>", "title": "<entry title>", "threadTs": "<ts of the Slack message that holds the link>"}. This includes a link that was unclear before and finished from the owner's answer in this run (its threadTs is the link message's ts). The script replies in that thread, as the bot, once the entry is live on production.
 
@@ -243,7 +270,7 @@ if (Test-Path $dmFile) {
     $link = if ($prUrl) { $prUrl } elseif ($gitError) { "no PR ($gitError)" } else { 'no PR' }
     $dm = (Get-Content $dmFile -Raw -Encoding UTF8).Replace('{PR}', $link)
     if ($gitError -and $dm -notmatch [regex]::Escape($gitError)) { $dm += "`nScript error: $gitError" }
-    node scripts/slack-post.mjs --channel $config.slackOwnerId --text $dm | Out-Null
+    Send-Slack $config.slackOwnerId $dm | Out-Null
 }
 
 if ($gitError) {
