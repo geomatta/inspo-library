@@ -50,9 +50,23 @@ function Test-NewWork {
     $tools = 'mcp__claude_ai_Slack__slack_read_channel,mcp__claude_ai_Slack__slack_read_thread'
     $answer = ($prompt | claude -p --model haiku --allowedTools $tools | Out-String).Trim()
     Set-Content $check "$([datetime]::UtcNow.ToString('o')) check: $answer"
-    # Fail safe: anything except a clear NONE starts the full run.
-    return ($answer -notmatch '^\W*NONE\W*$')
+    $fails = Join-Path $state 'check-fails.txt'
+    if ($answer -match '^\W*(NEW|NONE)\W*$') {
+        Remove-Item $fails -ErrorAction SilentlyContinue
+        return ($answer -match '^\W*NEW\W*$')
+    }
+    # An unclear answer (the check could not read Slack) must not start a paid full run: the loop
+    # checks every 2 minutes. Count it, and tell George after 5 in a row (about 10 minutes).
+    $n = 1 + [int] (Get-Content $fails -ErrorAction SilentlyContinue)
+    Set-Content $fails $n
+    if ($n -eq 5) { Show-Toast 'Inspo intake: cannot read Slack' "The check failed $n times in a row. See $check." }
+    return $false
 }
+
+# After a failed full run, wait 30 minutes before the next one, so a broken setup does not
+# start a paid run every 2 minutes.
+$backoffFile = Join-Path $state 'backoff-until.txt'
+function Set-Backoff { Set-Content $backoffFile ([datetime]::UtcNow.AddMinutes(30).ToString('o')) }
 
 function Show-Toast([string] $title, [string] $text) {
     [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
@@ -161,6 +175,10 @@ if ($leftBranch -like 'intake/*') { git -C $library branch -D $leftBranch | Out-
 
 try { Send-LiveReplies } catch { }   # a failed reply never stops the run
 
+if ((Test-Path $backoffFile) -and ([datetime]::UtcNow -lt ([datetime] (Get-Content $backoffFile -Raw)).ToUniversalTime())) {
+    exit 0   # backing off after a failed run
+}
+
 if (-not (Test-NewWork)) {
     # Quiet run: no toast (the loop checks every 2 minutes).
     exit 0
@@ -174,9 +192,15 @@ $tools = 'Bash(git:*),Bash(gh:*),Bash(node:*),Read,Write,Edit,Glob,Grep,WebFetch
     'mcp__claude_ai_Slack__slack_read_channel,mcp__claude_ai_Slack__slack_read_thread'
 $stateSlash = $state -replace '\\', '/'
 $inspoSlash = $inspo -replace '\\', '/'
+# The Skill tool can fail in an unattended run, and the files sit in a versioned folder that a
+# plugin update renames. The newest installed copy is given to the run by path.
+$skillRoot = Join-Path $env:USERPROFILE '.claude\plugins\cache\geostudio\inspo'
+$skillDir = Join-Path (Get-ChildItem $skillRoot -Directory | Sort-Object { [version] $_.Name } -Descending | Select-Object -First 1).FullName 'skills\inspo'
+$skillSlash = $skillDir -replace '\\', '/'
 # Sent on stdin: PowerShell 5.1 cuts a native argument at an inner double quote.
 $prompt = @"
 Use the inspo skill: slack. This is an unattended run: nobody can approve a prompt, so follow these rules exactly.
+If the Skill tool fails, do not stop: Read $skillSlash/SKILL.md and $skillSlash/references/slack.md and follow them. Also Read $skillSlash/references/add.md when slack.md points to it.
 
 Folders (these override the paths in slack.md):
 - Read config.json from $inspoSlash. Never write anything under $inspoSlash.
@@ -205,7 +229,7 @@ foreach ($name in 'commit-msg.txt', 'pr.json', 'owner-dm.txt', 'added-links.json
 
 # The run works on the folder it starts in: always the intake clone, never a working folder.
 Set-Location $library
-$out = $prompt | claude -p --model sonnet --allowedTools $tools --add-dir $state | Out-String
+$out = $prompt | claude -p --model sonnet --allowedTools $tools --add-dir $state --add-dir $skillDir | Out-String
 Write-ClaudeLog $out
 Remove-Item (Join-Path $state 'slack.lock') -ErrorAction SilentlyContinue
 
@@ -223,20 +247,24 @@ if (Test-Path $dmFile) {
 }
 
 if ($gitError) {
+    Set-Backoff
     Show-Toast 'Inspo intake failed' $gitError
     exit 1
 }
 
 if (-not (Test-Path $last)) {
+    Set-Backoff
     Show-Toast 'Inspo intake: no report' "The run ended without a report. See $claudeLog."
     exit 1
 }
 
 $r = Get-Content $last -Raw | ConvertFrom-Json
 if ($r.error) {
+    Set-Backoff
     Show-Toast 'Inspo intake failed' ([string] $r.error)
     exit 1
 }
+Remove-Item $backoffFile -ErrorAction SilentlyContinue
 
 $parts = @()
 if ($r.added -gt 0) { $parts += "$($r.added) added" }
