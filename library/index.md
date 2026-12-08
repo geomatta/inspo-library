@@ -29,3 +29,4 @@ MicroLighter: a zero-dep syntax highlighter | https://davatron5000.github.io/mic
 Is npm finally safe? | https://newsletter.humanwhocodes.com/posts/is-npm-finally-safe | article | tech | knowledge | ; npm, supply-chain-security, install-scripts (Proposed topic: security)
 Rolling Number | https://rolling.kitlangton.dev/ | demo | tech, design | usable, buildable | motion; rolling-number
 Infinite Editorial Canvas | https://infinite-canvas-vgpu.vercel.app/ | demo | design | inspiration | motion; vgpu
+Contentful for Figma | https://www.contentful.com/blog/contentful-for-figma/ | article | design | knowledge | design-systems
