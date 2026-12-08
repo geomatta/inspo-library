@@ -176,7 +176,7 @@ export async function addLink(
             purpose: list(c.extra?.purpose),
             topic: list(c.extra?.topic),
         };
-        if (picks.kind.length + extra.kind.length === 0) return fail('Pick a Kind first.');
+        if (picks.kind.length + extra.kind.length === 0) return fail('Pick a Format first.');
         // Own values go on a Proposed line so the library owner can judge them (taxonomy.md rules).
         const proposed = (Object.keys(extra) as (keyof Picks)[])
             .flatMap((k) => extra[k].map((v) => `- Proposed: ${k}: ${v}\n`))

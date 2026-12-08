@@ -4,9 +4,12 @@ import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { AddWatcher } from '@/components/add-watcher';
 import { NavLink } from '@/components/nav-link';
+import { AddLinkSection } from '@/components/add-link-section';
+import { SiteFooter } from '@/components/site-footer';
 import { Toaster } from '@/components/toast';
 import { SearchDialog } from '@/components/search-dialog';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { getTaxonomy } from '@/lib/taxonomy';
 import '@/styles/globals.css';
 
 export const metadata: Metadata = {
@@ -45,6 +48,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     </nav>
                 </header>
                 <main className="mx-auto max-w-360 px-4 py-8 tablet:px-8">{children}</main>
+                <AddLinkSection taxonomy={getTaxonomy()} />
+                <SiteFooter />
                 <Toaster />
                 <AddWatcher />
                 <Analytics />
