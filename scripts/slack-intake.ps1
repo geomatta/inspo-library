@@ -107,9 +107,41 @@ function Publish-Intake {
     return $url
 }
 
+# Thread replies "Added" go out only when the entry is live on production (main deployed).
+# The run lists its added links in added-links.json; once its PR is open they move to
+# live-replies.json, and every run (also a quiet one) replies for those that are live.
+$site = 'https://inspo-library-seven.vercel.app'
+$liveFile = Join-Path $state 'live-replies.json'
+$addedFile = Join-Path $state 'added-links.json'
+
+function Add-LiveReplies {
+    if (-not (Test-Path $addedFile)) { return }
+    $new = @(Get-Content $addedFile -Raw -Encoding UTF8 | ConvertFrom-Json)
+    $old = @(if (Test-Path $liveFile) { Get-Content $liveFile -Raw -Encoding UTF8 | ConvertFrom-Json })
+    $all = @($old) + @($new | Where-Object { $s = $_.slug; -not ($old | Where-Object { $_.slug -eq $s }) })
+    ConvertTo-Json -InputObject @($all) -Depth 4 | Set-Content -Encoding utf8 $liveFile
+    Remove-Item $addedFile
+}
+
+function Send-LiveReplies {
+    if (-not (Test-Path $liveFile)) { return }
+    $todo = @(Get-Content $liveFile -Raw -Encoding UTF8 | ConvertFrom-Json)
+    if ($todo.Count -eq 0) { return }
+    $index = (Invoke-WebRequest -UseBasicParsing "$site/search-index.json?t=$([guid]::NewGuid())").Content
+    $config = Get-Content (Join-Path $inspo 'config.json') -Raw | ConvertFrom-Json
+    $left = @()
+    foreach ($a in $todo) {
+        if ($index -notmatch ('"id":"' + [regex]::Escape($a.slug) + '"')) { $left += $a; continue }
+        $text = ":white_check_mark: Added to the library and live: $($a.title). $site/library#$($a.slug)"
+        $out = (node (Join-Path $library 'scripts/slack-post.mjs') --channel $config.slackChannelId --thread $a.threadTs --text $text | Out-String).Trim()
+        if ($out -notmatch '^ok ') { $left += $a }   # keep it, try again next run
+    }
+    ConvertTo-Json -InputObject @($left) -Depth 4 | Set-Content -Encoding utf8 $liveFile
+}
+
 # A run whose publish failed leaves its commit on an intake branch: publish it now.
 if ((git -C $library branch --show-current) -like 'intake/*' -and -not (git -C $library status --porcelain)) {
-    try { $null = Publish-Intake } catch {
+    try { if (Publish-Intake) { Add-LiveReplies } } catch {
         Show-Toast 'Inspo intake: publish retry failed' "$_. The commit stays on branch $(git -C $library branch --show-current)."
         exit 1
     }
@@ -123,6 +155,8 @@ $leftBranch = git -C $library branch --show-current
 git -C $library fetch --quiet origin
 git -C $library checkout --quiet --detach origin/content
 if ($leftBranch -like 'intake/*') { git -C $library branch -D $leftBranch | Out-Null }
+
+try { Send-LiveReplies } catch { }   # a failed reply never stops the run
 
 if (-not (Test-NewWork)) {
     # Quiet run: still show that the check ran.
@@ -154,14 +188,14 @@ Skip both files when nothing was added. A workflow promotes content into develop
 
 Posting: post every thread reply only as the bot, with node scripts/slack-post.mjs (see Posting in slack.md). Never post with the Slack connector. If the bot script fails, do not post; put its error code in the report.
 
-Added reply: for every link you wrote an entry for in this run, post ONE reply in that link's Slack thread as the bot, right after writing the entry: ":white_check_mark: Added to the library: <title>. It goes live after the next deploy: https://inspo-library-seven.vercel.app/library#<slug>". A link that already got an unclear-link question gets the Added reply in the same thread once the owner's answer finished the entry. Never reply twice for the same link.
+Added links (overrides the Added reply in slack.md): do not post any "Added" reply yourself. The entry is not live yet. Instead write $stateSlash/added-links.json with the Write tool: a JSON array with one object per entry written in this run, {"slug": "<entry slug>", "title": "<entry title>", "threadTs": "<ts of the Slack message that holds the link>"}. This includes a link that was unclear before and finished from the owner's answer in this run (its threadTs is the link message's ts). The script replies in that thread, as the bot, once the entry is live on production.
 
 Owner DM: do not send it yourself. Write its text with the Write tool to $stateSlash/owner-dm.txt: the result (added, skipped, pending, build candidates, errors). Where the PR link belongs, write {PR}; the script fills it in and sends the DM as the bot to the Inspo app chat.
 "@
 
 # George's own settings ask before git commit and push, and an unattended run cannot answer,
 # so this script, not Claude, commits, pushes, opens the PR and sends the owner DM.
-foreach ($name in 'commit-msg.txt', 'pr.json', 'owner-dm.txt') {
+foreach ($name in 'commit-msg.txt', 'pr.json', 'owner-dm.txt', 'added-links.json') {
     Remove-Item (Join-Path $state $name) -ErrorAction SilentlyContinue
 }
 
@@ -174,7 +208,7 @@ Remove-Item (Join-Path $state 'slack.lock') -ErrorAction SilentlyContinue
 $config = Get-Content (Join-Path $inspo 'config.json') -Raw | ConvertFrom-Json
 $prUrl = ''
 $gitError = ''
-try { $prUrl = Publish-Intake } catch { $gitError = "$_" }
+try { $prUrl = Publish-Intake; if ($prUrl) { Add-LiveReplies } } catch { $gitError = "$_" }
 
 $dmFile = Join-Path $state 'owner-dm.txt'
 if (Test-Path $dmFile) {
