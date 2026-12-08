@@ -2,7 +2,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
+import { AddWatcher } from '@/components/add-watcher';
 import { NavLink } from '@/components/nav-link';
+import { Toaster } from '@/components/toast';
+import { SearchDialog } from '@/components/search-dialog';
 import { ThemeToggle } from '@/components/theme-toggle';
 import '@/styles/globals.css';
 
@@ -23,7 +26,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <div data-field="" aria-hidden="true" />
                 <header
                     data-gallery-header=""
-                    className="flex items-center justify-between px-4 py-3 tablet:px-8"
+                    data-glass=""
+                    className="sticky top-0 z-30 flex items-center justify-between px-4 py-3 tablet:px-8"
                 >
                     <Link
                         href="/"
@@ -32,14 +36,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     >
                         Inspo
                     </Link>
-                    <nav aria-label="Main" className="flex items-center gap-2">
-                        <NavLink href="/">Components</NavLink>
+                    <nav aria-label="Main" className="flex items-center gap-1 tablet:gap-2">
+                        <NavLink href="/components">Components</NavLink>
                         <NavLink href="/library">Library</NavLink>
                         <NavLink href="/ai">AI</NavLink>
+                        <SearchDialog />
                         <ThemeToggle />
                     </nav>
                 </header>
                 <main className="mx-auto max-w-360 px-4 py-8 tablet:px-8">{children}</main>
+                <Toaster />
+                <AddWatcher />
                 <Analytics />
                 <SpeedInsights />
             </body>

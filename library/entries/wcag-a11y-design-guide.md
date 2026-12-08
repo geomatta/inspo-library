@@ -2,8 +2,10 @@
 
 - URL: https://emesstyle.com/a11y-design/
 - Added: 2026-12-03
-- Types: site, principle
-- Area tags: a11y, design-systems
+- Kind: site, tool
+- Field: design, tech
+- Purpose: knowledge, usable
+- Topic: a11y, design-systems
 - Tech tags: WCAG-2.2, markdown, Vite
 - License: not stated
 

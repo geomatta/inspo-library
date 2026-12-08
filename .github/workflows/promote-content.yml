@@ -1,0 +1,42 @@
+# Library content (web adds and Slack intake) lands on `content`. Every push there opens or
+# updates two PRs, content -> develop and content -> main, and turns on auto-merge with a
+# merge commit (never squash): the content commits are then shared by all three branches, so
+# the regular develop -> main release never conflicts on library/index.md. See docs/PLAN.md.
+name: Promote content
+
+on:
+  push:
+    branches: [content]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: promote-content
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        base: [develop, main]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BASE: ${{ matrix.base }}
+    steps:
+      - name: Open or reuse the PR and enable auto-merge
+        run: |
+          pr=$(gh pr list --head content --base "$BASE" --state open --json number --jq '.[0].number')
+          if [ -z "$pr" ]; then
+            # Nothing to promote when the base already has every content commit.
+            ahead=$(gh api "repos/$GH_REPO/compare/$BASE...content" --jq '.ahead_by')
+            if [ "$ahead" = "0" ]; then echo "$BASE is up to date"; exit 0; fi
+            pr=$(gh pr create --head content --base "$BASE" \
+              --title "chore: promote library content to $BASE" \
+              --body "Automatic: new library entries from the website and the Slack intake. Merges with a merge commit when the checks pass." \
+              | grep -o '[0-9]*$')
+          fi
+          gh pr merge "$pr" --merge --auto

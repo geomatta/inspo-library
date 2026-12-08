@@ -1,0 +1,210 @@
+﻿# One Slack intake scan: Claude runs the `inspo` skill command `slack`,
+# then this script shows a Windows toast for every run (also when nothing is new).
+# A cheap check (Haiku, a few thousand tokens) runs first: it answers NEW or NONE.
+# Only NEW (or any unclear answer) starts the full run. See docs/PLAN.md (Slack intake)
+# and the skill's references/slack.md.
+#
+# Folders:
+# - ~/.claude/inspo: config.json and the bot token. Read only for the run.
+# - %LOCALAPPDATA%\inspo: everything the run writes (lock, state, logs, report, commit message).
+#   Claude Code refuses writes under ~/.claude in an unattended run, so state cannot live there.
+
+$ErrorActionPreference = 'Stop'
+$inspo = Join-Path $env:USERPROFILE '.claude\inspo'
+$state = Join-Path $env:LOCALAPPDATA 'inspo'
+New-Item -ItemType Directory -Force $state | Out-Null
+# One-time move of the state that used to live in ~/.claude/inspo.
+foreach ($name in 'slack-state.json', 'slack-runs.log') {
+    $old = Join-Path $inspo $name
+    $new = Join-Path $state $name
+    if ((Test-Path $old) -and -not (Test-Path $new)) { Copy-Item $old $new }
+}
+$last = Join-Path $state 'slack-last-run.json'
+$check = Join-Path $state 'slack-last-check.txt'
+$claudeLog = Join-Path $state 'slack-claude.log'
+$library = Split-Path -Parent $PSScriptRoot
+
+# Keeps the full run's output, so a run that stops halfway leaves a trace. Last 2000 lines only.
+function Write-ClaudeLog([string] $text) {
+    Add-Content $claudeLog "=== $([datetime]::UtcNow.ToString('o')) full run`n$text"
+    $lines = Get-Content $claudeLog
+    if ($lines.Count -gt 2000) { $lines | Select-Object -Last 2000 | Set-Content $claudeLog }
+}
+
+function Test-NewWork {
+    $config = Get-Content (Join-Path $inspo 'config.json') -Raw | ConvertFrom-Json
+    $stateFile = Join-Path $state 'slack-state.json'
+    $s = if (Test-Path $stateFile) { Get-Content $stateFile -Raw | ConvertFrom-Json } else { $null }
+    $lastTs = if ($s -and $s.lastTs) { [string] $s.lastTs } else { '0' }
+    $pending = @(if ($s) { $s.pending })
+    # A pending link older than 7 days must be dropped by the full run.
+    $old = @($pending | Where-Object { ([datetime]::UtcNow - ([datetime] $_.askedAt).ToUniversalTime()).TotalDays -gt 7 })
+    if ($old.Count -gt 0) { return $true }
+
+    $threads = ($pending | ForEach-Object { $_.threadTs }) -join ', '
+    if (-not $threads) { $threads = 'none' }
+    $prompt = "Read-only check, change nothing. Slack channel $($config.slackChannelId). " +
+        "1) Read channel messages newer than ts $lastTs. Count those that contain an http(s) link and are not from the bot user U0CQ59SNGHF and do not end with 'Sent using Claude'. " +
+        "2) For each pending thread ts ($threads), read the thread and count replies from people (not the bot U0CQ59SNGHF, not 'Sent using Claude') that were posted after the bot's last message in that thread. " +
+        "Answer with exactly one word: NEW if any new link or any person's reply exists, otherwise NONE."
+    $tools = 'mcp__claude_ai_Slack__slack_read_channel,mcp__claude_ai_Slack__slack_read_thread'
+    $answer = ($prompt | claude -p --model haiku --allowedTools $tools | Out-String).Trim()
+    Set-Content $check "$([datetime]::UtcNow.ToString('o')) check: $answer"
+    # Fail safe: anything except a clear NONE starts the full run.
+    return ($answer -notmatch '^\W*NONE\W*$')
+}
+
+function Show-Toast([string] $title, [string] $text) {
+    [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
+    [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null
+    $xml = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02)
+    $nodes = $xml.GetElementsByTagName('text')
+    $nodes.Item(0).AppendChild($xml.CreateTextNode($title)) | Out-Null
+    $nodes.Item(1).AppendChild($xml.CreateTextNode($text)) | Out-Null
+    $toast = [Windows.UI.Notifications.ToastNotification]::new($xml)
+    $app = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe'
+    [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($app).Show($toast)
+}
+
+# Nothing may stop the schedule. Task Scheduler never starts two runs at once, so a lock left
+# here is from a run that died: remove it. A run that stopped halfway leaves the clone dirty:
+# keep that work in a named stash (never discard it), go back to a clean clone and carry on.
+# The next run reads Slack again, so the links are not lost.
+Remove-Item (Join-Path $state 'slack.lock') -ErrorAction SilentlyContinue
+# Push with the gh login (the personal account), never the machine's default git credentials.
+git -C $library config --local --replace-all credential.https://github.com.helper '""' | Out-Null
+git -C $library config --local --add credential.https://github.com.helper '!gh auth git-credential' | Out-Null
+
+# Commits, pushes and opens the PR for the run's staged entries. Returns the PR URL.
+# A commit that is already there (an earlier publish failed) is pushed again, not lost.
+function Publish-Intake {
+    $ErrorActionPreference = 'Continue'   # git and gh write progress to stderr
+    $prFile = Join-Path $state 'pr.json'
+    $msgFile = Join-Path $state 'commit-msg.txt'
+    if (-not (Test-Path $prFile)) { return '' }
+    $pr = Get-Content $prFile -Raw -Encoding UTF8 | ConvertFrom-Json
+    $branch = git -C $library branch --show-current
+    if ($branch -notlike 'intake/*') { throw "not on an intake branch ($branch)" }
+    if (git -C $library diff --cached --name-only) {
+        if (-not (Test-Path $msgFile)) { throw 'commit-msg.txt missing' }
+        git -C $library commit --quiet -F $msgFile 2>$null
+        if ($LASTEXITCODE) { throw 'git commit failed' }
+    }
+    if (-not (git -C $library rev-list "origin/$($pr.base)..HEAD")) { return '' }
+    git -C $library push --quiet -u origin $branch 2>$null
+    if ($LASTEXITCODE) { throw 'git push failed' }
+    $bodyFile = Join-Path $state 'pr-body.md'
+    Set-Content -Encoding utf8 $bodyFile $pr.body
+    Push-Location $library
+    try {
+        $url = (gh pr view $branch --json url -q .url 2>$null | Out-String).Trim()
+        if (-not $url) {
+            $url = (gh pr create --base $pr.base --head $branch --title $pr.title --body-file $bodyFile 2>$null | Out-String).Trim()
+            if ($LASTEXITCODE) { throw 'gh pr create failed' }
+        }
+        gh pr merge $url --squash --auto 2>$null | Out-Null
+    } finally { Pop-Location }
+    return $url
+}
+
+# A run whose publish failed leaves its commit on an intake branch: publish it now.
+if ((git -C $library branch --show-current) -like 'intake/*' -and -not (git -C $library status --porcelain)) {
+    try { $null = Publish-Intake } catch {
+        Show-Toast 'Inspo intake: publish retry failed' "$_. The commit stays on branch $(git -C $library branch --show-current)."
+        exit 1
+    }
+}
+if (git -C $library status --porcelain) {
+    $stamp = (Get-Date).ToString('yyyy-MM-dd-HHmm')
+    git -C $library stash push --include-untracked -m "intake leftover $stamp" | Out-Null
+    Show-Toast 'Inspo intake: cleaned up' "Unfinished work from the last run is in git stash 'intake leftover $stamp'."
+}
+$leftBranch = git -C $library branch --show-current
+git -C $library fetch --quiet origin
+git -C $library checkout --quiet --detach origin/develop
+if ($leftBranch -like 'intake/*') { git -C $library branch -D $leftBranch | Out-Null }
+
+if (-not (Test-NewWork)) {
+    # Quiet run: still show that the check ran.
+    Show-Toast 'Inspo intake: nothing new' "Checked Slack at $((Get-Date).ToString('HH:mm'))."
+    exit 0
+}
+
+if (Test-Path $last) { Remove-Item $last }
+
+# Unattended tools: git, gh, node, file work, web fetch, and the two Slack read calls.
+# No Slack send tool on purpose: every reply and DM goes out as the bot through slack-post.mjs.
+$tools = 'Bash(git:*),Bash(gh:*),Bash(node:*),Read,Write,Edit,Glob,Grep,WebFetch,' +
+    'mcp__claude_ai_Slack__slack_read_channel,mcp__claude_ai_Slack__slack_read_thread'
+$stateSlash = $state -replace '\\', '/'
+$inspoSlash = $inspo -replace '\\', '/'
+# Sent on stdin: PowerShell 5.1 cuts a native argument at an inner double quote.
+$prompt = @"
+Use the inspo skill: slack. This is an unattended run: nobody can approve a prompt, so follow these rules exactly.
+
+Folders (these override the paths in slack.md):
+- Read config.json from $inspoSlash. Never write anything under $inspoSlash.
+- Write the lock, slack-state.json, slack-runs.log and slack-last-run.json in $stateSlash. Do not delete the lock: the script removes it after the run.
+- The library is the current folder. Never use cd; use git -C or paths instead.
+
+Git: never run git commit, git push, gh pr create or gh pr merge; this script does those after you finish. Create the intake branch, write the entries, git add them, and then:
+- write the commit message with the Write tool to $stateSlash/commit-msg.txt;
+- write $stateSlash/pr.json as {"base": "<the branch the PR goes to>", "title": "...", "body": "..."}.
+Skip both files when nothing was added.
+
+Posting: post every thread reply only as the bot, with node scripts/slack-post.mjs (see Posting in slack.md). Never post with the Slack connector. If the bot script fails, do not post; put its error code in the report.
+
+Owner DM: do not send it yourself. Write its text with the Write tool to $stateSlash/owner-dm.txt: the result (added, skipped, pending, build candidates, errors). Where the PR link belongs, write {PR}; the script fills it in and sends the DM as the bot to the Inspo app chat.
+"@
+
+# George's own settings ask before git commit and push, and an unattended run cannot answer,
+# so this script, not Claude, commits, pushes, opens the PR and sends the owner DM.
+foreach ($name in 'commit-msg.txt', 'pr.json', 'owner-dm.txt') {
+    Remove-Item (Join-Path $state $name) -ErrorAction SilentlyContinue
+}
+
+# The run works on the folder it starts in: always the intake clone, never a working folder.
+Set-Location $library
+$out = $prompt | claude -p --model sonnet --allowedTools $tools --add-dir $state | Out-String
+Write-ClaudeLog $out
+Remove-Item (Join-Path $state 'slack.lock') -ErrorAction SilentlyContinue
+
+$config = Get-Content (Join-Path $inspo 'config.json') -Raw | ConvertFrom-Json
+$prUrl = ''
+$gitError = ''
+try { $prUrl = Publish-Intake } catch { $gitError = "$_" }
+
+$dmFile = Join-Path $state 'owner-dm.txt'
+if (Test-Path $dmFile) {
+    $link = if ($prUrl) { $prUrl } elseif ($gitError) { "no PR ($gitError)" } else { 'no PR' }
+    $dm = (Get-Content $dmFile -Raw -Encoding UTF8).Replace('{PR}', $link)
+    if ($gitError -and $dm -notmatch [regex]::Escape($gitError)) { $dm += "`nScript error: $gitError" }
+    node scripts/slack-post.mjs --channel $config.slackOwnerId --text $dm | Out-Null
+}
+
+if ($gitError) {
+    Show-Toast 'Inspo intake failed' $gitError
+    exit 1
+}
+
+if (-not (Test-Path $last)) {
+    Show-Toast 'Inspo intake: no report' "The run ended without a report. See $claudeLog."
+    exit 1
+}
+
+$r = Get-Content $last -Raw | ConvertFrom-Json
+if ($r.error) {
+    Show-Toast 'Inspo intake failed' ([string] $r.error)
+    exit 1
+}
+
+$parts = @()
+if ($r.added -gt 0) { $parts += "$($r.added) added" }
+if ($r.skipped -gt 0) { $parts += "$($r.skipped) skipped" }
+if ($r.pending -gt 0) { $parts += "$($r.pending) waiting for an answer" }
+if (@($r.candidates).Count -gt 0) { $parts += "$(@($r.candidates).Count) to build" }
+if ($parts.Count -gt 0) {
+    Show-Toast 'Inspo intake' (($parts -join ', ') + '. Details in the Inspo app chat.')
+} else {
+    Show-Toast 'Inspo intake: nothing new' "Checked Slack at $((Get-Date).ToString('HH:mm'))."
+}

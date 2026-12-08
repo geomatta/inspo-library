@@ -55,7 +55,9 @@
 
 /* Header hairline and wordmark */
 [data-gallery-header] {
-    position: relative;
+    position: sticky;
+    top: 0;
+    z-index: 30;
     border-bottom: 0;
 }
 
@@ -124,6 +126,115 @@
     background-image: var(--gradient-brand);
     color: var(--color-on-brand);
     font-weight: 500;
+}
+
+/* Filter dropdown: panel grows from its button, custom checkboxes in the brand gradient. */
+[data-chevron] {
+    transition: transform 200ms var(--ease-out-soft);
+}
+
+[data-pill][aria-expanded='true'] [data-chevron] {
+    transform: rotate(180deg);
+}
+
+[data-menu-count] {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding-inline: 0.35rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-on-brand);
+    color: rgb(255 255 255);
+    font-size: 0.75rem;
+    line-height: 1;
+}
+
+[data-menu] {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-4px) scale(0.97);
+    transform-origin: top left;
+    box-shadow:
+        0 12px 32px rgb(0 0 0 / 0.28),
+        0 0 0 1px var(--glow-pink),
+        0 8px 40px var(--glow-pink);
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+    transition:
+        opacity 140ms ease,
+        transform 180ms var(--ease-out-soft),
+        visibility 0s linear 180ms;
+}
+
+[data-menu][data-open='true'] {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    transition-delay: 0s;
+}
+
+[data-option] {
+    transition: background-color 120ms ease;
+}
+
+[data-option]:hover {
+    background-color: var(--glow-pink);
+}
+
+[data-option]:has(input:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+}
+
+[data-check] {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 1.5px solid var(--color-muted);
+    border-radius: 0.375rem;
+    color: var(--color-on-brand);
+    transition:
+        background-color 120ms ease,
+        border-color 120ms ease;
+}
+
+[data-check] svg {
+    opacity: 0;
+    transform: scale(0.6);
+    transition:
+        opacity 120ms ease,
+        transform 160ms var(--ease-out-soft);
+}
+
+input:checked + [data-check] {
+    border-color: transparent;
+    background-image: var(--gradient-brand);
+}
+
+input:checked + [data-check] svg {
+    opacity: 1;
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-menu],
+    [data-check] svg,
+    [data-chevron] {
+        transform: none;
+        transition-property: opacity;
+    }
+}
+
+@media (forced-colors: active) {
+    input:checked + [data-check] {
+        background-color: Highlight;
+        color: HighlightText;
+    }
 }
 
 /* Cards: gradient ring, lift and glow fade in on hover. */
@@ -250,5 +361,511 @@
     [data-gradient-text] {
         color: LinkText;
         background: none;
+    }
+}
+
+/* Header search: native dialog, top-aligned, fades and lifts in. */
+[data-search-dialog] {
+    width: min(40rem, calc(100vw - 2rem));
+    margin: 12vh auto 0;
+    padding: 0;
+    box-shadow: var(--shadow-card);
+}
+
+[data-search-dialog][open] {
+    animation: search-in 180ms var(--ease-out-soft);
+}
+
+[data-search-dialog]::backdrop {
+    background: rgb(15 8 22 / 0.6);
+}
+
+[data-search-list] {
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+[data-search-option][aria-selected='true'] {
+    background: var(--color-surface-raised);
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+}
+
+@keyframes search-in {
+    from {
+        opacity: 0;
+        transform: translateY(-0.5rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-search-dialog][open] {
+        animation: none;
+    }
+}
+
+@media (forced-colors: active) {
+    [data-search-option][aria-selected='true'] {
+        outline-color: Highlight;
+    }
+}
+
+/* Search result group titles: bold, gradient, pinned while the group scrolls. */
+[data-search-group] {
+    position: sticky;
+    top: -0.5rem;
+    z-index: 1;
+    margin-top: 0.5rem;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+/* Add page chat: your messages in the brand gradient, replies on a raised surface. */
+[data-chat='you'] {
+    margin-left: auto;
+    background-image: var(--gradient-brand);
+    color: var(--color-on-brand);
+}
+
+[data-chat='bot'] {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-raised);
+}
+
+[data-pill]:has(input:checked) {
+    border-color: transparent;
+    background-image: var(--gradient-brand);
+    color: var(--color-on-brand);
+    font-weight: 500;
+}
+
+[data-pill]:has(input:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+/*
+ * Homepage hero: a full-bleed photo behind the Add chat. The media layer is 100vw wide and the
+ * body clips the overflow (clip, not hidden, so sticky headers keep working). The overlay darkens
+ * the photo for contrast and fades into the page surface at the bottom.
+ */
+body:has([data-hero]) {
+    overflow-x: clip;
+}
+
+[data-hero-media] {
+    position: absolute;
+    inset-block: 0;
+    left: 50%;
+    z-index: -1;
+    width: 100vw;
+    translate: -50% 0;
+    overflow: hidden;
+    /*
+     * Modern fade, no solid colour band: one mask on the whole layer, so the photo, the
+     * progressive blur and the brand glow all dissolve into the page together.
+     */
+    mask-image: linear-gradient(to bottom, #000 45%, rgb(0 0 0 / 0.6) 75%, transparent 100%);
+}
+
+[data-hero-media] img {
+    animation: hero-photo-in 900ms var(--ease-out-soft) backwards;
+}
+
+[data-hero-media]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 50% 42% at 50% 52%, rgb(7 3 11 / 0.6), transparent 75%),
+        radial-gradient(70% 40% at 50% 88%, color-mix(in oklab, var(--color-accent) 24%, transparent), transparent 70%),
+        linear-gradient(to bottom, rgb(7 3 11 / 0.6), rgb(7 3 11 / 0.2) 30%, transparent 55%),
+        rgb(7 3 11 / 0.35);
+}
+
+/* Progressive blur: two sibling layers, each blurring harder and masked lower. */
+[data-hero-blur] {
+    position: absolute;
+    inset: 45% 0 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+[data-hero-blur]::before,
+[data-hero-blur]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+
+[data-hero-blur]::before {
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    mask-image: linear-gradient(to bottom, transparent, #000 45%);
+}
+
+[data-hero-blur]::after {
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    mask-image: linear-gradient(to bottom, transparent 40%, #000 100%);
+}
+
+@keyframes hero-photo-in {
+    from {
+        opacity: 0;
+        transform: scale(1.04);
+    }
+}
+
+/*
+ * First-load entrance (homepage). One wave: the title leads, intro and chat follow, the cards
+ * finish it. Fill mode "backwards" so nothing keeps a transform or filter after it lands.
+ */
+@keyframes enter-rise {
+    from {
+        opacity: 0;
+        transform: translateY(var(--rise, 10px));
+        filter: blur(var(--rise-blur, 0));
+    }
+}
+
+[data-enter] {
+    animation: enter-rise var(--enter-dur, 520ms) var(--ease-out-soft) var(--enter-delay, 0ms) backwards;
+}
+
+[data-enter='eyebrow'] {
+    --rise: 0;
+    --enter-dur: 400ms;
+}
+
+[data-enter='title'] {
+    --rise: 16px;
+    --rise-blur: 6px;
+    --enter-dur: 600ms;
+}
+
+[data-enter='intro'] {
+    --enter-delay: 90ms;
+}
+
+[data-enter='chat'] {
+    --rise: 8px;
+    --enter-delay: 160ms;
+}
+
+[data-enter='card'] {
+    --rise: 12px;
+    --enter-dur: 500ms;
+}
+
+@keyframes enter-fade {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-enter],
+    [data-hero-media] img {
+        animation: enter-fade 300ms ease backwards;
+    }
+}
+
+/* Browse card icon: a tinted glass chip; the arrow nudges on hover (pointer devices only). */
+[data-card-icon] {
+    background: color-mix(in oklab, var(--color-accent) 14%, transparent);
+    color: var(--color-accent);
+    box-shadow: inset 0 1px 0 var(--color-glass-highlight), inset 0 0 0 1px color-mix(in oklab, var(--color-accent) 25%, transparent);
+}
+
+[data-card-arrow] {
+    color: var(--color-muted);
+    transition: transform 200ms var(--ease-out-soft), color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    [data-card]:hover [data-card-arrow] {
+        color: var(--color-accent);
+        transform: translateX(3px);
+    }
+}
+
+/* Inline field errors (replaces the browser's tooltip). */
+[data-field-error] {
+    color: var(--color-danger);
+}
+
+/* Library card opened from a link (/library#slug): clear of the sticky header, outlined. */
+[data-entry] {
+    scroll-margin-top: 6rem;
+}
+
+[data-entry]:target {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+}
+
+/*
+ * Toasts: a top-layer popover (also above an open modal dialog). Bottom centre on mobile,
+ * bottom right from tablet up, clear of the safe areas. Enters with a short rise and fade.
+ */
+[data-toaster] {
+    position: fixed;
+    inset: auto 0 0 auto;
+    width: min(24rem, 100vw - 2rem);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+    inset-inline: 0;
+    margin-inline: auto;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+@media (width >= 1024px) {
+    [data-toaster] {
+        inset-inline: auto max(2rem, env(safe-area-inset-right)) ;
+        margin-inline: 0;
+        bottom: max(2rem, env(safe-area-inset-bottom));
+    }
+}
+
+[data-toast] {
+    color: var(--color-foreground);
+    animation: toast-in 200ms var(--ease-out-soft) backwards;
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-toast] {
+        animation-name: enter-fade;
+    }
+}
+
+/* Check-in progress: done and current steps take the accent, later ones stay muted. */
+[data-shelf-steps] [data-step-dot] {
+    background: var(--color-border);
+}
+
+[data-shelf-steps] [data-step='done'] [data-step-dot],
+[data-shelf-steps] [data-step='now'] [data-step-dot] {
+    background: var(--color-accent);
+}
+
+[data-shelf-steps] [data-step='now'] {
+    border-color: var(--color-accent);
+}
+
+[data-shelf-steps] [data-step='next'] {
+    color: var(--color-muted);
+}
+
+[data-chat-box]:has([aria-invalid='true']),
+[data-chat-box]:has([aria-invalid='true']):focus-within {
+    border-color: var(--color-danger);
+}
+
+[data-hero-eyebrow] {
+    color: rgb(255 255 255 / 0.75);
+    letter-spacing: 0.12em;
+}
+
+[data-hero-intro] {
+    color: rgb(255 255 255 / 0.85);
+    text-shadow: 0 1px 12px rgb(7 3 11 / 0.6);
+}
+
+/*
+ * Liquid glass: a translucent surface that blurs and saturates what is behind it, a thin light
+ * edge, and a specular highlight along the top. `data-glass="strong"` is more opaque, for dialogs
+ * that hold long text. Without backdrop-filter, or with reduced transparency, it is a solid surface.
+ */
+[data-glass] {
+    --glass-fill: 58%;
+    background: color-mix(in oklab, var(--color-surface-raised) var(--glass-fill), transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    backdrop-filter: blur(20px) saturate(1.6);
+    border-color: var(--color-glass-edge);
+    box-shadow:
+        inset 0 1px 0 var(--color-glass-highlight),
+        inset 0 0 0 1px rgb(255 255 255 / 0.02),
+        var(--shadow-glass);
+}
+
+[data-glass='strong'] {
+    --glass-fill: 80%;
+}
+
+/* On the hero photo the chat box is clearer, so the shelves show through. */
+[data-hero] [data-glass]:not([data-glass='strong']) {
+    --glass-fill: 38%;
+}
+
+/* The sticky header: a glass bar with only a bottom edge. */
+[data-gallery-header][data-glass] {
+    --glass-fill: 55%;
+    border: 0;
+    box-shadow: inset 0 -1px 0 var(--color-glass-edge);
+}
+
+/* A bar inside a glass dialog (the chat header) blurs the conversation scrolling under it. */
+[data-glass-bar] {
+    background: color-mix(in oklab, var(--color-surface-raised) 70%, transparent);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border-color: var(--color-glass-edge);
+}
+
+/* Dialog backdrops blur the page instead of only darkening it. */
+[data-chat-dialog]::backdrop,
+[data-search-dialog]::backdrop {
+    background: rgb(7 3 11 / 0.45);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    [data-glass],
+    [data-glass-bar] {
+        background: var(--color-surface-raised);
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    [data-glass],
+    [data-glass-bar] {
+        background: var(--color-surface-raised);
+        backdrop-filter: none;
+    }
+}
+
+@media (forced-colors: active) {
+    [data-hero-media] {
+        display: none;
+    }
+}
+
+/*
+ * Add chat. The box on the page and the dialog share the view-transition name `add-chat`, so the
+ * browser morphs one into the other (see morph() in add-chat.tsx). Only one of them carries the
+ * name at a time: the box while closed, the dialog while open.
+ */
+[data-chat-box] {
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+[data-chat-box]:not([data-expanded]) {
+    view-transition-name: add-chat;
+}
+
+[data-chat-box]:focus-within {
+    border-color: var(--color-accent);
+}
+
+[data-chat-preview] {
+    max-height: 14rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    [data-chat-preview]:hover {
+        background-color: var(--color-surface);
+    }
+}
+
+[data-chat-preview]:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+}
+
+[data-chat-send] {
+    background-image: var(--gradient-brand);
+    color: var(--color-on-brand);
+    transition: transform 160ms var(--ease-out-soft);
+}
+
+[data-chat-close] {
+    color: var(--color-muted);
+    transition: transform 160ms var(--ease-out-soft), color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    [data-chat-close]:hover {
+        color: var(--color-foreground);
+    }
+}
+
+[data-chat-send]:active,
+[data-chat-close]:active {
+    transform: scale(0.97);
+}
+
+[data-chat-send]:focus-visible,
+[data-chat-close]:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+[data-chat-dialog] {
+    width: min(46rem, calc(100vw - 2rem));
+    max-height: min(90dvh, 52rem);
+    margin: auto;
+    padding: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+    box-shadow: var(--shadow-card);
+}
+
+[data-chat-dialog][open] {
+    view-transition-name: add-chat;
+}
+
+[data-chat-dialog]::backdrop {
+    background: rgb(7 3 11 / 0.7);
+}
+
+/* The morph: the group moves and resizes, the two snapshots cross-fade inside a clipped frame. */
+::view-transition-group(add-chat) {
+    overflow: clip;
+    border-radius: var(--radius-panel);
+    animation-duration: 280ms;
+    animation-timing-function: var(--ease-out-soft);
+}
+
+::view-transition-old(add-chat),
+::view-transition-new(add-chat) {
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    animation-duration: 180ms;
+    animation-timing-function: ease;
+}
+
+/* The page behind only fades the backdrop in and out. */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 200ms;
+}
+
+@media (forced-colors: active) {
+    [data-chat-dialog] {
+        border: 1px solid CanvasText;
     }
 }

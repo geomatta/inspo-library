@@ -27,8 +27,11 @@ export type AiArticle = {
     title: string;
     url: string;
     added: string;
-    types: string[];
-    areaTags: string[];
+    kinds: string[];
+    fields: string[];
+    purposes: string[];
+    topics: string[];
+    techTags: string[];
     summary: string;
 };
 

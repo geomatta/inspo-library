@@ -4,14 +4,16 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Suspense } from 'react';
 
-const base = 'inline-flex min-h-11 items-center px-3 text-sm';
+const base = 'inline-flex min-h-11 items-center px-2 text-sm tablet:px-3';
 
 type Props = { href: string; children: React.ReactNode };
 
 function Current({ href, children }: Props) {
     const pathname = usePathname();
     const current =
-        href === '/' ? pathname === '/' || pathname.startsWith('/c/') : pathname.startsWith(href);
+        href === '/components'
+            ? pathname.startsWith('/components') || pathname.startsWith('/c/')
+            : pathname.startsWith(href);
     return (
         <Link
             href={href}

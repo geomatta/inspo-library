@@ -2,8 +2,10 @@
 
 - URL: https://maad-maxxing.vercel.app/
 - Added: 2026-12-03
-- Types: demo
-- Area tags: 3D, art-direction, interaction
+- Kind: demo
+- Field: design
+- Purpose: inspiration
+- Topic: 3D, art-direction, interaction
 - Tech tags: WebGL2, procedural, Vite
 - License: not stated
 

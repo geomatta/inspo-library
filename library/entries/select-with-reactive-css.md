@@ -2,8 +2,10 @@
 
 - URL: https://codepen.io/Maseone/pen/01a22332-7bc9-7302-aea6-b860cb87e6f9
 - Added: 2026-12-03
-- Types: component, demo
-- Area tags: interaction, a11y, layout, motion, mobile
+- Kind: component, demo
+- Field: tech, design
+- Purpose: inspiration, buildable
+- Topic: interaction, a11y, layout, motion, mobile
 - Tech tags: customizable-select, reactive-css, css-@property, css-@layer, vanilla
 - License: not stated on the pen. Credit on the page: @troshkin_pavel. Pen owner on CodePen: Maseone. The CSS helper is `@reactivecss/core` 0.10.0 (reactivecss.com).
 

@@ -2,8 +2,10 @@
 
 - URL: https://erikliss.itch.io/paper-candy
 - Added: 2026-12-03
-- Types: demo
-- Area tags: 3D, interaction, art-direction
+- Kind: demo
+- Field: design
+- Purpose: inspiration
+- Topic: 3D, interaction, art-direction
 - Tech tags: three.js, WebGL, papercraft, match-3
 - License: not stated for the game. Credits on the page: inspiration and code from Papertrails by Shikhar (MIT) and three.js; music from ElevenLabs; fonts Inter and Fredoka (OFL). Full licences are in the game's CREDITS.txt (not read).
 
