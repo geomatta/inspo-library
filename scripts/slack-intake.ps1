@@ -31,6 +31,8 @@ function Write-ClaudeLog([string] $text) {
     if ($lines.Count -gt 2000) { $lines | Select-Object -Last 2000 | Set-Content $claudeLog }
 }
 
+$seenFile = Join-Path $state 'check-seen.json'
+
 function Test-NewWork {
     $config = Get-Content (Join-Path $inspo 'config.json') -Raw | ConvertFrom-Json
     $stateFile = Join-Path $state 'slack-state.json'
@@ -63,8 +65,21 @@ function Test-NewWork {
     if ($data -and ($data.PSObject.Properties.Name -contains 'messages')) {
         Remove-Item $fails -ErrorAction SilentlyContinue
         $newLink = @($data.messages | Where-Object { $_.hasLink -eq $true -and $_.from -ne 'U0CQ59SNGHF' -and $_.claudeFooter -ne $true }).Count -gt 0
+        # A person's reply counts when it is newer than the bot's last message AND newer than the
+        # last reply a full run already looked at (a reply the run could not use must not start a
+        # paid run every 2 minutes).
+        $seen = @{}
+        if (Test-Path $seenFile) {
+            $sj = Get-Content $seenFile -Raw | ConvertFrom-Json
+            foreach ($p in $sj.PSObject.Properties) { $seen[$p.Name] = [string] $p.Value }
+        }
+        $script:checkThreads = @($data.threads)
         $reply = @($data.threads | Where-Object {
-                $_.lastPersonTs -and ((-not $_.lastBotTs) -or ([decimal] $_.lastPersonTs -gt [decimal] $_.lastBotTs))
+                if (-not $_.lastPersonTs) { return $false }
+                $floor = [decimal] 0
+                if ($_.lastBotTs) { $floor = [decimal] $_.lastBotTs }
+                if ($seen.ContainsKey([string] $_.threadTs)) { $floor = [Math]::Max($floor, [decimal] $seen[[string] $_.threadTs]) }
+                [decimal] $_.lastPersonTs -gt $floor
             }).Count -gt 0
         return ($newLink -or $reply)
     }
@@ -309,6 +324,10 @@ if ($r.error) {
     exit 1
 }
 Remove-Item $backoffFile -ErrorAction SilentlyContinue
+# The run looked at every reply that existed when the check ran: do not start another run for them.
+$seenOut = @{}
+foreach ($th in @($script:checkThreads)) { if ($th.lastPersonTs) { $seenOut[[string] $th.threadTs] = [string] $th.lastPersonTs } }
+($seenOut | ConvertTo-Json -Compress) | Set-Content -Encoding utf8 $seenFile
 
 $parts = @()
 if ($r.added -gt 0) { $parts += "$($r.added) added" }
