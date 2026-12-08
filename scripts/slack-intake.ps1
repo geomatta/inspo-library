@@ -104,6 +104,9 @@ function Publish-Intake {
         }
         gh pr merge $url --squash --auto 2>$null | Out-Null
     } finally { Pop-Location }
+    # Back to the code branch: the next run loads this script and the tools from develop.
+    git -C $library checkout --quiet --detach origin/develop 2>$null
+    git -C $library branch -D $branch 2>$null | Out-Null
     return $url
 }
 
@@ -153,7 +156,7 @@ if (git -C $library status --porcelain) {
 }
 $leftBranch = git -C $library branch --show-current
 git -C $library fetch --quiet origin
-git -C $library checkout --quiet --detach origin/content
+git -C $library checkout --quiet --detach origin/develop
 if ($leftBranch -like 'intake/*') { git -C $library branch -D $leftBranch | Out-Null }
 
 try { Send-LiveReplies } catch { }   # a failed reply never stops the run
@@ -181,7 +184,7 @@ Folders (these override the paths in slack.md):
 - Write the lock, slack-state.json, slack-runs.log and slack-last-run.json in $stateSlash. Do not delete the lock: the script removes it after the run.
 - The library is the current folder. Never use cd; use git -C or paths instead.
 
-Git (overrides step 7 of slack.md): never run git commit, git push, gh pr create or gh pr merge; this script does those after you finish. The library is on origin/content (detached). Create the branch intake/<yyyy-mm-dd-hhmm> from it, write the entries and the index lines, append each build candidate to library/build-queue.md (format at the top of that file), git add them, and then:
+Git (overrides step 7 of slack.md): never run git commit, git push, gh pr create or gh pr merge; this script does those after you finish. The library is on origin/develop (detached), which holds the tools. Entries belong on content: first run git fetch origin, then create the branch with git checkout -b intake/<yyyy-mm-dd-hhmm> origin/content. Check library/index.md on that branch for duplicates, write the entries and the index lines, append each build candidate to library/build-queue.md (format at the top of that file), git add them, and then:
 - write the commit message with the Write tool to $stateSlash/commit-msg.txt;
 - write $stateSlash/pr.json as {"base": "content", "title": "...", "body": "..."}.
 Skip both files when nothing was added. A workflow promotes content into develop and main.
