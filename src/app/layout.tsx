@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     description: 'Personal library of web inspiration and reusable components.',
 };
 
-const themeScript = `try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark');var p=localStorage.getItem('palette');if(p)document.documentElement.dataset.palette=p}catch(e){}`;
+const themeScript = `try{var t=(document.cookie.match(/(?:^|; )theme=(dark|light)/)||[])[1];if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark');var p=localStorage.getItem('palette');if(p)document.documentElement.dataset.palette=p}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (

@@ -1038,3 +1038,67 @@ body:has([data-add-section]) {
         radial-gradient(70% 45% at 50% 100%, color-mix(in oklab, var(--color-accent) 24%, transparent), transparent 70%),
         rgb(7 3 11 / 0.45);
 }
+
+/* Reading room: catalogue-card labels (uppercase, tracked mono) on nav, filters and counts. */
+:root[data-palette='h'] [data-nav-link],
+:root[data-palette='h'] [data-pill] {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+:root[data-palette='h'] [data-card] {
+    border-color: var(--color-border-strong);
+}
+
+/* Theme lamp: a banker's lamp. Lit in the dark theme, off in the light one. */
+[data-lamp] {
+    --lamp-shade: #2f7d55;
+    --lamp-shade-dark: #1f5a3c;
+    --lamp-brass: #b08a45;
+}
+
+[data-lamp] [data-lamp-light] {
+    opacity: 0;
+    transition: opacity 320ms var(--ease-out-soft);
+}
+
+.dark [data-lamp] [data-lamp-light] {
+    opacity: 1;
+}
+
+[data-lamp] [data-lamp-shade] {
+    fill: var(--lamp-shade-dark);
+    transition: fill 320ms var(--ease-out-soft);
+}
+
+.dark [data-lamp] [data-lamp-shade] {
+    fill: var(--lamp-shade);
+}
+
+[data-lamp] [data-lamp-chain] {
+    transform-box: fill-box;
+    transform-origin: top center;
+}
+
+[data-lamp][data-tug] [data-lamp-chain] {
+    animation: lamp-tug 320ms var(--ease-out-soft);
+}
+
+@keyframes lamp-tug {
+    40% {
+        transform: translateY(3px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-lamp] [data-lamp-light],
+    [data-lamp] [data-lamp-shade] {
+        transition: none;
+    }
+
+    [data-lamp][data-tug] [data-lamp-chain] {
+        animation: none;
+    }
+}
