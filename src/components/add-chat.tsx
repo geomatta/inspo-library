@@ -29,10 +29,10 @@ function ShelfProgress({ slug }: { slug: string }) {
 type Dim = keyof Picks;
 
 const QUESTIONS: { dim: Dim; title: string; help: string }[] = [
-    { dim: 'kind', title: 'Format', help: 'What the link is.' },
-    { dim: 'field', title: 'Area', help: 'What area it affects.' },
-    { dim: 'purpose', title: 'Purpose', help: 'What a person can do with it.' },
-    { dim: 'topic', title: 'Subject', help: 'What it is about.' },
+    { dim: 'kind', title: 'Type', help: 'What the link is.' },
+    { dim: 'field', title: 'Category', help: 'What area it covers.' },
+    { dim: 'purpose', title: 'I want to', help: 'What a person can do with it.' },
+    { dim: 'topic', title: 'Tags', help: 'What it is about.' },
 ];
 
 const EMPTY: Picks = { kind: [], field: [], purpose: [], topic: [] };

@@ -13,9 +13,9 @@ type Dim = 'kind' | 'field' | 'purpose' | 'topic';
 type Picked = Record<Dim, string[]>;
 
 const DIMS: { dim: Dim; label: string; get: (e: CardEntry) => string[] }[] = [
-    { dim: 'kind', label: 'Format', get: (e) => e.kinds },
-    { dim: 'field', label: 'Area', get: (e) => e.fields },
-    { dim: 'topic', label: 'Subject', get: (e) => e.topics },
+    { dim: 'kind', label: 'Type', get: (e) => e.kinds },
+    { dim: 'field', label: 'Category', get: (e) => e.fields },
+    { dim: 'topic', label: 'Tags', get: (e) => e.topics },
 ];
 
 /** Usable and buildable entries give something to take, so their badge is filled. */
@@ -79,7 +79,7 @@ export function LibraryView({ entries, taxonomy }: { entries: CardEntry[]; taxon
         <>
             <div role="group" aria-labelledby="purpose-label" className="mt-6">
                 <h2 id="purpose-label" className="text-lg font-semibold tracking-tight">
-                    What do you want to do?
+                    I want to…
                 </h2>
                 <div className="mt-3 grid grid-cols-2 gap-3 tablet:grid-cols-4">
                     {visibleValues('purpose').map((v) => {
