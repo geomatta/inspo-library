@@ -31,6 +31,8 @@ function Write-ClaudeLog([string] $text) {
     if ($lines.Count -gt 2000) { $lines | Select-Object -Last 2000 | Set-Content $claudeLog }
 }
 
+$seenFile = Join-Path $state 'check-seen.json'
+
 function Test-NewWork {
     $config = Get-Content (Join-Path $inspo 'config.json') -Raw | ConvertFrom-Json
     $stateFile = Join-Path $state 'slack-state.json'
@@ -41,25 +43,45 @@ function Test-NewWork {
     $old = @($pending | Where-Object { ([datetime]::UtcNow - ([datetime] $_.askedAt).ToUniversalTime()).TotalDays -gt 7 })
     if ($old.Count -gt 0) { return $true }
 
-    $threads = ($pending | ForEach-Object { $_.threadTs }) -join ', '
+    $threads = ($pending | ForEach-Object { $_.threadTs }) -join ','
     if (-not $threads) { $threads = 'none' }
-    $prompt = "Read-only check, change nothing. Slack channel $($config.slackChannelId). " +
-        "1) Read channel messages newer than ts $lastTs. Count those that contain an http(s) link and are not from the bot user U0CQ59SNGHF and do not end with 'Sent using Claude'. " +
-        "2) For each pending thread ts ($threads), read the thread and count replies from people (not the bot U0CQ59SNGHF, not 'Sent using Claude') that were posted after the bot's last message in that thread. " +
-        "Answer with exactly one word: NEW if any new link or any person's reply exists, otherwise NONE."
-    $tools = 'mcp__claude_ai_Slack__slack_read_channel,mcp__claude_ai_Slack__slack_read_thread'
-    $answer = ($prompt | claude -p --model haiku --allowedTools $tools | Out-String).Trim()
+    # No model: scripts/slack-check.mjs reads Slack with the bot token (channels:history, groups:history)
+    # and reports data (timestamps as JSON); the decision is made here, in code.
+    $answer = (node (Join-Path $library 'scripts/slack-check.mjs') --channel $config.slackChannelId --after $lastTs --threads $threads | Out-String).Trim()
     Set-Content $check "$([datetime]::UtcNow.ToString('o')) check: $answer"
     $fails = Join-Path $state 'check-fails.txt'
-    if ($answer -match '^\W*(NEW|NONE)\W*$') {
-        Remove-Item $fails -ErrorAction SilentlyContinue
-        return ($answer -match '^\W*NEW\W*$')
+    $data = $null
+    $start = $answer.IndexOf('{'); $end = $answer.LastIndexOf('}')
+    if ($start -ge 0 -and $end -gt $start) {
+        try { $data = $answer.Substring($start, $end - $start + 1) | ConvertFrom-Json } catch { $data = $null }
     }
-    # An unclear answer (the check could not read Slack) must not start a paid full run: the loop
+    if ($data -and ($data.PSObject.Properties.Name -contains 'messages')) {
+        Remove-Item $fails -ErrorAction SilentlyContinue
+        $newLink = @($data.messages | Where-Object { $_.hasLink -eq $true -and $_.from -ne 'U0CQ59SNGHF' -and $_.claudeFooter -ne $true }).Count -gt 0
+        # A person's reply counts when it is newer than the bot's last message AND newer than the
+        # last reply a full run already looked at (a reply the run could not use must not start a
+        # paid run every 2 minutes).
+        $seen = @{}
+        if (Test-Path $seenFile) {
+            $sj = Get-Content $seenFile -Raw | ConvertFrom-Json
+            foreach ($p in $sj.PSObject.Properties) { $seen[$p.Name] = [string] $p.Value }
+        }
+        $script:checkThreads = @($data.threads)
+        $reply = @($data.threads | Where-Object {
+                if (-not $_.lastPersonTs) { return $false }
+                $floor = [decimal] 0
+                if ($_.lastBotTs) { $floor = [decimal] $_.lastBotTs }
+                if ($seen.ContainsKey([string] $_.threadTs)) { $floor = [Math]::Max($floor, [decimal] $seen[[string] $_.threadTs]) }
+                [decimal] $_.lastPersonTs -gt $floor
+            }).Count -gt 0
+        return ($newLink -or $reply)
+    }
+    # An unreadable answer (the check could not read Slack) must not start a paid full run: the loop
     # checks every 2 minutes. Count it, and tell George after 5 in a row (about 10 minutes).
     $n = 1 + [int] (Get-Content $fails -ErrorAction SilentlyContinue)
     Set-Content $fails $n
     if ($n -eq 5) { Show-Toast 'Inspo intake: cannot read Slack' "The check failed $n times in a row. See $check." }
+    return $false
     return $false
 }
 
@@ -174,11 +196,15 @@ function Send-LiveReplies {
     $index = (Invoke-WebRequest -UseBasicParsing "$site/search-index.json?t=$([guid]::NewGuid())").Content
     $config = Get-Content (Join-Path $inspo 'config.json') -Raw | ConvertFrom-Json
     $left = @()
-    foreach ($a in $todo) {
-        if ($index -notmatch ('"id":"' + [regex]::Escape($a.slug) + '"')) { $left += $a; continue }
-        $text = ":white_check_mark: Added to the library and live: $($a.title). $site/library#$($a.slug)"
+    for ($i = 0; $i -lt $todo.Count; $i++) {
+        $a = $todo[$i]
+        if (-not $index.Contains('"id":"' + $a.slug + '"')) { $left += $a; continue }
+        $text = ":white_check_mark: Added to the library and live: $($a.title). $site/library/$($a.slug)"
+        if ($a.rebuild -eq $true) { $text += "`n:hammer_and_wrench: The rebuild of this piece now sits on the restoration list: it is added to the rebuild plan." }
         $out = Send-Slack $config.slackChannelId $text $a.threadTs
         if ($out -notmatch '^ok ') { $left += $a }   # keep it, try again next run
+        # Save after every send: a run that is killed halfway must not send the same reply twice.
+        Write-List $liveFile (@($left) + @($todo | Select-Object -Skip ($i + 1)))
     }
     Write-List $liveFile $left
 }
@@ -216,6 +242,7 @@ if (Test-Path $last) { Remove-Item $last }
 # Unattended tools: git, gh, node, file work, web fetch, and the two Slack read calls.
 # No Slack send tool on purpose: every reply and DM goes out as the bot through slack-post.mjs.
 $tools = 'Bash(git:*),Bash(gh:*),Bash(node:*),Read,Write,Edit,Glob,Grep,WebFetch,' +
+    'mcp__chrome-devtools__new_page,mcp__chrome-devtools__navigate_page,mcp__chrome-devtools__take_snapshot,mcp__chrome-devtools__close_page,mcp__chrome-devtools__list_pages,mcp__chrome-devtools__select_page,mcp__chrome-devtools__wait_for,' +
     'mcp__claude_ai_Slack__slack_read_channel,mcp__claude_ai_Slack__slack_read_thread'
 $stateSlash = $state -replace '\\', '/'
 $inspoSlash = $inspo -replace '\\', '/'
@@ -241,9 +268,9 @@ Skip both files when nothing was added. A workflow promotes content into develop
 
 Posting: post every thread reply only as the bot, with node scripts/slack-post.mjs (see Posting in slack.md). Never post with the Slack connector. If the bot script fails, do not post; put its error code in the report.
 
-Picked-up reply: as soon as you know a new link is going to be added (the page is read, it is not a duplicate, not suspicious, not unclear), post ONE reply in its thread as the bot: :books: Checked in at the front desk! Our librarian is cataloguing "<title>" and finding it a shelf. Post it before you write the entry. Do not post it for an unclear link (its tag question is the acknowledgement), a duplicate, or a suspicious link. Start a duplicate reply with :book: Already on the shelf. A link finished from the owner's answer gets no picked-up reply.
+Picked-up reply: as soon as you know a new link is going to be added (the page is read, it is not a duplicate, not suspicious, not unclear), post ONE reply in its thread as the bot: :books: Checked in at the front desk! Our librarian is cataloguing "<title>" and finding it a shelf. Post it before you write the entry. Do not post it for an unclear link (its tag question is the acknowledgement), a duplicate, or a suspicious link. Start a duplicate reply with :book: Already on the shelf. A link finished from the owner's answer gets no picked-up reply. When you already know the link is a build candidate (its "I want to" includes Rebuild), add a second line to the picked-up reply: :hammer_and_wrench: This one is bound for the restoration desk: its rebuild goes on the rebuild plan.
 
-Added links (overrides the Added reply in slack.md): do not post any "Added" reply yourself. The entry is not live yet. Instead write $stateSlash/added-links.json with the Write tool: a JSON array with one object per entry written in this run, {"slug": "<entry slug>", "title": "<entry title>", "threadTs": "<ts of the Slack message that holds the link>"}. This includes a link that was unclear before and finished from the owner's answer in this run (its threadTs is the link message's ts). The script replies in that thread, as the bot, once the entry is live on production.
+Added links (overrides the Added reply in slack.md): do not post any "Added" reply yourself. The entry is not live yet. Instead write $stateSlash/added-links.json with the Write tool: a JSON array with one object per entry written in this run, {"slug": "<entry slug>", "title": "<entry title>", "threadTs": "<ts of the Slack message that holds the link>", "rebuild": <true when the entry is a build candidate and you appended it to library/build-queue.md, otherwise false>}. This includes a link that was unclear before and finished from the owner's answer in this run (its threadTs is the link message's ts). The script replies in that thread, as the bot, once the entry is live on production.
 
 Owner DM: do not send it yourself. Write its text with the Write tool to $stateSlash/owner-dm.txt: the result (added, skipped, pending, build candidates, errors). Where the PR link belongs, write {PR}; the script fills it in and sends the DM as the bot to the Inspo app chat.
 "@
@@ -292,6 +319,10 @@ if ($r.error) {
     exit 1
 }
 Remove-Item $backoffFile -ErrorAction SilentlyContinue
+# The run looked at every reply that existed when the check ran: do not start another run for them.
+$seenOut = @{}
+foreach ($th in @($script:checkThreads)) { if ($th.lastPersonTs) { $seenOut[[string] $th.threadTs] = [string] $th.lastPersonTs } }
+($seenOut | ConvertTo-Json -Compress) | Set-Content -Encoding utf8 $seenFile
 
 $parts = @()
 if ($r.added -gt 0) { $parts += "$($r.added) added" }

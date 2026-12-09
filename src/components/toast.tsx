@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import type { AddStage } from '@/app/add/actions';
+import { ShelfSteps } from '@/components/shelf-steps';
 
 /**
  * Small toast system for the gallery (no library). Call showToast() from anywhere in the browser;
@@ -15,12 +17,30 @@ export type Toast = {
     title: string;
     text: string;
     action?: { label: string; href: string; external?: boolean };
+    /** Set on a status toast: shows the three steps and is never dropped while pending. */
+    stage?: Exclude<AddStage, 'failed'>;
 };
 
 const EVENT = 'inspo:toast';
+const LIMIT = 6;
 
-export const showToast = (t: Omit<Toast, 'id'>) =>
-    window.dispatchEvent(new CustomEvent<Toast>(EVENT, { detail: { ...t, id: `${Date.now()}-${Math.random()}` } }));
+/** Pass an id to update that toast in place (one toast per link); without one a new toast opens. */
+export const showToast = (t: Omit<Toast, 'id'> & { id?: string }) =>
+    window.dispatchEvent(new CustomEvent<Toast>(EVENT, { detail: { ...t, id: t.id ?? `${Date.now()}-${Math.random()}` } }));
+
+const pending = (t: Toast) => t.stage !== undefined && t.stage !== 'live';
+
+/** Same id: replace in place. Otherwise newest first; over the limit, drop the oldest finished toast. */
+const merge = (list: Toast[], next: Toast) => {
+    if (list.some((t) => t.id === next.id)) return list.map((t) => (t.id === next.id ? next : t));
+    const out = [next, ...list];
+    while (out.length > LIMIT) {
+        let i = out.length - 1;
+        while (i > 0 && pending(out[i])) i--;
+        out.splice(i, 1);
+    }
+    return out;
+};
 
 const ACTION = 'mt-2 inline-flex min-h-11 items-center text-sm font-medium';
 
@@ -46,7 +66,7 @@ export function Toaster() {
     const region = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        const onToast = (e: Event) => setToasts((list) => [(e as CustomEvent<Toast>).detail, ...list].slice(0, 4));
+        const onToast = (e: Event) => setToasts((list) => merge(list, (e as CustomEvent<Toast>).detail));
         window.addEventListener(EVENT, onToast);
         return () => window.removeEventListener(EVENT, onToast);
     }, []);
@@ -88,6 +108,7 @@ export function Toaster() {
                         <div className="min-w-0 flex-1">
                             <p className="font-semibold">{t.title}</p>
                             <p className="mt-1 text-sm text-muted">{t.text}</p>
+                            {t.stage ? <ShelfSteps stage={t.stage} /> : null}
                             {t.action ? <ToastAction action={t.action} onFollow={() => close(t.id)} /> : null}
                         </div>
                         <button

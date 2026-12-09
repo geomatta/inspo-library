@@ -1,34 +1,36 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { FilterDropdown, useOpenMenu } from '@/components/filter-dropdown';
 import type { Entry } from '@/lib/entries';
-import type { Taxonomy, TaxonomyValue } from '@/lib/taxonomy';
 
-const REPO = 'https://github.com/geomatta/inspo-library/blob/develop/library/entries';
+/** The fields a library card uses (the AI view passes a slimmer article). */
+type CardEntry = Omit<Entry, 'license' | 'sections'>;
+import type { Taxonomy, TaxonomyValue } from '@/lib/taxonomy';
 
 type Dim = 'kind' | 'field' | 'purpose' | 'topic';
 type Picked = Record<Dim, string[]>;
 
-const DIMS: { dim: Dim; label: string; get: (e: Entry) => string[] }[] = [
-    { dim: 'kind', label: 'Kind', get: (e) => e.kinds },
-    { dim: 'field', label: 'Field', get: (e) => e.fields },
-    { dim: 'topic', label: 'Topic', get: (e) => e.topics },
+const DIMS: { dim: Dim; label: string; get: (e: CardEntry) => string[] }[] = [
+    { dim: 'kind', label: 'Type', get: (e) => e.kinds },
+    { dim: 'field', label: 'Category', get: (e) => e.fields },
+    { dim: 'topic', label: 'Tags', get: (e) => e.topics },
 ];
 
 /** Usable and buildable entries give something to take, so their badge is filled. */
 const TAKEABLE = new Set(['usable', 'buildable']);
 
-export function LibraryView({ entries, taxonomy }: { entries: Entry[]; taxonomy: Taxonomy }) {
+export function LibraryView({ entries, taxonomy }: { entries: CardEntry[]; taxonomy: Taxonomy }) {
     const [picked, setPicked] = useState<Picked>({ kind: [], field: [], purpose: [], topic: [] });
     const [open, setOpen] = useOpenMenu<Dim>();
     const [query, setQuery] = useState('');
 
-    const valuesOf = (e: Entry, dim: Dim) =>
+    const valuesOf = (e: CardEntry, dim: Dim) =>
         dim === 'purpose' ? e.purposes : DIMS.find((d) => d.dim === dim)!.get(e);
     /** Within a dimension any picked value matches; across dimensions all must match. */
     const words = query.toLowerCase().split(' ').filter(Boolean);
-    const matchesQuery = (e: Entry) => {
+    const matchesQuery = (e: CardEntry) => {
         const hay = [
             e.title,
             e.summary,
@@ -42,7 +44,7 @@ export function LibraryView({ entries, taxonomy }: { entries: Entry[]; taxonomy:
             .toLowerCase();
         return words.every((w) => hay.includes(w));
     };
-    const matches = (e: Entry, skip?: Dim) =>
+    const matches = (e: CardEntry, skip?: Dim) =>
         matchesQuery(e) &&
         (Object.keys(picked) as Dim[]).every(
             (dim) =>
@@ -77,7 +79,7 @@ export function LibraryView({ entries, taxonomy }: { entries: Entry[]; taxonomy:
         <>
             <div role="group" aria-labelledby="purpose-label" className="mt-6">
                 <h2 id="purpose-label" className="text-lg font-semibold tracking-tight">
-                    What do you want to do?
+                    I want to…
                 </h2>
                 <div className="mt-3 grid grid-cols-2 gap-3 tablet:grid-cols-4">
                     {visibleValues('purpose').map((v) => {
@@ -148,9 +150,22 @@ export function LibraryView({ entries, taxonomy }: { entries: Entry[]; taxonomy:
                         key={e.slug}
                         id={e.slug}
                         data-entry=""
-                        className="flex flex-col gap-3 rounded-card border border-border bg-surface-raised p-6 shadow-card"
+                        data-card=""
+                        data-glass=""
+                        className="relative flex flex-col gap-3 rounded-card border border-border bg-surface-raised p-6 shadow-card"
                     >
-                        <h2 className="text-lg font-semibold tracking-tight">{e.title}</h2>
+                        <h2 className="text-lg font-medium tracking-tight">
+                            {/* The link stretches over the whole card; "Open source" sits above it. */}
+                            <Link
+                                href={`/library/${e.slug}`}
+                                className="flex items-center justify-between gap-3 no-underline after:absolute after:inset-0 after:rounded-card"
+                            >
+                                {e.title}
+                                <svg data-card-arrow="" aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M4 10h12M11 5l5 5-5 5" />
+                                </svg>
+                            </Link>
+                        </h2>
                         <p className="flex flex-wrap gap-2 text-sm">
                             {e.purposes.map((p) => (
                                 <span
@@ -177,18 +192,9 @@ export function LibraryView({ entries, taxonomy }: { entries: Entry[]; taxonomy:
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 data-link=""
-                                className="inline-flex min-h-11 items-center"
+                                className="relative z-10 inline-flex min-h-11 items-center"
                             >
                                 Open source<span className="sr-only"> (opens in a new tab)</span>
-                            </a>
-                            <a
-                                href={`${REPO}/${e.slug}.md`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                data-link=""
-                                className="inline-flex min-h-11 items-center"
-                            >
-                                Read entry<span className="sr-only"> (opens in a new tab)</span>
                             </a>
                         </p>
                     </li>

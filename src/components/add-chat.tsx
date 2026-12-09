@@ -4,20 +4,10 @@ import { useEffect, useId, useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { addLink, previewLink, type AddStage, type PreviewResult } from '@/app/add/actions';
 import { STAGE_EVENT } from '@/components/add-watcher';
+import { ShelfSteps } from '@/components/shelf-steps';
 import { addPending } from '@/lib/pending-adds';
 import { suggestTags, type Picks } from '@/lib/suggest-tags';
 import type { Taxonomy } from '@/lib/taxonomy';
-
-const STEPS: { stage: AddStage; label: string }[] = [
-    { stage: 'cataloguing', label: 'Cataloguing' },
-    { stage: 'shelving', label: 'Shelving' },
-    { stage: 'live', label: 'On the shelf' },
-];
-
-const stepState = (i: number, at: number) => {
-    if (i < at) return 'done';
-    return i === at ? 'now' : 'next';
-};
 
 /** Three-step progress under the check-in message; follows the watcher's stage events. */
 function ShelfProgress({ slug }: { slug: string }) {
@@ -33,32 +23,16 @@ function ShelfProgress({ slug }: { slug: string }) {
     if (stage === 'failed') {
         return <span className="mt-3 block text-sm">This one got stuck at the front desk. A librarian will look at it.</span>;
     }
-    const at = STEPS.findIndex((s) => s.stage === stage);
-    return (
-        <span role="list" aria-label="Progress" data-shelf-steps="" className="mt-3 flex flex-wrap gap-2 text-sm">
-            {STEPS.map((s, i) => (
-                <span
-                    key={s.stage}
-                    role="listitem"
-                    aria-current={i === at ? 'step' : undefined}
-                    data-step={stepState(i, at)}
-                    className="inline-flex min-h-8 items-center gap-2 rounded-pill border border-border px-3"
-                >
-                    <span aria-hidden="true" data-step-dot="" className="size-2 rounded-pill" />
-                    {s.label}
-                </span>
-            ))}
-        </span>
-    );
+    return <ShelfSteps stage={stage} />;
 }
 
 type Dim = keyof Picks;
 
 const QUESTIONS: { dim: Dim; title: string; help: string }[] = [
-    { dim: 'kind', title: 'Kind', help: 'What the link is.' },
-    { dim: 'field', title: 'Field', help: 'What area it affects.' },
-    { dim: 'purpose', title: 'Purpose', help: 'What a person can do with it.' },
-    { dim: 'topic', title: 'Topic', help: 'The subject.' },
+    { dim: 'kind', title: 'Type', help: 'What the link is.' },
+    { dim: 'field', title: 'Category', help: 'What area it covers.' },
+    { dim: 'purpose', title: 'I want to', help: 'What a person can do with it.' },
+    { dim: 'topic', title: 'Tags', help: 'What it is about.' },
 ];
 
 const EMPTY: Picks = { kind: [], field: [], purpose: [], topic: [] };
@@ -206,7 +180,7 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
         slug ? (
             <>
                 This link is already in the library as{' '}
-                <a href={`/library#${slug}`} data-link="">
+                <a href={`/library/${slug}`} data-link="">
                     “{existing}”
                 </a>
                 .

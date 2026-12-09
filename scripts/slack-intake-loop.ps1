@@ -12,7 +12,7 @@ $argLine = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$run`
 while ($true) {
     try {
         $p = Start-Process powershell.exe -ArgumentList $argLine -WorkingDirectory $library -WindowStyle Hidden -PassThru
-        if (-not $p.WaitForExit(20 * 60 * 1000)) { taskkill /PID $p.Id /T /F | Out-Null }
+        if (-not $p.WaitForExit(20 * 60 * 1000)) { cmd /c "taskkill /PID $($p.Id) /T /F >nul 2>&1" }
     } catch { }
     Start-Sleep -Seconds 120
 }

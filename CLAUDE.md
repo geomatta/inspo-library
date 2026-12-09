@@ -62,7 +62,7 @@ Read `docs/PLAN.md` for the plan. This file holds the rules that apply on every 
 - Commit when George says "commit", at once and without a confirmation prompt: the word is standing permission. Commit only on that word. Push only when George says "push".
 - Library content has its own branch, `content`. Slack intake runs and web adds are the one exception to the branch and commit rules: they create `intake/<date>-<time>` or `web/<slug>` from `content`, commit the new entries and open a PR to `content` that merges itself once every check passes (standing permission from George, 2026-12-07); on any failure the PR stays open. The workflow `promote-content.yml` then opens `content` → `develop` and `content` → `main` PRs that auto-merge with a merge commit (never squash). Code never goes on `content`. Steps in the skill's `references/slack.md`; design in `docs/PLAN.md`.
 - Every reply and DM from the Slack intake goes out as the Inspo bot (`scripts/slack-post.mjs`), never as George. If the bot cannot post, the run reports the error and posts nothing.
-- Branches: `main` production, `develop` integration. Feature branches `feature/<name>` from `develop`. Ask George before creating a branch.
+- Branches: `main` production, `develop` integration. Feature branches `feature/<name>` from `develop`. Create branches without asking when the work needs one (standing permission from George, 2026-12-09, this repo only).
 - Ask before adding a library or installing a skill.
 - Stop any dev server you start when the task is done.
 - Never use the Vercel MCP for this project (it is logged into a work account).

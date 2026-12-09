@@ -51,9 +51,11 @@ export function Tabs({ tabs, label }: { tabs: Tab[]; label: string }) {
                     </button>
                 ))}
             </div>
+            <div data-tabpanels="">
             {tabs.map((t) => (
                 <div
                     key={t.id}
+                    data-tabpanel=""
                     role="tabpanel"
                     id={`${uid}-panel-${t.id}`}
                     aria-labelledby={`${uid}-tab-${t.id}`}
@@ -64,6 +66,7 @@ export function Tabs({ tabs, label }: { tabs: Tab[]; label: string }) {
                     {t.content}
                 </div>
             ))}
+            </div>
         </div>
     );
 }

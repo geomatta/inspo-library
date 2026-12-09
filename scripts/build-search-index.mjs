@@ -62,8 +62,7 @@ if (existsSync(entriesDir)) {
             id: file.replace(/\.md$/, ''),
             title,
             sub: clip(plain(summary), 110),
-            href: field(text, 'URL'),
-            external: true,
+            href: `/library/${file.replace(/\.md$/, '')}`,
             text: [title, plain(summary), ...tags].join(' '),
         });
     }
