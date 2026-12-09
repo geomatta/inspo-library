@@ -61,6 +61,7 @@ The subject. Reuse a topic before adding one.
 | `ai-workflows` | Working with agents, skills, MCP. |
 | `art-direction` | A strong visual style or concept. |
 | `interactive-learning` | Teaching through interaction. |
+| `footer` | Page footers: structure, links, content blocks. |
 
 ## Rules
 
