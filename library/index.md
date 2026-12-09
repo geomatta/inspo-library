@@ -32,3 +32,4 @@ Infinite Editorial Canvas | https://infinite-canvas-vgpu.vercel.app/ | demo | de
 Contentful for Figma | https://www.contentful.com/blog/contentful-for-figma/ | article | design | knowledge | design-systems
 Squints | https://squints.app/ | site | tech, design | inspiration | motion, layout
 interior.dev — Micro-interactions for React | https://www.interior.dev/ | site | tech | inspiration | motion, interaction
+20 excellent website footer examples and key elements Webflow Blog | https://webflow.com/blog/website-footer-design-examples | article | design | knowledge | art-direction
