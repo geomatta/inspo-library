@@ -3,6 +3,8 @@ import Link from 'next/link';
 const LINKS = [
     { href: '/components', label: 'Components' },
     { href: '/library', label: 'Library' },
+    { href: '/inspiration', label: 'Inspiration' },
+    { href: '/resources', label: 'Resources' },
     { href: '/ai', label: 'AI' },
 ];
 
@@ -48,7 +50,7 @@ export function SiteFooter() {
             </div>
             <div className="mx-auto mt-4 max-w-360 px-4 tablet:px-8">
                 <div data-footer-mark="" data-inview="" aria-hidden="true">
-                    <svg viewBox="0 0 1000 330" focusable="false">
+                    <svg viewBox="0 0 1431 300" focusable="false">
                         <defs>
                             {/* A soft neutral tint (lighter on dark, darker on light), gone at the bottom. */}
                             <linearGradient id="footer-fill" x1="0" y1="0" x2="0" y2="1">
@@ -56,7 +58,7 @@ export function SiteFooter() {
                                 <stop offset="1" style={{ stopColor: 'var(--color-foreground)', stopOpacity: 0 }} />
                             </linearGradient>
                         </defs>
-                        <text x="0" y="410" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="url(#footer-fill)">
+                        <text x="-17.5" y="384" fill="url(#footer-fill)">
                             Inspo
                         </text>
                     </svg>

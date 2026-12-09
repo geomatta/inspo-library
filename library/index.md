@@ -33,3 +33,13 @@ Contentful for Figma | https://www.contentful.com/blog/contentful-for-figma/ | a
 Squints | https://squints.app/ | site | tech, design | inspiration | motion, layout
 interior.dev — Micro-interactions for React | https://www.interior.dev/ | site | tech | inspiration | motion, interaction
 20 excellent website footer examples and key elements Webflow Blog | https://webflow.com/blog/website-footer-design-examples | article | design | knowledge | art-direction
+makemepulse | https://www.makemepulse.com/ | inspiration | design | inspiration | agency, immersive, bold, 3D, motion; WebGL
+Jesper Landberg | https://jesperlandberg.com/ | inspiration | design | inspiration | portfolio, dark, minimal, motion
+Prägen Hätlen | https://www.pragenhatlen.com/ | inspiration | design | inspiration | luxury, immersive, dark, shop
+IIHF | https://www.iihf.com/ | inspiration | design | inspiration | sports, media, bold
+Fontshare | https://www.fontshare.com/ | resource | design | usable | fonts
+Bricolage Grotesque on Google Fonts | https://fonts.google.com/specimen/Bricolage+Grotesque | resource | design | usable | fonts
+V-Fonts: variable fonts directory | https://v-fonts.com/ | resource | design | usable | fonts
+Coolors | https://coolors.co/ | tool | design | usable | colors, design-systems
+Realtime Colors | https://www.realtimecolors.com/ | tool | design | usable | colors, typography, design-systems
+Huemint | https://huemint.com/ | tool | design | usable | colors

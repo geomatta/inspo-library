@@ -35,6 +35,7 @@ export function ShelfSteps({ stage }: { stage: Exclude<AddStage, 'failed'> }) {
                         role="listitem"
                         aria-current={i === at && stage !== 'live' ? 'step' : undefined}
                         data-step={state}
+                        data-stage={s.stage}
                         data-step-last={i === STEPS.length - 1 ? '' : undefined}
                         className="inline-flex min-h-8 items-center gap-2 rounded-pill border border-border px-3"
                     >

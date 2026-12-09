@@ -36,12 +36,18 @@ const QUESTIONS: { dim: Dim; title: string; help: string }[] = [
 ];
 
 const EMPTY: Picks = { kind: [], field: [], purpose: [], topic: [] };
-const EMPTY_TEXT: Record<Dim, string> = { kind: '', field: '', purpose: '', topic: '' };
+const EMPTY_TAGS: Picks = { kind: [], field: [], purpose: [], topic: [] };
+const EMPTY_DRAFT: Record<Dim, string> = { kind: '', field: '', purpose: '', topic: '' };
+
+const MAX_OWN = 6; // the server keeps at most six own values per question
+
+const OWN_HELP =
+    'Type a value, then press Enter or a comma. Add several at once: motion, hero. Letters, numbers and - . + only, up to six. Use × to remove one.';
 
 type Message = { from: 'you' | 'bot'; body: React.ReactNode };
 type Review = Extract<PreviewResult, { status: 'ok' | 'gated' }>;
 
-const field = 'min-h-11 w-full rounded-control border border-border bg-surface px-4 text-base';
+const field = 'min-h-11 w-full rounded-control border border-border-strong bg-surface px-4 text-base';
 
 const BAD_LINK = 'That does not look like a link. Paste a full web address, like https://example.com.';
 
@@ -66,6 +72,18 @@ const GREETING: Message[] = [
     },
 ];
 
+/** Loading indicator for buttons: a ring that turns (see gallery.css). */
+const Spinner = () => <span aria-hidden="true" data-spinner="" />;
+
+/** One own value: lower case, spaces become dashes, only letters, digits and - . + _ (the server accepts the same). */
+const toTag = (raw: string) =>
+    raw
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^\w.+-]/g, '')
+        .slice(0, 40);
+
 const ErrorIcon = () => (
     <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" className="mt-0.5 shrink-0" fill="none">
         <circle cx="10" cy="10" r="8" stroke="currentColor" strokeWidth="1.8" />
@@ -83,7 +101,7 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
     const [title, setTitle] = useState('');
     const [note, setNote] = useState('');
     const [picks, setPicks] = useState<Picks>(EMPTY);
-    const [extra, setExtra] = useState<Record<Dim, string>>(EMPTY_TEXT);
+    const [extra, setExtra] = useState<Picks>(EMPTY_TAGS);
     const [done, setDone] = useState(false);
     const end = useRef<HTMLDivElement>(null);
     const id = useId();
@@ -163,7 +181,8 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
         setTitle('');
         setNote('');
         setPicks(EMPTY);
-        setExtra(EMPTY_TEXT);
+        setExtra(EMPTY_TAGS);
+        setDraft(EMPTY_DRAFT);
         setUrl('');
         setDone(false);
     };
@@ -232,11 +251,68 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
             [dim]: p[dim].includes(value) ? p[dim].filter((v) => v !== value) : [...p[dim], value],
         }));
 
-    const split = (s: string) =>
-        s
-            .split(',')
-            .map((x) => x.trim().toLowerCase().replace(/\s+/g, '-'))
-            .filter(Boolean);
+    const [draft, setDraft] = useState<Record<Dim, string>>(EMPTY_DRAFT);
+    const [live, setLive] = useState('');
+
+    /** Tags grow with the Type: resource kinds for a resource, industry and style for inspiration. */
+    const optionsFor = (dim: Dim) =>
+        dim !== 'topic'
+            ? taxonomy[dim]
+            : [
+                  ...taxonomy.topic,
+                  ...(picks.kind.includes('resource') ? taxonomy.resource : []),
+                  ...(picks.kind.includes('inspiration') ? [...taxonomy.industry, ...taxonomy.style] : []),
+              ];
+
+    /** Adds own values: a known value is selected, a new one becomes a chip. */
+    const commit = (dim: Dim, raw?: string) => {
+        const values = (raw ?? draft[dim]).split(',').map(toTag).filter(Boolean);
+        if (values.length === 0) return;
+        let note = '';
+        for (const v of values) {
+            const known = optionsFor(dim).find((t) => t.value === v || t.label.toLowerCase() === v);
+            if (known) {
+                setPicks((p) => (p[dim].includes(known.value) ? p : { ...p, [dim]: [...p[dim], known.value] }));
+                note = `${known.label} selected.`;
+            } else if (extra[dim].includes(v)) {
+                note = `${v} is already added.`;
+            } else if (extra[dim].length >= MAX_OWN) {
+                note = `You can add up to ${MAX_OWN} of your own. Remove one first.`;
+                break;
+            } else {
+                setExtra((x) => (x[dim].includes(v) || x[dim].length >= MAX_OWN ? x : { ...x, [dim]: [...x[dim], v] }));
+                note = `${v} added.`;
+            }
+        }
+        if (raw === undefined) setDraft((d) => ({ ...d, [dim]: '' }));
+        setLive(note);
+    };
+
+    const removeOwn = (dim: Dim, v: string) => {
+        setExtra((x) => ({ ...x, [dim]: x[dim].filter((y) => y !== v) }));
+        setLive(`${v} removed.`);
+    };
+
+    const onDraft = (dim: Dim, value: string) => {
+        // A comma (typed or pasted) closes a value, so "a, b, c" becomes three.
+        if (value.includes(',')) {
+            const parts = value.split(',');
+            const rest = parts.pop() ?? '';
+            commit(dim, parts.join(','));
+            setDraft((d) => ({ ...d, [dim]: rest }));
+        } else {
+            setDraft((d) => ({ ...d, [dim]: value }));
+        }
+    };
+
+    const onDraftKey = (dim: Dim, e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            commit(dim);
+        } else if (e.key === 'Backspace' && draft[dim] === '' && extra[dim].length > 0) {
+            removeOwn(dim, extra[dim][extra[dim].length - 1]);
+        }
+    };
 
     const add = () => {
         if (!review || pending) return;
@@ -250,12 +326,7 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
                 title,
                 note,
                 picks,
-                extra: {
-                    kind: split(extra.kind),
-                    field: split(extra.field),
-                    purpose: split(extra.purpose),
-                    topic: split(extra.topic),
-                },
+                extra,
             });
             if (r.status === 'error') return say('bot', r.message);
             if (r.status === 'refused') {
@@ -283,7 +354,7 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
         });
     };
 
-    const canAdd = review !== null && title.trim() !== '' && picks.kind.length + split(extra.kind).length > 0 && (review.status === 'ok' || note.trim() !== '');
+    const canAdd = review !== null && title.trim() !== '' && picks.kind.length + extra.kind.length > 0 && (review.status === 'ok' || note.trim() !== '');
 
     const body = (
         <div>
@@ -328,6 +399,9 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
                         <p className="text-sm text-muted break-all">{review.url}</p>
                     )}
 
+                    <p role="status" className="sr-only">
+                        {live}
+                    </p>
                     <label className="mt-4 block">
                         <span className="mb-1 block text-sm text-muted">Title</span>
                         <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} className={field} />
@@ -345,7 +419,7 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
                                 {n + 1}. {q} <span className="font-regular text-sm text-muted">{help}</span>
                             </legend>
                             <div className="mt-2 flex flex-wrap gap-2">
-                                {taxonomy[dim].map((v) => {
+                                {optionsFor(dim).map((v) => {
                                     const on = picks[dim].includes(v.value);
                                     return (
                                         <label
@@ -365,28 +439,57 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
                                         </label>
                                     );
                                 })}
+                                {extra[dim].map((v) => (
+                                    <span
+                                        key={v}
+                                        data-pill=""
+                                        aria-pressed="true"
+                                        className="inline-flex min-h-11 items-center rounded-control pl-4 text-sm"
+                                    >
+                                        {v}
+                                        <button
+                                            type="button"
+                                            onClick={() => removeOwn(dim, v)}
+                                            aria-label={`Remove ${v}`}
+                                            className="inline-flex size-11 items-center justify-center rounded-pill"
+                                        >
+                                            <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+                                                <path d="M6 6l12 12M18 6L6 18" />
+                                            </svg>
+                                        </button>
+                                    </span>
+                                ))}
                             </div>
-                            <label className="mt-2 block">
-                                <span className="sr-only">Your own {q} values, separated by commas</span>
-                                <input
-                                    value={extra[dim]}
-                                    onChange={(e) => setExtra((x) => ({ ...x, [dim]: e.target.value }))}
-                                    placeholder="Other: type your own, separated by commas"
-                                    className={field}
-                                />
-                            </label>
+                            <input
+                                value={draft[dim]}
+                                onChange={(e) => onDraft(dim, e.target.value)}
+                                onKeyDown={(e) => onDraftKey(dim, e)}
+                                onBlur={() => commit(dim)}
+                                placeholder="Add your own…"
+                                aria-label={`Add your own ${q}`}
+                                aria-describedby={`${id}-${dim}-help`}
+                                maxLength={60}
+                                enterKeyHint="enter"
+                                className={`${field} mt-2`}
+                            />
+                            <p id={`${id}-${dim}-help`} className="mt-1 text-xs text-muted">
+                                {OWN_HELP}
+                            </p>
                         </fieldset>
                     ))}
 
                     <button
                         type="button"
                         onClick={add}
-                        disabled={!canAdd || pending}
+                        disabled={!canAdd && !pending}
+                        aria-disabled={pending || undefined}
+                        data-loading={pending ? '' : undefined}
                         data-pill=""
                         aria-pressed={canAdd}
-                        className="mt-6 inline-flex min-h-11 items-center rounded-control px-6 text-base disabled:opacity-50"
+                        className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-control px-6 text-base disabled:opacity-50"
                     >
-                        Add to library
+                        {pending ? <Spinner /> : null}
+                        {pending ? 'Adding…' : 'Add to library'}
                     </button>
                 </section>
             ) : null}
@@ -427,12 +530,14 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
                     </label>
                     <button
                         type="submit"
-                        disabled={pending}
+                        aria-disabled={pending || undefined}
+                        data-loading={pending ? '' : undefined}
                         data-pill=""
                         aria-pressed="true"
-                        className="inline-flex min-h-11 items-center justify-center rounded-control px-6 text-base disabled:opacity-50"
+                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-6 text-base"
                     >
-                        Read the link
+                        {pending ? <Spinner /> : null}
+                        {pending ? 'Reading…' : 'Read the link'}
                     </button>
                 </form>
             ) : null}
@@ -507,13 +612,19 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
                         </p>
                         <button
                             type="submit"
-                            aria-label="Send the link"
+                            aria-label={pending ? 'Reading the link' : 'Send the link'}
+                            aria-disabled={pending || undefined}
+                            data-loading={pending ? '' : undefined}
                             data-chat-send=""
                             className="inline-flex size-11 shrink-0 items-center justify-center rounded-pill"
                         >
-                            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M12 19V5M5 12l7-7 7 7" />
-                            </svg>
+                            {pending ? (
+                                <Spinner />
+                            ) : (
+                                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M12 19V5M5 12l7-7 7 7" />
+                                </svg>
+                            )}
                         </button>
                     </div>
                 </form>

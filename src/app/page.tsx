@@ -36,12 +36,26 @@ const ICONS = {
             <path d="M18 15.5 18.7 17.3 20.5 18 18.7 18.7 18 20.5 17.3 18.7 15.5 18 17.3 17.3Z" />
         </>
     ),
+    inspiration: (
+        <>
+            <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
+            <path d="M3.5 9h17M7 6.8h.01M10 6.8h.01" />
+            <path d="m9 16 2.5-3 2 2.2 1.5-1.7 2 2.5" />
+        </>
+    ),
+    resources: (
+        <>
+            <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5" />
+            <path d="M4.5 19.5h15" />
+        </>
+    ),
 } as const;
 
 // Entrance delays shrink as the wave goes on, so the cards read as one gesture, not a queue.
-const CARD_DELAYS = ['240ms', '290ms', '330ms'];
+const CARD_DELAYS = ['240ms', '280ms', '315ms', '345ms', '370ms'];
 
 export default function Home() {
+    const entries = getEntries();
     const sections = [
         {
             href: '/components',
@@ -54,7 +68,7 @@ export default function Home() {
             href: '/library',
             icon: ICONS.library,
             title: 'Library',
-            count: `${getEntries().length} links`,
+            count: `${entries.length} links`,
             text: 'Saved links, each with what it is and the technique behind it.',
         },
         {
@@ -63,6 +77,20 @@ export default function Home() {
             title: 'AI',
             count: `${getAiIndex().items.length} skills and MCP servers`,
             text: 'Agent skills and MCP servers, documented and filterable.',
+        },
+        {
+            href: '/inspiration',
+            icon: ICONS.inspiration,
+            title: 'Inspiration',
+            count: `${entries.filter((e) => e.kinds.includes('inspiration')).length} sites`,
+            text: 'Websites to study, by industry and style.',
+        },
+        {
+            href: '/resources',
+            icon: ICONS.resources,
+            title: 'Resources',
+            count: `${entries.filter((e) => e.kinds.includes('resource')).length} resources`,
+            text: 'Fonts, images, icons and more to download and use.',
         },
     ];
     return (
@@ -93,7 +121,7 @@ export default function Home() {
             <h2 data-enter="eyebrow" className="mt-4 text-lg font-semibold">
                 Browse
             </h2>
-            <ul className="mt-4 grid gap-4 tablet:grid-cols-3">
+            <ul className="mt-4 grid gap-4 tablet:grid-cols-3 desktop:grid-cols-5">
                 {sections.map((s, i) => (
                     <li key={s.href} data-enter="card" style={{ '--enter-delay': CARD_DELAYS[i] } as React.CSSProperties}>
                         <Link

@@ -177,6 +177,11 @@ export async function addLink(
             topic: list(c.extra?.topic),
         };
         if (picks.kind.length + extra.kind.length === 0) return fail('Pick a Type first.');
+        // A resource is something to use; an inspiration site is only to look at.
+        if (picks.purpose.length + extra.purpose.length === 0) {
+            if (picks.kind.includes('resource')) picks.purpose = ['usable'];
+            else if (picks.kind.includes('inspiration')) picks.purpose = ['inspiration'];
+        }
         // Own values go on a Proposed line so the library owner can judge them (taxonomy.md rules).
         const proposed = (Object.keys(extra) as (keyof Picks)[])
             .flatMap((k) => extra[k].map((v) => `- Proposed: ${k}: ${v}\n`))
