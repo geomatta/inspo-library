@@ -130,7 +130,7 @@ export default function DesignSystemPage() {
                 <div
                     data-card=""
                     data-glass=""
-                    className="mt-6 max-w-md rounded-card border border-border bg-surface-raised p-6 shadow-card"
+                    className="mt-6 max-w-96 rounded-card border border-border bg-surface-raised p-6 shadow-card"
                 >
                     <h3 className="text-lg font-medium tracking-tight">Card</h3>
                     <p className="mt-2 text-sm text-muted">A raised surface with a hairline and a soft shadow.</p>
