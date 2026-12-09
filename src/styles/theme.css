@@ -254,3 +254,79 @@
     --glow-violet: rgb(59 130 246 / 0.2);
     --glow-shadow: rgb(59 130 246 / 0.35);
 }
+:root[data-palette='f'] {
+    --color-surface: #f5f5f3;
+    --color-surface-raised: #ffffff;
+    --color-surface-sunken: #e8e8e5;
+    --color-foreground: #0a0a0a;
+    --color-muted: #55555a;
+    --color-border: #deded9;
+    --color-border-strong: #85858a;
+    --color-accent: #2a2af0;
+    --color-accent-foreground: #ffffff;
+    --color-step-reading: #2a2af0;
+    --color-step-shelving: #6b21a8;
+    --color-step-live: #a16207;
+    --gradient-brand: linear-gradient(#2a2af0, #2a2af0);
+    --glow-pink: rgb(42 42 240 / 0.1);
+    --glow-orange: rgb(42 42 240 / 0.06);
+    --glow-violet: rgb(42 42 240 / 0.06);
+    --glow-shadow: rgb(42 42 240 / 0.22);
+}
+.dark[data-palette='f'] {
+    --color-surface: #050505;
+    --color-surface-raised: #121212;
+    --color-surface-sunken: #000000;
+    --color-foreground: #f5f5f2;
+    --color-muted: #a8a8a8;
+    --color-border: #232323;
+    --color-border-strong: #5e5e5e;
+    --color-accent: #6b7bff;
+    --color-accent-foreground: #0b0b10;
+    --color-step-reading: #8a96ff;
+    --color-step-shelving: #c4a2ff;
+    --color-step-live: #ffd23f;
+    --gradient-brand: linear-gradient(#6b7bff, #6b7bff);
+    --glow-pink: rgb(42 42 240 / 0.16);
+    --glow-orange: rgb(42 42 240 / 0.08);
+    --glow-violet: rgb(42 42 240 / 0.1);
+    --glow-shadow: rgb(42 42 240 / 0.3);
+}
+:root[data-palette='g'] {
+    --color-surface: #f3eee8;
+    --color-surface-raised: #fffcf8;
+    --color-surface-sunken: #e8e0d6;
+    --color-foreground: #1a1411;
+    --color-muted: #5e5249;
+    --color-border: #e0d6ca;
+    --color-border-strong: #8c7d70;
+    --color-accent: #a8472f;
+    --color-accent-foreground: #ffffff;
+    --color-step-reading: #6b4f7a;
+    --color-step-shelving: #a8472f;
+    --color-step-live: #8a6a12;
+    --gradient-brand: linear-gradient(#a8472f, #a8472f);
+    --glow-pink: rgb(168 71 47 / 0.1);
+    --glow-orange: rgb(168 71 47 / 0.06);
+    --glow-violet: rgb(168 71 47 / 0.06);
+    --glow-shadow: rgb(168 71 47 / 0.22);
+}
+.dark[data-palette='g'] {
+    --color-surface: #0f0b0a;
+    --color-surface-raised: #1c1614;
+    --color-surface-sunken: #080606;
+    --color-foreground: #f2ece6;
+    --color-muted: #b3a59a;
+    --color-border: #2b2220;
+    --color-border-strong: #6f5f57;
+    --color-accent: #e0825f;
+    --color-accent-foreground: #0b0b10;
+    --color-step-reading: #c3a1d6;
+    --color-step-shelving: #e0825f;
+    --color-step-live: #e6c15a;
+    --gradient-brand: linear-gradient(#e0825f, #e0825f);
+    --glow-pink: rgb(168 71 47 / 0.16);
+    --glow-orange: rgb(168 71 47 / 0.08);
+    --glow-violet: rgb(168 71 47 / 0.1);
+    --glow-shadow: rgb(168 71 47 / 0.3);
+}

@@ -5,4 +5,6 @@ export const PALETTES = [
     { id: 'c', label: 'Warm paper and terracotta' },
     { id: 'd', label: 'Forest and lime' },
     { id: 'e', label: 'Ocean and electric blue' },
+    { id: 'f', label: 'Stage: black, white, electric blue (from the library shots, flat)' },
+    { id: 'g', label: 'Ember: warm black, bone, copper (from the library shots, flat)' },
 ] as const;

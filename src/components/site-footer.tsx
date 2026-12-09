@@ -6,6 +6,7 @@ const LINKS = [
     { href: '/inspiration', label: 'Inspiration' },
     { href: '/resources', label: 'Resources' },
     { href: '/ai', label: 'AI' },
+    { href: '/design-system', label: 'Design system' },
 ];
 
 /**
