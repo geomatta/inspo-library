@@ -12,6 +12,7 @@ import { SiteFooter } from '@/components/site-footer';
 import { Toaster } from '@/components/toast';
 import { SearchDialog } from '@/components/search-dialog';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { PaletteSwitcher } from '@/components/palette-switcher';
 import { getTaxonomy } from '@/lib/taxonomy';
 import '@/styles/globals.css';
 
@@ -41,7 +42,7 @@ export const metadata: Metadata = {
     description: 'Personal library of web inspiration and reusable components.',
 };
 
-const themeScript = `try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}`;
+const themeScript = `try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark');var p=localStorage.getItem('palette');if(p)document.documentElement.dataset.palette=p}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
@@ -54,7 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <header
                     data-gallery-header=""
                     data-glass=""
-                    className="sticky top-0 z-30 flex items-center justify-between px-4 py-3 tablet:px-8"
+                    className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-x-2 px-4 py-2 tablet:px-8 tablet:py-3"
                 >
                     <Link
                         href="/"
@@ -63,15 +64,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     >
                         Inspo
                     </Link>
-                    <nav aria-label="Main" className="flex items-center gap-1 tablet:gap-2">
+                    <nav aria-label="Main" className="order-last flex w-full items-center justify-between tablet:order-0 tablet:ml-auto tablet:w-auto tablet:gap-2">
                         <NavLink href="/components">Components</NavLink>
                         <NavLink href="/library">Library</NavLink>
                         <NavLink href="/inspiration">Inspiration</NavLink>
                         <NavLink href="/resources">Resources</NavLink>
                         <NavLink href="/ai">AI</NavLink>
+                    </nav>
+                    <div className="flex items-center gap-1 tablet:gap-2">
                         <SearchDialog />
                         <ThemeToggle />
-                    </nav>
+                    </div>
                 </header>
                 <main className="mx-auto max-w-360 px-4 py-8 tablet:px-8">{children}</main>
                 <Suspense fallback={null}>
@@ -79,6 +82,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </Suspense>
                 <SiteFooter />
                 <Toaster />
+                {process.env.NODE_ENV === 'development' && <PaletteSwitcher />}
                 <AddWatcher />
                 <Analytics />
                 <SpeedInsights />
