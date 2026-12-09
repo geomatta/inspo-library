@@ -34,3 +34,5 @@ Squints | https://squints.app/ | site | tech, design | inspiration | motion, lay
 interior.dev — Micro-interactions for React | https://www.interior.dev/ | site | tech | inspiration | motion, interaction
 20 excellent website footer examples and key elements Webflow Blog | https://webflow.com/blog/website-footer-design-examples | article | design | knowledge | art-direction
 A View Transition API for the rest of us | https://motion.dev/magazine/a-view-transitions-api-for-the-rest-of-us | article | tech, design | knowledge, usable | motion, navigation, performance; View Transition API, Motion, animateView, JavaScript
+Jeff Sibal — Visual & Digital Designer · SIBALDESIGN | https://sibaldesign.com/ | site | design | inspiration | interaction, typography, layout; portfolio, retro-terminal, HUD, loader, vanilla-js
+Blue Square X – Premium LED Displays & Immersive Digital Experiences | https://www.bluesqx.com/ | site | design | inspiration | layout; Webflow, company-site, case-studies, AVIF, WebP
