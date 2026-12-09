@@ -121,8 +121,8 @@ inspo-library/
 
 Every link gets an entry. Fields: title, URL, date added, kind, field, purpose, topic (each one or more values), tech tags, what it is, why it is good, the technique behind it, when to use it, related entries, linked component (if any).
 
-- Four dimensions, defined in `library/taxonomy.md` (single source: the gallery, the skill and the Slack intake read it): Kind, shown as "Format" (what the link is: site, article, demo, component, library, skill, tool, course), Field, shown as "Area" (what it affects: design, tech, ai, content), Purpose (what a person can do with it: inspiration = look, knowledge = learn, usable = use, buildable = rebuild) and Topic, shown as "Subject" (the subject, for example motion or a11y). Several values per dimension are allowed.
-- The gallery asks "What do you want to do?" first (Purpose), then Format, Area and Subject. Same layout on mobile and desktop.
+- Four dimensions, defined in `library/taxonomy.md` (single source: the gallery, the skill and the Slack intake read it): Kind, shown as "Type" (what the link is: site, article, demo, component, library, skill, tool, course), Field, shown as "Category" (what it affects: design, tech, ai, content), Purpose, shown as "I want to" (what a person can do with it: inspiration = look, knowledge = learn, usable = use, buildable = rebuild) and Topic, shown as "Tags" (what it is about, for example motion or a11y). The files keep the keys Kind, Field, Purpose and Topic. Several values per dimension are allowed.
+- The gallery asks "I want to…" first (Purpose), then Type, Category and Tags. Same layout on mobile and desktop.
 - Unclear or unreadable links: open them in the Chrome DevTools browser first. Still unclear: ask, listing each dimension's values with a one-line meaning, a recommended pick, and "or type your own". A value outside the list is saved on a `Proposed` line, then judged: fits an existing value, becomes a new one with a definition, or is dropped.
 - Tech tags: free, for example GSAP, WebGL, CSS-only.
 - Pages that cannot be read as text (canvas, WebGL): use a screenshot or the page code, or ask George for a note.

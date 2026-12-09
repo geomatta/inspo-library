@@ -199,7 +199,7 @@ function Send-LiveReplies {
     for ($i = 0; $i -lt $todo.Count; $i++) {
         $a = $todo[$i]
         if (-not $index.Contains('"id":"' + $a.slug + '"')) { $left += $a; continue }
-        $text = ":white_check_mark: Added to the library and live: $($a.title). $site/library#$($a.slug)"
+        $text = ":white_check_mark: Added to the library and live: $($a.title). $site/library/$($a.slug)"
         if ($a.rebuild -eq $true) { $text += "`n:hammer_and_wrench: The rebuild of this piece now sits on the restoration list: it is added to the rebuild plan." }
         $out = Send-Slack $config.slackChannelId $text $a.threadTs
         if ($out -notmatch '^ok ') { $left += $a }   # keep it, try again next run
@@ -242,6 +242,7 @@ if (Test-Path $last) { Remove-Item $last }
 # Unattended tools: git, gh, node, file work, web fetch, and the two Slack read calls.
 # No Slack send tool on purpose: every reply and DM goes out as the bot through slack-post.mjs.
 $tools = 'Bash(git:*),Bash(gh:*),Bash(node:*),Read,Write,Edit,Glob,Grep,WebFetch,' +
+    'mcp__chrome-devtools__new_page,mcp__chrome-devtools__navigate_page,mcp__chrome-devtools__take_snapshot,mcp__chrome-devtools__close_page,mcp__chrome-devtools__list_pages,mcp__chrome-devtools__select_page,mcp__chrome-devtools__wait_for,' +
     'mcp__claude_ai_Slack__slack_read_channel,mcp__claude_ai_Slack__slack_read_thread'
 $stateSlash = $state -replace '\\', '/'
 $inspoSlash = $inspo -replace '\\', '/'
@@ -267,7 +268,7 @@ Skip both files when nothing was added. A workflow promotes content into develop
 
 Posting: post every thread reply only as the bot, with node scripts/slack-post.mjs (see Posting in slack.md). Never post with the Slack connector. If the bot script fails, do not post; put its error code in the report.
 
-Picked-up reply: as soon as you know a new link is going to be added (the page is read, it is not a duplicate, not suspicious, not unclear), post ONE reply in its thread as the bot: :books: Checked in at the front desk! Our librarian is cataloguing "<title>" and finding it a shelf. Post it before you write the entry. Do not post it for an unclear link (its tag question is the acknowledgement), a duplicate, or a suspicious link. Start a duplicate reply with :book: Already on the shelf. A link finished from the owner's answer gets no picked-up reply. When you already know the link is a build candidate (its Purpose includes Rebuild), add a second line to the picked-up reply: :hammer_and_wrench: This one is bound for the restoration desk: its rebuild goes on the rebuild plan.
+Picked-up reply: as soon as you know a new link is going to be added (the page is read, it is not a duplicate, not suspicious, not unclear), post ONE reply in its thread as the bot: :books: Checked in at the front desk! Our librarian is cataloguing "<title>" and finding it a shelf. Post it before you write the entry. Do not post it for an unclear link (its tag question is the acknowledgement), a duplicate, or a suspicious link. Start a duplicate reply with :book: Already on the shelf. A link finished from the owner's answer gets no picked-up reply. When you already know the link is a build candidate (its "I want to" includes Rebuild), add a second line to the picked-up reply: :hammer_and_wrench: This one is bound for the restoration desk: its rebuild goes on the rebuild plan.
 
 Added links (overrides the Added reply in slack.md): do not post any "Added" reply yourself. The entry is not live yet. Instead write $stateSlash/added-links.json with the Write tool: a JSON array with one object per entry written in this run, {"slug": "<entry slug>", "title": "<entry title>", "threadTs": "<ts of the Slack message that holds the link>", "rebuild": <true when the entry is a build candidate and you appended it to library/build-queue.md, otherwise false>}. This includes a link that was unclear before and finished from the owner's answer in this run (its threadTs is the link message's ts). The script replies in that thread, as the bot, once the entry is live on production.
 
