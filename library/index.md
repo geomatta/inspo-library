@@ -64,3 +64,4 @@ Building an accessible theme picker with HTML, CSS and JavaScript (DEV Community
 React Aria: ColorSwatchPicker | https://react-aria.adobe.com/ColorSwatchPicker | component | tech, design | knowledge, usable | a11y, interaction; React
 SAP Fiori: Color Palette Popover | https://www.sap.com/design-system/fiori-design-web/v1-148/ui-elements/color-palette-popover-web-component/usage | article | design | knowledge | interaction, design-systems
 Microsoft Core AI design system: SwatchPicker | https://microsoft.github.io/coreai-design-system/components/SwatchPicker/ | component | design | knowledge | interaction, design-systems
+A View Transition API for the rest of us | https://motion.dev/magazine/a-view-transitions-api-for-the-rest-of-us | article | tech, design | knowledge, usable | motion, navigation, performance; View Transition API, Motion, animateView, JavaScript
