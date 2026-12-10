@@ -1,12 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { LoadMore, useLoadMore } from '@/components/load-more';
 import Link from 'next/link';
 import { FilterDropdown, useOpenMenu } from '@/components/filter-dropdown';
 import type { Entry } from '@/lib/entries';
 
 /** The fields a library card uses (the AI view passes a slimmer article). */
-type CardEntry = Omit<Entry, 'license' | 'sections'>;
+type CardEntry = Omit<Entry, 'license' | 'sections' | 'image'>;
 import type { Taxonomy, TaxonomyValue } from '@/lib/taxonomy';
 
 type Dim = 'kind' | 'field' | 'purpose' | 'topic';
@@ -26,6 +27,9 @@ export function LibraryView({ entries, taxonomy }: { entries: CardEntry[]; taxon
     const [open, setOpen] = useOpenMenu<Dim>();
     const [query, setQuery] = useState('');
 
+    /** Tags also offer the resource, industry and style values. */
+    const optionsOf = (dim: Dim): TaxonomyValue[] =>
+        dim === 'topic' ? [...taxonomy.topic, ...taxonomy.resource, ...taxonomy.industry, ...taxonomy.style] : taxonomy[dim];
     const valuesOf = (e: CardEntry, dim: Dim) =>
         dim === 'purpose' ? e.purposes : DIMS.find((d) => d.dim === dim)!.get(e);
     /** Within a dimension any picked value matches; across dimensions all must match. */
@@ -56,7 +60,7 @@ export function LibraryView({ entries, taxonomy }: { entries: CardEntry[]; taxon
     const countOf = (dim: Dim, value: string) =>
         entries.filter((e) => matches(e, dim) && valuesOf(e, dim).includes(value)).length;
     const visibleValues = (dim: Dim): TaxonomyValue[] =>
-        taxonomy[dim].filter((v) => picked[dim].includes(v.value) || countOf(dim, v.value) > 0);
+        optionsOf(dim).filter((v) => picked[dim].includes(v.value) || countOf(dim, v.value) > 0);
 
     const toggle = (dim: Dim, value: string) =>
         setPicked((p) => ({
@@ -71,9 +75,24 @@ export function LibraryView({ entries, taxonomy }: { entries: CardEntry[]; taxon
     };
 
     const shown = entries.filter((e) => matches(e));
+    const sig = query + JSON.stringify(picked);
+    const { visible, total, more, reveal } = useLoadMore(shown, sig);
+
+    // An old link like /library#slug must still reach its card, even when it is past the first page.
+    useEffect(() => {
+        const id = decodeURIComponent(window.location.hash.slice(1));
+        const at = shown.findIndex((e) => e.slug === id);
+        if (at >= 12) {
+            requestAnimationFrame(() => {
+                reveal(at);
+                requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
+            });
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, on arrival
+    }, []);
     const filtering = words.length > 0 || Object.values(picked).some((v) => v.length > 0);
     const labelOf = (dim: Dim, value: string) =>
-        taxonomy[dim].find((v) => v.value === value)?.label ?? value;
+        optionsOf(dim).find((v) => v.value === value)?.label ?? value;
 
     return (
         <>
@@ -114,7 +133,7 @@ export function LibraryView({ entries, taxonomy }: { entries: CardEntry[]; taxon
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         placeholder="Search anything: title, topic, tech…"
-                        className="min-h-11 w-full rounded-control border border-border bg-surface px-4 text-sm"
+                        className="min-h-11 w-full rounded-control border border-border-strong bg-surface px-4 text-sm"
                     />
                 </label>
                 {DIMS.map(({ dim, label }) => (
@@ -145,27 +164,16 @@ export function LibraryView({ entries, taxonomy }: { entries: CardEntry[]; taxon
             </p>
 
             <ul className="mt-4 grid gap-4 tablet:grid-cols-2 desktop:grid-cols-3">
-                {shown.map((e) => (
+                {visible.map((e) => (
                     <li
                         key={e.slug}
                         id={e.slug}
                         data-entry=""
                         data-card=""
                         data-glass=""
-                        className="relative flex flex-col gap-3 rounded-card border border-border bg-surface-raised p-6 shadow-card"
+                        className="relative flex flex-col gap-4 rounded-card border border-border bg-surface-raised p-6 shadow-card"
                     >
-                        <h2 className="text-lg font-medium tracking-tight">
-                            {/* The link stretches over the whole card; "Open source" sits above it. */}
-                            <Link
-                                href={`/library/${e.slug}`}
-                                className="flex items-center justify-between gap-3 no-underline after:absolute after:inset-0 after:rounded-card"
-                            >
-                                {e.title}
-                                <svg data-card-arrow="" aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M4 10h12M11 5l5 5-5 5" />
-                                </svg>
-                            </Link>
-                        </h2>
+                        <h2 className="text-lg font-medium tracking-tight">{e.title}</h2>
                         <p className="flex flex-wrap gap-2 text-sm">
                             {e.purposes.map((p) => (
                                 <span
@@ -186,7 +194,19 @@ export function LibraryView({ entries, taxonomy }: { entries: CardEntry[]; taxon
                             ))}
                         </p>
                         <p className="line-clamp-4 text-sm text-muted">{e.summary}</p>
-                        <p className="mt-auto flex flex-wrap gap-4 text-sm">
+                        <p className="mt-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-2 text-sm">
+                            {/* The link stretches over the whole card; "Open source" sits above it. */}
+                            <Link
+                                href={`/library/${e.slug}`}
+                                data-card-cta=""
+                                aria-label={`View entry: ${e.title}`}
+                                className="inline-flex min-h-11 items-center no-underline after:absolute after:inset-0 after:rounded-card"
+                            >
+                                View entry
+                                <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M4 10h12M11 5l5 5-5 5" />
+                                </svg>
+                            </Link>
                             <a
                                 href={e.url}
                                 target="_blank"
@@ -200,6 +220,8 @@ export function LibraryView({ entries, taxonomy }: { entries: CardEntry[]; taxon
                     </li>
                 ))}
             </ul>
+
+            <LoadMore shown={visible.length} total={total} onMore={more} />
         </>
     );
 }

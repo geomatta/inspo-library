@@ -18,6 +18,8 @@ What the link is.
 | `skill` | An AI agent skill, or a set of them. |
 | `tool` | An app or service you run to get work done. |
 | `course` | A structured lesson or series to learn from. |
+| `resource` | Something to download and use on a website: fonts, photos, icons, illustrations, templates. Shown on the Resources page. |
+| `inspiration` | A website you open only to get inspired: study its design, components and layout. Nothing to download, install or read. Shown on the Inspiration page. |
 
 ## Field
 
@@ -67,3 +69,55 @@ The subject. Reuse a topic before adding one.
 - Pick values in every dimension. Several values per dimension are fine.
 - Link unclear: open it in the browser first, then pick. Still unclear: ask (see `add.md` in the `inspo` skill, step "Tag").
 - Free entry: a person may type a value that is not in a table. Save it on a `- Proposed:` line (for example `- Proposed: kind: podcast`), not in the field. The library owner then decides: it fits an existing value (rename it), it needs a new value (add a row with a definition here), or it is noise (drop it).
+
+## Resource kind
+
+Tags for entries with Kind `resource`. Say what can be downloaded.
+
+| Value | Meaning |
+|---|---|
+| `fonts` | Typefaces and font directories. |
+| `photos` | High-resolution photos and stock images. |
+| `icons` | Icon sets and icon libraries. |
+| `illustrations` | Illustrations, vectors and shapes. |
+| `3d` | 3D models, scenes and textures. |
+| `mockups` | Device and scene mockups. |
+| `video` | Stock video and footage. |
+| `audio` | Music and sound effects. |
+| `colors` | Palettes and colour tools. |
+| `templates` | UI kits, templates and starter files. |
+
+## Industry
+
+Tags for entries with Kind `inspiration`. The kind of business the site is for.
+
+| Value | Meaning |
+|---|---|
+| `automotive` | Car makers, dealers and agencies. |
+| `agency` | Design, digital and creative studios. |
+| `portfolio` | Personal sites of designers and developers. |
+| `shop` | Online shops and retail. |
+| `finance` | Banks, fintech and insurance. |
+| `food` | Food, drink and restaurants. |
+| `travel` | Travel, hotels and places. |
+| `health` | Health, wellness and care. |
+| `education` | Schools, courses and learning. |
+| `saas` | Software and tech products. |
+| `media` | News, magazines and entertainment. |
+| `sports` | Sports and events. |
+| `non-profit` | Charities, causes and public bodies. |
+
+## Style
+
+Tags for entries with Kind `inspiration`. How the design looks and feels.
+
+| Value | Meaning |
+|---|---|
+| `minimal` | Quiet, lots of space, few elements. |
+| `bold` | Strong type, strong colour, big moves. |
+| `editorial` | Magazine-like layout and typography. |
+| `playful` | Fun, friendly, surprising. |
+| `dark` | Dark-first look. |
+| `immersive` | 3D, WebGL, full-screen experiences. |
+| `retro` | Nostalgic or vintage references. |
+| `luxury` | Refined, premium feel. |
