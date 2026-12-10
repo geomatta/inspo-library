@@ -146,7 +146,7 @@ export const readAnswers = (state: State) => {
     const kind = one('kind');
     const own = val('own')
         .split(',')
-        .map((s) => s.trim().toLowerCase().replace(/[^\w.+-]+/g, '-').replace(/^-+|-+$/g, ''))
+        .map((s) => s.trim().toLowerCase().replace(/[^\w.+-]+/g, '-').split('-').filter(Boolean).join('-'))
         .filter(Boolean);
     const topic = [...many('topic'), ...many('industry'), ...many('style'), ...many('resource')];
     const license = val('license');
