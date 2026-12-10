@@ -4,7 +4,7 @@
 //
 // Usage: node scripts/slack-check.mjs --channel C0123 --after 1796392674.361329 [--threads ts1,ts2]
 // Output: one line of JSON, the shape the intake script decides on:
-//   {"messages":[{ts,from,hasLink,claudeFooter}],"threads":[{threadTs,lastBotTs,lastPersonTs}]}
+//   {"messages":[{ts,from,hasLink,claudeFooter,state,ageMin}],"threads":[{threadTs,lastBotTs,lastPersonTs}]}
 // On failure: prints {"error":"<slack error code>"} and exits 1.
 
 import { readFileSync } from 'node:fs'
@@ -52,12 +52,27 @@ try {
     oldest: a.after && a.after !== 'none' ? a.after : '0',
     limit: '100',
   })
-  const messages = (hist.messages ?? []).map((m) => ({
-    ts: m.ts,
-    from: m.user ?? m.bot_id ?? '',
-    hasLink: /https?:\/\//i.test(m.text ?? ''),
-    claudeFooter: FOOTER.test((m.text ?? '').trim()),
-  }))
+  const now = Date.now() / 1000
+  const messages = []
+  for (const m of hist.messages ?? []) {
+    const hasLink = /https?:\/\//i.test(m.text ?? '')
+    // state of a person's link message: none (no bot reply yet), button (only the "Add to library" button
+    // is there, the poster has not answered) or handled (the bot already replied: added, already on the shelf).
+    let state = 'none'
+    if (hasLink && !isBot(m) && (m.reply_count ?? 0) > 0) {
+      const rep = await call('conversations.replies', { channel: a.channel, ts: m.ts, limit: '50' })
+      const bots = (rep.messages ?? []).filter((x) => x.ts !== m.ts && isBot(x))
+      if (bots.length > 0) state = bots.some((x) => !/Shelve this link/i.test(x.text ?? '')) ? 'handled' : 'button'
+    }
+    messages.push({
+      ts: m.ts,
+      from: m.user ?? m.bot_id ?? '',
+      hasLink,
+      claudeFooter: FOOTER.test((m.text ?? '').trim()),
+      state,
+      ageMin: Math.floor((now - Number(m.ts)) / 60),
+    })
+  }
 
   const threads = []
   for (const threadTs of (a.threads ?? '').split(',').map((t) => t.trim()).filter((t) => t && t !== 'none')) {

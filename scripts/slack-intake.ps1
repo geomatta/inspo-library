@@ -1,6 +1,6 @@
 ﻿# One Slack intake scan: Claude runs the `inspo` skill command `slack`,
 # then this script shows a Windows toast for every run (also when nothing is new).
-# A cheap check (Haiku, a few thousand tokens) runs first: it answers NEW or NONE.
+# A cheap check runs first (scripts/slack-check.mjs, no model, a few Slack API calls): it decides NEW or NONE.
 # Only NEW (or any unclear answer) starts the full run. See docs/PLAN.md (Slack intake)
 # and the skill's references/slack.md.
 #
@@ -34,6 +34,7 @@ function Write-ClaudeLog([string] $text) {
 $seenFile = Join-Path $state 'check-seen.json'
 
 function Test-NewWork {
+    $script:readyTs = @(); $script:waitingTs = @()
     $config = Get-Content (Join-Path $inspo 'config.json') -Raw | ConvertFrom-Json
     $stateFile = Join-Path $state 'slack-state.json'
     $s = if (Test-Path $stateFile) { Get-Content $stateFile -Raw | ConvertFrom-Json } else { $null }
@@ -57,7 +58,14 @@ function Test-NewWork {
     }
     if ($data -and ($data.PSObject.Properties.Name -contains 'messages')) {
         Remove-Item $fails -ErrorAction SilentlyContinue
-        $newLink = @($data.messages | Where-Object { $_.hasLink -eq $true -and $_.from -ne 'U0CQ59SNGHF' -and $_.claudeFooter -ne $true }).Count -gt 0
+        # The website endpoint answers a posted link within seconds: a clear link is added, an unclear one gets
+        # the "Add to library" button. The run only takes what nobody answered: no bot reply after 5 minutes
+        # (the endpoint had its chance), or only the button after 30 minutes (the poster had their chance).
+        $human = @($data.messages | Where-Object { $_.hasLink -eq $true -and $_.from -ne 'U0CQ59SNGHF' -and $_.claudeFooter -ne $true })
+        $ready = @($human | Where-Object { ($_.state -eq 'none' -and $_.ageMin -ge 5) -or ($_.state -eq 'button' -and $_.ageMin -ge 30) })
+        $script:readyTs = @($ready | ForEach-Object { [string] $_.ts })
+        $script:waitingTs = @($human | Where-Object { $_.state -ne 'handled' -and ($script:readyTs -notcontains [string] $_.ts) } | ForEach-Object { [string] $_.ts })
+        $newLink = $ready.Count -gt 0
         # A person's reply counts when it is newer than the bot's last message AND newer than the
         # last reply a full run already looked at (a reply the run could not use must not start a
         # paid run every 2 minutes).
@@ -107,6 +115,21 @@ function Show-Toast([string] $title, [string] $text) {
 # keep that work in a named stash (never discard it), go back to a clean clone and carry on.
 # The next run reads Slack again, so the links are not lost.
 Remove-Item (Join-Path $state 'slack.lock') -ErrorAction SilentlyContinue
+
+# Links that still wait (too young, or only the button) must be looked at again on a later check:
+# keep lastTs just before the oldest one, so the run cannot move past them.
+if ($script:waitingTs.Count -gt 0) {
+    try {
+        $stateFile = Join-Path $state 'slack-state.json'
+        $st = Get-Content $stateFile -Raw | ConvertFrom-Json
+        $oldest = ($script:waitingTs | ForEach-Object { [decimal] $_ } | Measure-Object -Minimum).Minimum
+        $floor = $oldest - [decimal] 0.000001
+        if ($st.lastTs -and [decimal] $st.lastTs -gt $floor) {
+            $st.lastTs = $floor.ToString('0.000000')
+            $st | ConvertTo-Json -Depth 10 | Set-Content $stateFile -Encoding UTF8
+        }
+    } catch { }
+}
 # Push with the gh login (the personal account), never the machine's default git credentials.
 git -C $library config --local --replace-all credential.https://github.com.helper '""' | Out-Null
 git -C $library config --local --add credential.https://github.com.helper '!gh auth git-credential' | Out-Null
@@ -260,6 +283,9 @@ Folders (these override the paths in slack.md):
 - Read config.json from $inspoSlash. Never write anything under $inspoSlash.
 - Write the lock, slack-state.json, slack-runs.log and slack-last-run.json in $stateSlash. Do not delete the lock: the script removes it after the run.
 - The library is the current folder. Never use cd; use git -C or paths instead.
+
+Which links to take (this overrides the message reading in slack.md): take only links from the Slack messages with these ts values: $($script:readyTs -join ', '). Every other link message is already handled by the website (it replied in the thread) or is still waiting for its poster: skip it, and write no reply for it. Before you add a link, run gh pr list --state open --search "<url>": when an open pull request already has that link, skip it. A link whose thread only has the "Add to library" button and is on your list waited 30 minutes: categorize and add it when the page is clear, and post the normal picked-up reply. When it is still unclear, post nothing more (the button is already there) and count it as waiting in the owner DM.
+Words in Slack: no reply in a thread may mention GitHub, pull requests, branches, the intake, tokens or any detail of how the library is kept. Posters see only the friendly bot lines and the site link. Only the owner DM may name the PR.
 
 Git (overrides step 7 of slack.md): never run git commit, git push, gh pr create or gh pr merge; this script does those after you finish. The library is on origin/develop (detached), which holds the tools. Entries belong on content: first run git fetch origin, then create the branch with git checkout -b intake/<yyyy-mm-dd-hhmm> origin/content. Check library/index.md on that branch for duplicates, write the entries and the index lines, append each build candidate to library/build-queue.md (format at the top of that file), git add them, and then:
 - write the commit message with the Write tool to $stateSlash/commit-msg.txt;
