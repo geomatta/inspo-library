@@ -22,5 +22,7 @@ export default defineConfig([
         'build/**',
         'next-env.d.ts',
         'src/lib/registry.generated.ts',
+        // Third-party files kept unchanged (see each vendor/LICENSE-NOTICE.md).
+        'components/**/vendor/**',
     ]),
 ]);

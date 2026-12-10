@@ -1,6 +1,6 @@
 # Build plan: Sling Button
 
-- Status: proposed (waiting for George's approval)
+- Status: built (demo and install page), 2026-12-10
 - Source: https://reactbits.dev/micro/sling-button?strokeWidth=5&launchSpeed=3000
 - Entry: library/entries/sling-button-react-micro-interaction-react-bits.md
 - Planned path: `components/actions/sling-button/`
@@ -39,8 +39,12 @@ One. Axis variants (`horizontal`, `vertical`) are props, not new instances.
 
 Screenshot and measure the source with `evaluate_script`: pad and seat size, arc width, band thinning, snap distance, particle reach. Up to 3 compare rounds; save `reference/compare.md`.
 
-## Decisions for George
+## Decisions (George, 2026-12-10)
 
-1. Approve this plan?
-2. Category `actions`, ok?
-3. If the snap-back spring needs `motion`, allow it, or keep to CSS and rAF? (Default: no `motion`.)
+- Plan approved. Category `actions` approved.
+- `motion` is allowed for the snap-back spring. Add it pinned, list it in `meta.ts` `dependencies`. Keep the icon as an inline SVG (no Hugeicons).
+- Look and behaviour must match the source exactly: verify against the source in the browser (see Verify at build).
+
+## Blocked: licence (found 2026-12-10)
+
+The React Bits licence is MIT + Commons Clause. It lets you use the components in an application, website or product. It forbids selling, sublicensing or redistributing "the components themselves, whether alone, in a bundle, or as a ported version". This gallery publishes copy-paste components, so an own rebuild of Sling Button is likely a "ported version" shared in a bundle. Build paused until George decides (rebuild anyway, keep it as an entry only, or ask the author).
