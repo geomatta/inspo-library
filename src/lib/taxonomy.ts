@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export type TaxonomyValue = { value: string; label: string; meaning: string };
-export type Taxonomy = Record<'kind' | 'field' | 'purpose' | 'topic', TaxonomyValue[]>;
+export type Taxonomy = Record<'kind' | 'field' | 'purpose' | 'topic' | 'resource' | 'industry' | 'style', TaxonomyValue[]>;
 
 const strip = (s: string) => s.replaceAll('`', '').trim();
 
@@ -28,5 +28,8 @@ export const getTaxonomy = (): Taxonomy => {
         field: rows(text, 'Field'),
         purpose: rows(text, 'Purpose'),
         topic: rows(text, 'Topic'),
+        resource: rows(text, 'Resource kind'),
+        industry: rows(text, 'Industry'),
+        style: rows(text, 'Style'),
     };
 };

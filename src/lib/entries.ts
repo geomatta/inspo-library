@@ -12,6 +12,8 @@ export type Entry = {
     topics: string[];
     techTags: string[];
     license: string;
+    /** Screenshot path under /public, for inspiration cards. */
+    image: string;
     summary: string;
     /** Every "## " section in file order; empty ones ("none") are left out. */
     sections: { title: string; body: string }[];
@@ -51,6 +53,7 @@ export const getEntries = (): Entry[] =>
                 topics: list(field(text, 'Topic')),
                 techTags: list(field(text, 'Tech tags')),
                 license: field(text, 'License'),
+                image: field(text, 'Image'),
                 summary: summary.replaceAll('`', ''),
                 sections: text
                     .split('\n## ')

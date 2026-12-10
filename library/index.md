@@ -33,4 +33,35 @@ Contentful for Figma | https://www.contentful.com/blog/contentful-for-figma/ | a
 Squints | https://squints.app/ | site | tech, design | inspiration | motion, layout
 interior.dev — Micro-interactions for React | https://www.interior.dev/ | site | tech | inspiration | motion, interaction
 20 excellent website footer examples and key elements Webflow Blog | https://webflow.com/blog/website-footer-design-examples | article | design | knowledge | art-direction
+makemepulse | https://www.makemepulse.com/ | inspiration | design | inspiration | agency, immersive, bold, 3D, motion; WebGL
+Jesper Landberg | https://jesperlandberg.com/ | inspiration | design | inspiration | portfolio, dark, minimal, motion
+Prägen Hätlen | https://www.pragenhatlen.com/ | inspiration | design | inspiration | luxury, immersive, dark, shop
+IIHF | https://www.iihf.com/ | inspiration | design | inspiration | sports, media, bold
+Fontshare | https://www.fontshare.com/ | resource | design | usable | fonts
+Bricolage Grotesque on Google Fonts | https://fonts.google.com/specimen/Bricolage+Grotesque | resource | design | usable | fonts
+V-Fonts: variable fonts directory | https://v-fonts.com/ | resource | design | usable | fonts
+Coolors | https://coolors.co/ | tool | design | usable | colors, design-systems
+Realtime Colors | https://www.realtimecolors.com/ | tool | design | usable | colors, typography, design-systems
+Huemint | https://huemint.com/ | tool | design | usable | colors
+Creating a Menu Image Animation on Hover (Codrops) | https://tympanus.net/codrops/2020/07/01/creating-a-menu-image-animation-on-hover/ | article | design, tech | knowledge, buildable | motion, interaction, navigation; JavaScript, GSAP
+Awwwards: microinteractions gallery | https://www.awwwards.com/websites/microinteractions/ | site | design | inspiration | motion, interaction
+Awwwards: Filters and Effects collection | https://www.awwwards.com/awwwards/collections/filters-and-effects/ | site | design | inspiration | motion, interaction
+Prompt Input Design: UX Patterns From 10 AI Products (SaaSFrame) | https://www.saasframe.io/blog/prompt-input-design-ai-ux | article | design | knowledge | interaction, design-systems
+SaaSFrame: prompt input pattern gallery | https://www.saasframe.io/patterns/prompt-input | site | design | inspiration | interaction
+Prompt controls in GenAI chatbots (Nielsen Norman Group) | https://www.nngroup.com/articles/prompt-controls-genai/ | article | design | knowledge | interaction
+Design Patterns For AI Interfaces (Smashing Magazine) | https://www.smashingmagazine.com/2025/07/design-patterns-ai-interfaces/ | article | design | knowledge | interaction
+Gaia UI: Composer | https://mintlify.com/theexperiencecompany/gaia-ui/components/composer | component | design, tech | knowledge, buildable | interaction, mobile; React
+UGA design system: chat composer | https://design.online.uga.edu/components/chat/composer/ | component | design, tech | knowledge | interaction, a11y, design-systems
+Practical web animation: text scroll (Envato Tuts+) | https://webdesign.tutsplus.com/practical-web-animation--CRS-200488c/text-scroll | course | design, tech | knowledge, buildable | motion, typography; CSS
+Infinite sliding animation (Kirupa) | https://www.kirupa.com/animations/infinite_sliding_animation.htm | article | tech, design | knowledge | motion; CSS, JavaScript
+Creating a sliding text animation with Tailwind CSS (Cruip) | https://dev.to/cruip_com/creating-a-sliding-text-animation-with-tailwind-css-399n | article | tech, design | knowledge | motion, typography; Tailwind CSS
+21st.dev: Morphing Text component | https://21st.dev/@amankaushik481/components/morphing-text.md | component | design, tech | knowledge, buildable | motion, typography; React
+9 website animation examples (Webflow) | https://webflow.com/blog/webpage-animation | article | design | inspiration, knowledge | motion, scroll
+9 Best Animated Websites for Design Inspiration in 2026 (DesignRush) | https://www.designrush.com/best-designs/websites/trends/best-animated-websites | article | design | inspiration | motion
+Website animation examples (HubSpot) | https://blog.hubspot.com/website/website-animation-examples | article | design | inspiration | motion, interaction
+Interactive websites (Colorlib) | https://colorlib.com/wp/interactive-websites/ | article | design | inspiration | motion, interaction, 3D
+Building an accessible theme picker with HTML, CSS and JavaScript (DEV Community) | https://dev.to/fossheim/building-an-accessible-theme-picker-with-html-css-and-javascript-p5d | article | tech, design | knowledge, buildable | a11y, interaction, design-systems; HTML, CSS, JavaScript
+React Aria: ColorSwatchPicker | https://react-aria.adobe.com/ColorSwatchPicker | component | tech, design | knowledge, usable | a11y, interaction; React
+SAP Fiori: Color Palette Popover | https://www.sap.com/design-system/fiori-design-web/v1-148/ui-elements/color-palette-popover-web-component/usage | article | design | knowledge | interaction, design-systems
+Microsoft Core AI design system: SwatchPicker | https://microsoft.github.io/coreai-design-system/components/SwatchPicker/ | component | design | knowledge | interaction, design-systems
 A View Transition API for the rest of us | https://motion.dev/magazine/a-view-transitions-api-for-the-rest-of-us | article | tech, design | knowledge, usable | motion, navigation, performance; View Transition API, Motion, animateView, JavaScript

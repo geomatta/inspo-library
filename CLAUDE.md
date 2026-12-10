@@ -12,7 +12,9 @@ Read `docs/PLAN.md` for the plan. This file holds the rules that apply on every 
 
 `add <url>`, `build <entry>`, `find <need>`, `use <component>`, `patterns`, `help`. Run them through the `inspo` skill (repo `geomatta/geostudio`).
 
-`build queue`: read `library/build-queue.md` (links tagged Rebuild), group the items by type, drop anything that is not reusable website UI (see Component standard), and write one build plan for George to approve. A build PR removes the built items from the queue.
+`build queue`: read `library/build-queue.md` (links tagged Rebuild), group the items by type, drop anything that is not reusable website UI (see Component standard), and show George each item's plan (`library/build-plans/<slug>.md`) for approval. Build nothing before George approves. A build PR removes the built items and their plans from the queue.
+
+Build plans: write them only when George triggers `build queue`, never when a link is submitted. For each queued item without a plan, open the source, then write `library/build-plans/<slug>.md` (source URL, planned path, type, instances, approach, tokens, checks, open questions, status `proposed`) and append `| plan <path>` to its queue line. Set status to `approved` only after George says so.
 
 ## Library
 
@@ -66,3 +68,4 @@ Read `docs/PLAN.md` for the plan. This file holds the rules that apply on every 
 - Ask before adding a library or installing a skill.
 - Stop any dev server you start when the task is done.
 - Never use the Vercel MCP for this project (it is logged into a work account).
+- Inspiration searches: when George asks to find inspiration or examples on the web, log every useful link you found as a library entry (`library/entries/<slug>.md` plus one line in `library/index.md`), except links already in the library (check `library/index.md` first). Say in the entry when the page was only seen in a search listing (standing permission from George, 2026-12-09, this repo only).

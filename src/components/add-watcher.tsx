@@ -89,7 +89,10 @@ export function AddWatcher() {
         const onVisible = () => void check();
         document.addEventListener('visibilitychange', onVisible);
         window.addEventListener(PENDING_EVENT, onVisible);
+        // Closing the Add dialog shows the toast for a link that is still on its way, at once.
+        document.addEventListener('close', onVisible, true);
         return () => {
+            document.removeEventListener('close', onVisible, true);
             window.clearInterval(timer);
             document.removeEventListener('visibilitychange', onVisible);
             window.removeEventListener(PENDING_EVENT, onVisible);
