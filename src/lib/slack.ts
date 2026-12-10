@@ -38,6 +38,18 @@ export const slackApi = async (method: string, body: Record<string, unknown>) =>
 /** First web link in a message. Slack wraps links as <https://x.com|label> or <https://x.com>. */
 export const firstLink = (text: string) => text.match(/<(https:\/\/[^>|\s]+)(?:\|[^>]*)?>/)?.[1];
 
+/** The public address of the site, for links in replies. */
+export const siteUrl = () => `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? 'inspo-library.vercel.app'}`;
+
+/*
+ * Replies that posters see. They never mention GitHub, pull requests or how the library is kept:
+ * only the bot's friendly line and the site link.
+ */
+export const addedReply = (slug: string, title?: string) =>
+    `:books: Checked in at the front desk! Our librarian is cataloguing ${title ? `"${title}"` : 'it'} and finding it a shelf. It will be on the shelf here in a few minutes: ${siteUrl()}/library/${slug}`;
+
+export const duplicateReply = (slug?: string) => `:book: Already on the shelf${slug ? `: ${siteUrl()}/library/${slug}` : '.'}`;
+
 /** The "Add to library" button, posted in the thread of the message that held the link. */
 export const buttonBlocks = (url: string, channel: string, ts: string) => [
     {

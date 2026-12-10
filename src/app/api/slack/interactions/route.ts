@@ -3,7 +3,7 @@ import { createEntry } from '@/lib/add-core';
 import { checkLink } from '@/lib/link-safety';
 import { fetchPreview } from '@/lib/link-preview';
 import { cleanTitle, tidy } from '@/lib/tidy-text';
-import { addModal, readAnswers, slackApi, verifySlack } from '@/lib/slack';
+import { addedReply, addModal, duplicateReply, readAnswers, slackApi, verifySlack } from '@/lib/slack';
 import { getTaxonomy } from '@/lib/taxonomy';
 
 type Payload = {
@@ -12,8 +12,6 @@ type Payload = {
     actions?: { action_id: string; value?: string; selected_option?: { value: string } }[];
     view?: { id: string; private_metadata: string; state: { values: never } };
 };
-
-const SITE = () => `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? 'inspo-library.vercel.app'}`;
 
 /** Slack interactivity: the button opens the modal, picking a Type changes its questions, Add opens the PR. */
 export async function POST(req: Request) {
@@ -68,11 +66,9 @@ export async function POST(req: Request) {
                 slackApi('chat.postMessage', { channel: meta.channel, thread_ts: meta.ts, text, unfurl_links: false }).catch(() => {});
             const r = await createEntry(safe.url, answers);
             if (r.status === 'added') {
-                await post(
-                    `:books: Checked in at the front desk! Our librarian is cataloguing it and finding it a shelf (${r.prUrl}). It will be on the shelf here in a few minutes: ${SITE()}/library/${r.slug}`,
-                );
+                await post(addedReply(r.slug));
             } else if (r.status === 'duplicate') {
-                await post(`:book: Already on the shelf${r.slug ? `: ${SITE()}/library/${r.slug}` : '.'}`);
+                await post(duplicateReply(r.slug));
             } else if (r.status === 'error') {
                 await post(`:warning: Stuck at the front desk: ${r.message}`);
             } else if (r.status === 'refused') {
