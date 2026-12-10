@@ -34,3 +34,4 @@ Squints | https://squints.app/ | site | tech, design | inspiration | motion, lay
 interior.dev — Micro-interactions for React | https://www.interior.dev/ | site | tech | inspiration | motion, interaction
 20 excellent website footer examples and key elements Webflow Blog | https://webflow.com/blog/website-footer-design-examples | article | design | knowledge | art-direction
 A View Transition API for the rest of us | https://motion.dev/magazine/a-view-transitions-api-for-the-rest-of-us | article | tech, design | knowledge, usable | motion, navigation, performance; View Transition API, Motion, animateView, JavaScript
+Liquid Glass UI | https://liquidglass.onemorethink.dev/docs | library, component | design, tech | usable, buildable | interaction, 3D, motion, a11y; React, WebGL2, Tailwind, copy-paste, MIT
