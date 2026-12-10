@@ -1,6 +1,8 @@
 import { after } from 'next/server';
 import { createEntry } from '@/lib/add-core';
 import { checkLink } from '@/lib/link-safety';
+import { fetchPreview } from '@/lib/link-preview';
+import { cleanTitle, tidy } from '@/lib/tidy-text';
 import { addModal, readAnswers, slackApi, verifySlack } from '@/lib/slack';
 import { getTaxonomy } from '@/lib/taxonomy';
 
@@ -25,7 +27,23 @@ export async function POST(req: Request) {
         if (a.action_id === 'open_add' && a.value) {
             const meta = JSON.parse(a.value) as { url: string; channel: string; ts: string };
             if (!checkLink(meta.url).ok) return new Response('ok');
-            await slackApi('views.open', { trigger_id: p.trigger_id, view: addModal(meta, tax) });
+            // Slack wants the modal within 3 seconds: open it at once, then fill Title and Note from the page.
+            const opened = await slackApi('views.open', { trigger_id: p.trigger_id, view: addModal(meta, tax) });
+            const viewId = opened.view?.id;
+            const hash = opened.view?.hash;
+            if (viewId && hash) {
+                after(async () => {
+                    try {
+                        const page = await fetchPreview(new URL(meta.url));
+                        if (page.status !== 'ok') return;
+                        const filled = { ...meta, title: cleanTitle(page.title), note: tidy(page.description) };
+                        // The hash makes Slack refuse the update when the person already changed the modal.
+                        await slackApi('views.update', { view_id: viewId, hash, view: addModal(filled, tax) });
+                    } catch {
+                        // The modal still works with empty fields.
+                    }
+                });
+            }
         } else if (a.action_id === 'kind' && p.view) {
             const meta = JSON.parse(p.view.private_metadata);
             await slackApi('views.update', {
