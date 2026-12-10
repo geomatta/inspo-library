@@ -30,7 +30,7 @@ export const slackApi = async (method: string, body: Record<string, unknown>) =>
         body: JSON.stringify(body),
         cache: 'no-store',
     });
-    const json = (await res.json()) as { ok: boolean; error?: string };
+    const json = (await res.json()) as { ok: boolean; error?: string; view?: { id: string; hash: string } };
     if (!json.ok) throw new Error(`slack_${json.error ?? 'error'}`);
     return json;
 };
@@ -53,7 +53,7 @@ export const buttonBlocks = (url: string, channel: string, ts: string) => [
     },
 ];
 
-type Meta = { url: string; channel: string; ts: string };
+type Meta = { url: string; channel: string; ts: string; title?: string; note?: string };
 
 const opt = (v: TaxonomyValue) => ({
     text: { type: 'plain_text', text: v.label.slice(0, 75) },
@@ -74,13 +74,13 @@ const multi = (id: string, label: string, values: TaxonomyValue[], optional = tr
     },
 });
 
-const text = (id: string, label: string, hint: string, optional = true) => ({
+const text = (id: string, label: string, hint: string, optional = true, initial = '') => ({
     type: 'input',
     block_id: id,
     optional,
     label: { type: 'plain_text', text: label },
     hint: { type: 'plain_text', text: hint },
-    element: { type: 'plain_text_input', action_id: id, max_length: 160 },
+    element: { type: 'plain_text_input', action_id: id, max_length: 160, ...(initial ? { initial_value: initial.slice(0, 160) } : {}) },
 });
 
 /** The modal. The questions after Type depend on the Type picked, so Slack asks for them in steps. */
@@ -121,8 +121,8 @@ export const addModal = (meta: Meta, tax: Taxonomy, kind = '') => {
     }
     if (kind) {
         blocks.push(
-            text('title', 'Title', 'Leave empty to use the page title.'),
-            text('note', 'Note', 'One line about what it is. Needed only when the page cannot be read.'),
+            text('title', 'Title', 'Filled from the page. Change it if you like.', true, meta.title),
+            text('note', 'Note', 'One line about what it is. Filled from the page when it can be read.', true, meta.note),
         );
     }
     return {

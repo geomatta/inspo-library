@@ -8,6 +8,7 @@ import { ShelfSteps } from '@/components/shelf-steps';
 import { addPending } from '@/lib/pending-adds';
 import { suggestTags, type Picks } from '@/lib/suggest-tags';
 import type { Taxonomy } from '@/lib/taxonomy';
+import { cleanTitle, tidy } from '@/lib/tidy-text';
 
 /** Three-step progress under the check-in message; follows the watcher's stage events. */
 function ShelfProgress({ slug }: { slug: string }) {
@@ -99,15 +100,6 @@ const ErrorIcon = () => (
         <circle cx="10" cy="14" r="1.1" fill="currentColor" />
     </svg>
 );
-
-/** "Menu hover | Codrops" → "Menu hover": drops a trailing site name after | – — or ·. */
-const cleanTitle = (t: string) => {
-    const i = Math.max(...['|', '–', '—', '·'].map((s) => t.lastIndexOf(` ${s} `)));
-    return i > 0 && t.length - i <= 44 ? t.slice(0, i).trim() : t;
-};
-
-/** The server cuts descriptions at a fixed length; end on a whole word instead of mid-word. */
-const tidy = (d: string) => (d.length >= 115 && !/[.!?…]$/.test(d) ? `${d.slice(0, d.lastIndexOf(' '))}…` : d);
 
 export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
     const [pending, start] = useTransition();
