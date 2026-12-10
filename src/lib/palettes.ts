@@ -1,11 +1,5 @@
-/** Palette options under review. The default look has no data-palette. */
+/** Themes under review. The default (no data-palette) is the Reading room. `dots` are preview colours for the picker. */
 export const PALETTES = [
-    { id: 'h', label: 'Reading room: amber, green, oak (new)' },
-    { id: '', label: 'Violet ink (current)' },
-    { id: 'b', label: 'Slate and coral' },
-    { id: 'c', label: 'Warm paper and terracotta' },
-    { id: 'd', label: 'Forest and lime' },
-    { id: 'e', label: 'Ocean and electric blue' },
-    { id: 'f', label: 'Stage: black, white, electric blue (from the library shots, flat)' },
-    { id: 'g', label: 'Ember: warm black, bone, copper (from the library shots, flat)' },
+    { id: '', label: 'Reading room', note: 'Amber, green, oak', dots: ['#9a5700', '#1f7a4d', '#4a2f1a'] },
+    { id: 'd', label: 'Forest and lime', note: 'Green, lime, charcoal', dots: ['#0b7a52', '#4d7c0f', '#08110d'] },
 ] as const;

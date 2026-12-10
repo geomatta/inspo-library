@@ -219,7 +219,7 @@ Patterns taken from a private company Next.js starter as ideas only. That starte
 - The homepage chat reads a link, suggests tags and opens a `web/<slug>` PR to `content` that auto-merges (`src/app/add/actions.ts`, `src/lib/github-pr.ts`).
 - The chat then shows "Checked in!" with three steps: Cataloguing (PR open), Shelving (merged, waiting for `main` and the deploy), On the shelf (the slug is in the production `/search-index.json`).
 - The pending add is kept in `localStorage`. `src/components/add-watcher.tsx` checks it every 15 s on any page. Each link gets one status toast (id = slug, `src/components/toast.tsx`) that updates in place through Cataloguing, Shelving and On the shelf (`src/components/shelf-steps.tsx`; the current step pulses, a static ring under reduced motion). It is not shown while the Add dialog is open. When live it links to the entry page `/library/<slug>` and a browser notification fires. After a closed PR or 30 minutes, a "Stuck at the front desk" toast links to the PR.
-- Links tagged Rebuild (`buildable`) are added to `library/build-queue.md` in the same PR. The Slack intake does the same for its build candidates. Say "build queue" to plan the builds.
+- Links tagged Rebuild (`buildable`) are added to `library/build-queue.md` in the same PR. The Slack intake does the same for its build candidates. Queued links have no plan at submit. Say "build queue": Claude writes a plan per item in `library/build-plans/<slug>.md` (source link, planned path, approach, checks), adds a `plan` field to the queue line, and George approves the plans before any build.
 
 ## Deployment (Vercel)
 

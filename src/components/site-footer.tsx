@@ -7,6 +7,7 @@ const LINKS = [
     { href: '/resources', label: 'Resources' },
     { href: '/ai', label: 'AI' },
     { href: '/design-system', label: 'Design system' },
+    { href: '/animations', label: 'Animations' },
 ];
 
 /**
@@ -59,7 +60,7 @@ export function SiteFooter() {
                                 <stop offset="1" style={{ stopColor: 'var(--color-foreground)', stopOpacity: 0 }} />
                             </linearGradient>
                         </defs>
-                        <text x="-17.5" y="384" fill="url(#footer-fill)">
+                        <text x="-15.5" y="353" fill="url(#footer-fill)">
                             Inspo
                         </text>
                     </svg>

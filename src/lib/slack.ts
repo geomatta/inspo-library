@@ -42,7 +42,7 @@ export const firstLink = (text: string) => text.match(/<(https:\/\/[^>|\s]+)(?:\
 export const buttonBlocks = (url: string, channel: string, ts: string) => [
     {
         type: 'section',
-        text: { type: 'mrkdwn', text: 'Add this link to the Inspo library? Pick what it is and I do the rest.' },
+        text: { type: 'mrkdwn', text: ':books: Shelve this link in the Inspo library? Pick what it is and the librarian does the rest.' },
         accessory: {
             type: 'button',
             action_id: 'open_add',

@@ -171,20 +171,9 @@ export function LibraryView({ entries, taxonomy }: { entries: CardEntry[]; taxon
                         data-entry=""
                         data-card=""
                         data-glass=""
-                        className="relative flex flex-col gap-3 rounded-card border border-border bg-surface-raised p-6 shadow-card"
+                        className="relative flex flex-col gap-4 rounded-card border border-border bg-surface-raised p-6 shadow-card"
                     >
-                        <h2 className="text-lg font-medium tracking-tight">
-                            {/* The link stretches over the whole card; "Open source" sits above it. */}
-                            <Link
-                                href={`/library/${e.slug}`}
-                                className="flex items-center justify-between gap-3 no-underline after:absolute after:inset-0 after:rounded-card"
-                            >
-                                {e.title}
-                                <svg data-card-arrow="" aria-hidden="true" className="shrink-0" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M4 10h12M11 5l5 5-5 5" />
-                                </svg>
-                            </Link>
-                        </h2>
+                        <h2 className="text-lg font-medium tracking-tight">{e.title}</h2>
                         <p className="flex flex-wrap gap-2 text-sm">
                             {e.purposes.map((p) => (
                                 <span
@@ -205,7 +194,19 @@ export function LibraryView({ entries, taxonomy }: { entries: CardEntry[]; taxon
                             ))}
                         </p>
                         <p className="line-clamp-4 text-sm text-muted">{e.summary}</p>
-                        <p className="mt-auto flex flex-wrap gap-4 text-sm">
+                        <p className="mt-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-2 text-sm">
+                            {/* The link stretches over the whole card; "Open source" sits above it. */}
+                            <Link
+                                href={`/library/${e.slug}`}
+                                data-card-cta=""
+                                aria-label={`View entry: ${e.title}`}
+                                className="inline-flex min-h-11 items-center no-underline after:absolute after:inset-0 after:rounded-card"
+                            >
+                                View entry
+                                <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M4 10h12M11 5l5 5-5 5" />
+                                </svg>
+                            </Link>
                             <a
                                 href={e.url}
                                 target="_blank"

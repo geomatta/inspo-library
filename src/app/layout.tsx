@@ -73,6 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     </nav>
                     <div className="flex items-center gap-1 tablet:gap-2">
                         <SearchDialog />
+                        {process.env.NODE_ENV === 'development' && <PaletteSwitcher />}
                         <ThemeToggle />
                     </div>
                 </header>
@@ -82,7 +83,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </Suspense>
                 <SiteFooter />
                 <Toaster />
-                {process.env.NODE_ENV === 'development' && <PaletteSwitcher />}
                 <AddWatcher />
                 <Analytics />
                 <SpeedInsights />

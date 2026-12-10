@@ -62,7 +62,7 @@ const clientKey = async () => {
 
 /** Gate shared by both actions. Returns an error result, or null when the caller may continue. */
 const gate = async (c: Common, kind: 'preview' | 'add'): Promise<{ status: 'error'; message: string } | null> => {
-    if (c.website) return { status: 'error', message: 'Something went wrong. Try again later.' }; // honeypot
+    if (c.website) return { status: 'error', message: 'Stuck at the front desk. Try again later.' }; // honeypot
     if (limited(`${kind}:${await clientKey()}`, kind === 'preview' ? 20 : 5)) {
         return { status: 'error', message: 'Too many tries. Wait an hour and try again.' };
     }

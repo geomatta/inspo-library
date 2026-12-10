@@ -30,7 +30,7 @@ export async function POST(req: Request) {
             await slackApi('chat.postMessage', {
                 channel,
                 thread_ts: ts,
-                text: 'Add this link to the Inspo library?',
+                text: 'Shelve this link in the Inspo library?',
                 blocks: buttonBlocks(link, channel, ts),
                 unfurl_links: false,
             });

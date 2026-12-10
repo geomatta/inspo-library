@@ -137,12 +137,15 @@ export default function Home() {
                             </span>
                             <span className="flex items-center justify-between gap-3 text-lg font-medium">
                                 {s.title}
-                                <svg data-card-arrow="" aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                            </span>
+                            <span className="mt-1 block text-sm text-muted">{s.count}</span>
+                            <span className="mt-3 block text-muted">{s.text}</span>
+                            <span data-card-cta="" className="mt-auto pt-5">
+                                View all
+                                <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                                     <path d="M4 10h12M11 5l5 5-5 5" />
                                 </svg>
                             </span>
-                            <span className="block text-sm text-muted">{s.count}</span>
-                            <span className="mt-3 block text-muted">{s.text}</span>
                         </Link>
                     </li>
                 ))}

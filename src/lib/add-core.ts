@@ -30,7 +30,7 @@ export const duplicate = (existing: string, url: string) => {
     return { status: 'duplicate' as const, existing, slug };
 };
 
-export const fail = (message = 'Something went wrong. Try again later.') => ({ status: 'error' as const, message });
+export const fail = (message = 'Stuck at the front desk. Try again later.') => ({ status: 'error' as const, message });
 
 export const clean = (s: unknown, max: number) =>
     String(s ?? '')

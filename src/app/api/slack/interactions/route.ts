@@ -50,13 +50,15 @@ export async function POST(req: Request) {
                 slackApi('chat.postMessage', { channel: meta.channel, thread_ts: meta.ts, text, unfurl_links: false }).catch(() => {});
             const r = await createEntry(safe.url, answers);
             if (r.status === 'added') {
-                await post(`Added. It is in review (${r.prUrl}) and goes live in a few minutes: ${SITE()}/library/${r.slug}`);
+                await post(
+                    `:books: Checked in at the front desk! Our librarian is cataloguing it and finding it a shelf (${r.prUrl}). It will be on the shelf here in a few minutes: ${SITE()}/library/${r.slug}`,
+                );
             } else if (r.status === 'duplicate') {
-                await post(`This link is already in the library${r.slug ? `: ${SITE()}/library/${r.slug}` : '.'}`);
+                await post(`:book: Already on the shelf${r.slug ? `: ${SITE()}/library/${r.slug}` : '.'}`);
             } else if (r.status === 'error') {
-                await post(`I could not add it: ${r.message}`);
+                await post(`:warning: Stuck at the front desk: ${r.message}`);
             } else if (r.status === 'refused') {
-                await post('I cannot add this link.');
+                await post(':no_entry_sign: Not for the shelf: I cannot add this link.');
             }
         });
         return Response.json({ response_action: 'clear' });

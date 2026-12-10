@@ -23,6 +23,17 @@ export type Toast = {
 
 const EVENT = 'inspo:toast';
 const LIMIT = 6;
+const STORE = 'inspo:toasts';
+
+/** Toasts survive a reload: kept in localStorage, restored on mount, removed when dismissed. */
+const load = (): Toast[] => {
+    try {
+        const list = JSON.parse(localStorage.getItem(STORE) ?? '[]');
+        return Array.isArray(list) ? list.filter((t) => t && typeof t.id === 'string' && typeof t.title === 'string').slice(0, LIMIT) : [];
+    } catch {
+        return [];
+    }
+};
 
 /** Pass an id to update that toast in place (one toast per link); without one a new toast opens. */
 export const showToast = (t: Omit<Toast, 'id'> & { id?: string }) =>
@@ -64,6 +75,24 @@ function ToastAction({ action, onFollow }: { action: NonNullable<Toast['action']
 export function Toaster() {
     const [toasts, setToasts] = useState<Toast[]>([]);
     const region = useRef<HTMLDivElement>(null);
+    const restored = useRef(false);
+
+    // Restore after the first render (not during it), so the server and client markup match.
+    useEffect(() => {
+        const saved = load();
+        restored.current = true;
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- reads browser storage once on mount
+        if (saved.length) setToasts((list) => saved.reduceRight((acc, t) => (acc.some((x) => x.id === t.id) ? acc : [...acc, t]), list));
+    }, []);
+
+    useEffect(() => {
+        if (!restored.current) return;
+        try {
+            localStorage.setItem(STORE, JSON.stringify(toasts));
+        } catch {
+            // Storage blocked: the toast just will not survive a reload.
+        }
+    }, [toasts]);
 
     useEffect(() => {
         const onToast = (e: Event) => setToasts((list) => merge(list, (e as CustomEvent<Toast>).detail));
@@ -116,7 +145,7 @@ export function Toaster() {
                             onClick={() => close(t.id)}
                             aria-label={`Dismiss: ${t.title}`}
                             data-chat-close=""
-                            className="inline-flex size-11 shrink-0 items-center justify-center rounded-pill"
+                            className="inline-flex size-11 shrink-0 items-center justify-center rounded-round"
                         >
                             <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                                 <path d="M6 6l12 12M18 6L6 18" />
