@@ -32,7 +32,7 @@ export type BoardingPassProps = {
     destination: string;
     /** Timeline of values. The first leg is the resting state. */
     legs: readonly BoardingLeg[];
-    /** Length of one loop in ms. Default 7500. */
+    /** Length of one loop in ms. Default 4875. */
     loopDuration?: number;
     labels: { gate: string; boards: string; seat: string };
     /** Accessible name of the plane icon, or empty to hide it. Default empty. */
@@ -54,7 +54,7 @@ export function BoardingPass({
     origin,
     destination,
     legs,
-    loopDuration = 7500,
+    loopDuration = 4875,
     labels,
     planeLabel = '',
     flapDuration = 1000,

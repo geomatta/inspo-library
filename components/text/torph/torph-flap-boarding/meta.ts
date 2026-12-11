@@ -8,7 +8,7 @@ export default defineMeta({
     features: [
         'gate, time, seat and origin flip like a departure board',
         'ticket with notched stub and dashed perforation (CSS mask)',
-        'timeline of changes loops every 7.5 s',
+        'timeline of changes loops every 4.9 s',
         'scales with its container (design units)',
         'real text in the DOM, holds the first values under reduced motion',
     ],

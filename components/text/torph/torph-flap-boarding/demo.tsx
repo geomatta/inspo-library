@@ -57,13 +57,12 @@ const useOrigin = (): string => {
     return origin === DESTINATION ? FALLBACK : origin;
 };
 
-// One beat in the source is 1000 ms here.
+// Cue times measured on the live source page.
 const LEGS: BoardingLeg[] = [
     { at: 0, gate: 'B12', time: '09:40', seat: '14A' },
-    { at: 1500, gate: 'C04', time: '09:40', seat: '14A' },
-    { at: 3000, gate: 'C04', time: '10:25', seat: '14A' },
-    { at: 4500, gate: 'C04', time: '10:25', seat: '03C' },
-    { at: 6000, gate: 'C04', time: '10:25', seat: '03C' },
+    { at: 1000, gate: 'C04', time: '09:40', seat: '14A' },
+    { at: 2000, gate: 'C04', time: '10:25', seat: '14A' },
+    { at: 3000, gate: 'C04', time: '10:25', seat: '03C' },
 ];
 
 export default function BoardingPassDemo(): ReactElement {

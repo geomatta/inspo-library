@@ -41,11 +41,11 @@ export type SlotAuthProps = {
     codes: readonly string[];
     /** Accessible name for the timeout ring. */
     timeoutLabel: string;
-    /** Time one code stays, in ms. Default 3500. */
+    /** Time one code stays, in ms. Default 2270. */
     codeDuration?: number;
     /** Delay between one cell turning and the next, in ms. Default 70. */
     stagger?: number;
-    /** Morph duration per cell, in ms. Default 900. */
+    /** Morph duration per cell, in ms. Default 650. */
     morphDuration?: number;
     /** Insert a wider gap after this many digits (reads in groups). Default 3. 0 for none. */
     groupAfter?: number;
@@ -58,9 +58,9 @@ export function SlotAuth({
     title,
     codes,
     timeoutLabel,
-    codeDuration = 3500,
+    codeDuration = 2270,
     stagger = 70,
-    morphDuration = 900,
+    morphDuration = 650,
     groupAfter = 3,
     autoPlay = true,
     className,

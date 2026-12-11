@@ -8,7 +8,7 @@ export default defineMeta({
     features: [
         'six cells, each turns to its new digit through a slot window',
         'cells turn one after another with a 70 ms stagger',
-        'codes cycle every 3.5 s with a draining timeout ring',
+        'codes cycle every 2.27 s with a draining timeout ring',
         'digits read in two groups of three',
         'scales with its container (design units)',
         'real text in the DOM, holds the first code under reduced motion',
