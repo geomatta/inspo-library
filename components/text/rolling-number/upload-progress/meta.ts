@@ -1,0 +1,35 @@
+import { defineMeta } from '@/lib/meta';
+
+export default defineMeta({
+    title: 'Rolling number: upload progress',
+    category: 'text',
+    subCategory: 'rolling-number',
+    tags: ['motion', 'number', 'text', 'progress', 'percent', 'animation'],
+    features: [
+        'rolling percent formatted with Intl (percent style)',
+        'progress bar tied to the same value',
+        'upload chunk adds 10 percent, restart resets',
+        'button disables and reads Uploaded at 100 percent',
+        'click animates, keyboard activation jumps',
+        'real text in the DOM (sr-only value plus aria-hidden layer)',
+        'respects reduced motion (library and bar)',
+    ],
+    tokens: [
+        'color-surface-raised',
+        'color-surface-sunken',
+        'color-border',
+        'color-foreground',
+        'color-muted',
+        'color-accent',
+        'radius-panel',
+        'radius-control',
+        'radius-pill',
+        'text-xs',
+        'text-sm',
+        'font-weight-medium',
+        'tracking-tight',
+    ],
+    sourceUrl: 'https://rolling.kitlangton.dev/',
+    entry: 'rolling-number',
+    dependencies: ['@kitlangton/rolling-number@0.4.1'],
+});

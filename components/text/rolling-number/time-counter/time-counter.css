@@ -1,0 +1,4 @@
+/* The unit glyphs ("ms") use the muted colour, as in the source. */
+[data-time-counter] .rn-slot[data-rn-key^='unit:'] {
+    color: var(--time-counter-unit, var(--color-muted));
+}
