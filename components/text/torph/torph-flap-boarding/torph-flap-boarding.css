@@ -1,0 +1,98 @@
+/* Sizes are in design units: the ticket is 900 units wide and scales with its frame. */
+[data-torph='flap-boarding'] {
+    container-type: inline-size;
+    max-width: 34rem;
+    margin-inline: auto;
+    --torph-flap-boarding-u: calc(100cqw / 900);
+}
+
+/* The mask cuts the notches and would clip an inset border, so the hairline is a filter on a wrapper. */
+[data-torph='flap-boarding'] [data-part='shadow'] {
+    filter: drop-shadow(0 0 1px color-mix(in srgb, var(--color-border-strong) 60%, transparent));
+}
+
+/* A ticket stub: a notch where the perforation meets each edge. */
+[data-torph='flap-boarding'] [data-part='ticket'] {
+    --stub: calc(240 * var(--torph-flap-boarding-u));
+    --notch: calc(28 * var(--torph-flap-boarding-u));
+    --perforation: max(1px, calc(3 * var(--torph-flap-boarding-u)));
+    /* On the middle of the perforation, which is drawn inside the stub's edge. */
+    --notch-x: calc(100% - var(--stub) + var(--perforation) / 2);
+
+    display: flex;
+    width: 100%;
+    border-radius: calc(36 * var(--torph-flap-boarding-u));
+    background: var(--torph-flap-boarding-card, var(--color-surface-raised));
+    mask:
+        radial-gradient(circle at var(--notch-x) 0, transparent var(--notch), #000 calc(var(--notch) + 0.5px)),
+        radial-gradient(circle at var(--notch-x) 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px));
+    mask-composite: intersect;
+}
+
+[data-torph='flap-boarding'] [data-part='main'] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: calc(36 * var(--torph-flap-boarding-u));
+    min-width: 0;
+    padding: calc(52 * var(--torph-flap-boarding-u)) calc(56 * var(--torph-flap-boarding-u));
+}
+
+[data-torph='flap-boarding'] [data-part='heading'] {
+    font-size: max(0.6875rem, calc(26 * var(--torph-flap-boarding-u)));
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+}
+
+[data-torph='flap-boarding'] [data-part='route'] {
+    display: flex;
+    align-items: center;
+    gap: calc(36 * var(--torph-flap-boarding-u));
+    font-size: calc(112 * var(--torph-flap-boarding-u));
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+}
+
+[data-torph='flap-boarding'] [data-part='plane'] {
+    width: calc(64 * var(--torph-flap-boarding-u));
+    height: calc(64 * var(--torph-flap-boarding-u));
+    fill: var(--torph-flap-boarding-accent, var(--color-accent));
+}
+
+[data-torph='flap-boarding'] [data-part='fields'] {
+    display: flex;
+    gap: calc(80 * var(--torph-flap-boarding-u));
+}
+
+[data-torph='flap-boarding'] [data-part='field'] {
+    display: flex;
+    flex-direction: column;
+    gap: calc(8 * var(--torph-flap-boarding-u));
+    font-family: var(--font-mono);
+    font-size: calc(60 * var(--torph-flap-boarding-u));
+    font-weight: 600;
+}
+
+[data-torph='flap-boarding'] [data-part='field'] small {
+    font-family: var(--font-sans);
+    font-size: max(0.625rem, calc(22 * var(--torph-flap-boarding-u)));
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+}
+
+[data-torph='flap-boarding'] [data-part='stub'] {
+    display: grid;
+    place-items: center;
+    width: var(--stub);
+    border-left: var(--perforation) dashed var(--color-border-strong);
+}
+
+[data-torph='flap-boarding'] [data-part='stub'] [data-part='field'] {
+    align-items: center;
+    font-size: calc(80 * var(--torph-flap-boarding-u));
+}

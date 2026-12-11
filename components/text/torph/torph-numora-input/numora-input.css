@@ -1,0 +1,55 @@
+/* numora's field, worn under the morph. The rule below is a pseudo element, not padding:
+   the host is inset to this box, so padding would offset the input's glyphs from the display's. */
+[data-part='torph-numora-input-field']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -0.75rem;
+    height: 1px;
+    background: var(--color-border-strong);
+    transition: background-color 150ms ease, height 150ms ease;
+}
+
+[data-part='torph-numora-input-field']:focus-within::after {
+    height: 2px;
+    background: var(--color-accent);
+}
+
+[data-part='torph-numora-input-field'] ::selection {
+    color: var(--color-accent-foreground);
+    background: var(--color-accent);
+}
+
+[data-part='torph-numora-input-display'] {
+    pointer-events: none;
+    white-space: pre;
+}
+
+[data-part='torph-numora-input-host'] {
+    position: absolute;
+    inset: 0;
+}
+
+[data-part='torph-numora-input-host'] input {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: transparent;
+    caret-color: var(--color-accent);
+    outline: none;
+    box-shadow: none;
+    font: inherit;
+}
+
+[data-part='torph-numora-input-host'] input::placeholder {
+    color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-part='torph-numora-input-field']::after {
+        transition: none;
+    }
+}

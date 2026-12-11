@@ -1,0 +1,36 @@
+# Torph: relative time, AI spec
+
+## What this is
+A wrapper over `torph@0.2.0` (`TextMorph` from `torph/react`). Do not rebuild the morph. Source example: "RelativeTime" on https://torph.lochie.me/examples. No plugin.
+
+## Anatomy
+- `span` line: 18 px, weight 600, line height 1.35, foreground colour.
+- Static `label` text, a space, then `<TextMorph>{items[index]}</TextMorph>` (renders a `span`).
+- `index.tsx` (`'use client'`) holds two small hooks: `usePrefersReducedMotion` and `useCycle(length, interval)`.
+
+## Test data vs component
+Component: line style, cycle timer, typed props (`label`, `items`, `interval`, `className`). Test data in `demo.tsx` only: "Edited", the six times, the neutral container.
+
+## States
+One state per value. The index advances every `interval` ms and wraps. Reduced motion: index stays 0, no timer.
+
+## Accessibility
+Torph keeps the real text in the DOM: an accessible copy for screen readers and an `aria-hidden` animated layer. The label and the time read as one sentence. Not interactive, so no focus or tap target rule applies. If the value updates while a user reads, announce it with `aria-live="polite"` on the wrapper, or use a `<time>` element outside the morph (see Variations).
+
+## SEO and GEO
+The current value is plain text in the DOM next to its label. For a machine readable date, render a `<time dateTime>` next to it with the real timestamp.
+
+## Animation
+Morph: library (default duration and ease). Shared letters stay, the library moves only the changed parts. Timer: `setInterval`, cleared on unmount and under reduced motion.
+
+## Tokens
+Project: `color-surface-raised`, `color-border`, `color-foreground`, `radius-panel`, `font-weight-semibold`.
+Own variable: `--relative-time-size` (default 1.125rem, source 18 px).
+
+## Optimization
+One small client island. Only `torph` as extra dependency. One interval timer.
+
+## Variations (document only)
+- Real clock: replace the cycle with `formatDistanceToNow` on a one minute timer.
+- Machine readable date: wrap the line in `<time dateTime={iso}>`.
+- Live announcements: add `aria-live="polite"`.
