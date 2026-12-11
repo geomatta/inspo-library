@@ -4,12 +4,8 @@
 - Added: 2026-12-09
 - Kind: article
 - Field: design
-- Purpose: knowledge
-- Topic: art-direction
-- Proposed: topic: footer
-- Proposed: topic: design
-- Proposed: topic: ui
-- Proposed: topic: inspiration
+- Purpose: knowledge, buildable
+- Topic: layout, footer
 - Status: needs-enrichment
 
 ## What it is
