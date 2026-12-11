@@ -52,6 +52,16 @@ export function NumoraField({
         setCaret(input.selectionStart ?? undefined);
     }, []);
 
+    // Typing in the field takes it over from the demo script. A listener on the host, not a JSX handler:
+    // the host is a plain container, and the typing happens in the input Numora puts inside it.
+    useEffect(() => {
+        const host = hostRef.current;
+        if (!host) return;
+        const take = () => setTaken(true);
+        host.addEventListener('keydown', take);
+        return () => host.removeEventListener('keydown', take);
+    }, []);
+
     useEffect(() => {
         const host = hostRef.current;
         if (!host) return;
@@ -115,8 +125,6 @@ export function NumoraField({
             <div
                 data-part="torph-numora-input-host"
                 ref={hostRef}
-                // Not on focus: Safari focuses the field when the script sets its caret.
-                onKeyDown={() => setTaken(true)}
             />
         </label>
     );
