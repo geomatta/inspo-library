@@ -1,0 +1,64 @@
+/* Avatar stack: members grow in and out. Width and margin follow the source (small box, cheap). */
+[data-part="avatar"] {
+    --team-plan-size: 2.125rem;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--team-plan-size);
+    height: var(--team-plan-size);
+    margin-right: -0.5625rem;
+    overflow: hidden;
+    border: 2px solid var(--team-plan-avatar-ring, var(--color-surface-sunken));
+    border-radius: var(--radius-round);
+    background: var(--color-surface-raised);
+    color: var(--color-muted);
+    transition:
+        width var(--team-plan-duration, 500ms) var(--team-plan-ease, ease-out),
+        margin-right var(--team-plan-duration, 500ms) var(--team-plan-ease, ease-out),
+        border-width var(--team-plan-duration, 500ms) var(--team-plan-ease, ease-out),
+        transform var(--team-plan-duration, 500ms) var(--team-plan-ease, ease-out),
+        opacity calc(var(--team-plan-duration, 500ms) * 0.65) var(--team-plan-ease, ease-out);
+}
+[data-part="avatar"]:nth-child(2n) {
+    background: var(--color-surface);
+}
+[data-part="avatar"]:nth-child(3n) {
+    background: var(--color-surface-sunken);
+}
+[data-part="avatar"][data-present='false'] {
+    width: 0;
+    margin-right: 0;
+    border-width: 0;
+    transform: scale(0.4);
+    opacity: 0;
+}
+[data-part="avatar"] > svg {
+    width: 1.875rem;
+    height: 1.875rem;
+    flex: none;
+}
+[data-part="extra"] {
+    padding-left: 1.25rem;
+    transition:
+        opacity calc(var(--team-plan-duration, 500ms) * 0.65) var(--team-plan-ease, ease-out),
+        transform var(--team-plan-duration, 500ms) var(--team-plan-ease, ease-out);
+}
+[data-part="extra"][data-present='false'] {
+    opacity: 0;
+    transform: translateX(-6px);
+}
+[data-part="stack"][data-animated='false'] :is([data-part="avatar"], [data-part="extra"]) {
+    transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    [data-part="avatar"],
+    [data-part="extra"] {
+        transition: none;
+    }
+}
+@media (forced-colors: active) {
+    [data-part="avatar"] {
+        border-color: CanvasText;
+    }
+}

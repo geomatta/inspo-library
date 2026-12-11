@@ -1,0 +1,15 @@
+# likes: verification
+
+Round 1, 2026-12-10. Chrome DevTools, dev server on localhost. Source: <https://rolling.kitlangton.dev/> (example "Likes"). The instance uses the real library (`@kitlangton/rolling-number@0.4.1`), so the digit rolling is the source's own.
+
+| Check | Source | Instance |
+|---|---|---|
+| Number font size | 36 px | 36 px |
+| Behaviour | | Click like: 1,204 to 1,205. Hold for SUPER LIKE not measured |
+| Console errors | none | none |
+
+Differences kept on purpose: none known.
+
+Not compared: motion curves frame by frame, real touch devices, reduced-motion path. Font weight is 500 (source 450) and the project font replaces the source font, because only the theme font tokens are allowed.
+
+Update 2026-12-10: the motion now uses the source's critically damped spring (own `spring.ts`, re-implemented from the MIT source, credit in the file). It replaces the earlier CSS curve approximation. Motion curves are not compared frame by frame.
