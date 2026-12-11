@@ -1,6 +1,6 @@
 # Build plan: Rolling Number
 
-- Status: proposed (waiting for George's approval)
+- Status: built (11 instances, nested under components/text/rolling-number), 2026-12-11
 - Source: https://rolling.kitlangton.dev/ (repo: https://github.com/kitlangton/rolling-number, docs: https://rolling.kitlangton.dev/llms.txt)
 - Entry: library/entries/rolling-number.md
 - Planned path: `components/text/rolling-number/<instance>/`
@@ -44,8 +44,8 @@ Options panel on the page (duration and spring) become props, not instances. Che
 
 Compare against the source in the browser: digit height, roll duration (500 ms default on the page), spring curve. Record in `reference/compare.md`.
 
-## Decisions for George
+## Decisions (George, 2026-12-10)
 
-1. Approve this plan?
-2. Add `@kitlangton/rolling-number@0.4.1` as a dependency?
-3. Build all 11 instances, or a first batch (1, 3, 6, 8, 11)?
+- Plan approved. The dependency is approved: add it pinned and list it in `meta.ts` `dependencies`.
+- Build all instances (no first batch).
+- Look and behaviour must match the source exactly: verify each instance against the source in the browser (see Verify at build).
