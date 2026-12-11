@@ -32,7 +32,7 @@ pnpm add torph@0.2.0
 | `heading` | none | Small caps line on top |
 | `origin`, `destination` | none | Airport codes. `origin` flips when it changes |
 | `legs` | none | Timeline `{ at, gate, time, seat }`, `at` in ms |
-| `loopDuration` | 7500 | ms of one loop |
+| `loopDuration` | 4875 | ms of one loop |
 | `labels` | none | `{ gate, boards, seat }` |
 | `planeLabel` | empty | Accessible name of the plane icon, empty hides it |
 | `flapDuration` | 1000 | ms of each flip |
@@ -44,7 +44,7 @@ The component is layout, style, timeline playback and typed props. The flight li
 
 ## Notes
 
-- The source drives timing from a site clock ("beats", not in the examples source). Here one beat is 1000 ms (cues at 0, 1.5, 3, 4.5, 6 beats, loop 7.5).
+- Timing measured on the live page (2026-12-11): cues about 1 s apart (gate, time, seat), loop about 4.88 s, each flip about 1 s. Adjust with the props.
 - The source plane fill is its brand colour. Here it defaults to the accent token.
 - Own variables: `--torph-flap-boarding-card`, `--torph-flap-boarding-accent`.
 - Under reduced motion the first leg is held.

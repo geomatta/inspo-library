@@ -27,9 +27,9 @@ pnpm add torph@0.2.0
 | `title` | none | Heading text |
 | `codes` | none | Codes to cycle, same length |
 | `timeoutLabel` | none | Accessible name of the ring |
-| `codeDuration` | 3500 | ms one code stays |
+| `codeDuration` | 2270 | ms one code stays |
 | `stagger` | 70 | ms between cells |
-| `morphDuration` | 900 | ms of each cell's morph |
+| `morphDuration` | 650 | ms of each cell's morph |
 | `groupAfter` | 3 | Gap after this many digits, 0 for none |
 | `autoPlay` | true | Set false to hold one code |
 | `className` | none | Extra classes |
@@ -40,7 +40,7 @@ The component is layout, style and behaviour. The codes, heading and label live 
 
 ## Notes
 
-- The source drives timing from a site clock ("beats", not in the examples source). Here one beat is 1000 ms: the source's 3.5 beats per code is 3500 ms and its 0.9 beat morph is 900 ms. Adjust with the props.
+- Timing measured on the live page (2026-12-11): one code every about 2.27 s, each cell turns for about 650 ms, 70 ms between cells. Adjust with the props.
 - Sizes scale with the container width (880 design units across the card).
 - Own variables: `--torph-slot-auth-card`, `--torph-slot-auth-cell`, `--torph-slot-auth-accent`.
 - Under reduced motion the first code is held and the ring stays full.
