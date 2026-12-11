@@ -33,7 +33,6 @@ Contentful for Figma | https://www.contentful.com/blog/contentful-for-figma/ | a
 Squints | https://squints.app/ | site | tech, design | inspiration | motion, layout
 interior.dev — Micro-interactions for React | https://www.interior.dev/ | site | tech | inspiration | motion, interaction
 20 excellent website footer examples and key elements Webflow Blog | https://webflow.com/blog/website-footer-design-examples | article | design | knowledge, buildable | layout, footer
-20 excellent website footer examples and key elements Webflow Blog | https://webflow.com/blog/website-footer-design-examples | article | design | knowledge | art-direction
 makemepulse | https://www.makemepulse.com/ | inspiration | design | inspiration | agency, immersive, bold, 3D, motion; WebGL
 Jesper Landberg | https://jesperlandberg.com/ | inspiration | design | inspiration | portfolio, dark, minimal, motion
 Prägen Hätlen | https://www.pragenhatlen.com/ | inspiration | design | inspiration | luxury, immersive, dark, shop
