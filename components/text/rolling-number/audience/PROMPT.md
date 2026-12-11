@@ -5,7 +5,7 @@ Build an `Audience` card with the real library `@kitlangton/rolling-number@0.4.1
 ## Layout (top to bottom, gap 12 px, padding 20 px, min height 13rem, rounded panel, sunken surface, 1px border)
 1. `h2` title, small, muted.
 2. Small muted label ("Followers") above a `RollingNumber` (36 px, weight 500, letter spacing -0.055em, tabular numbers).
-3. Bar chart SVG: `viewBox 0 0 240 80`, `preserveAspectRatio="none"`, full width, height 46 px, `aria-hidden`, muted colour. Baseline `M0 76h240` at 35% opacity. Seven rects, heights 20, 32, 25, 46, 38, 60, 72, x = 7 + i x 33, width 18, rx 2, last at full opacity and others 30%. Each rect `transform-box: fill-box; transform-origin: center bottom; transform: scaleY(.45)` inactive, `scaleY(1)` active, transition `duration` (500 ms) with easing = the source's critically damped spring (Kit Langton, MIT, https://github.com/kitlangton/rolling-number), re-implemented in `spring.ts`: x(t) = target + (d + (v + 10 d) t) e^(-10 t), t from 0 to 1 over `duration` (default 500 ms), d = from - target, v = start velocity, 49 samples, played as a CSS `linear(...)` easing (`--audience-ease`, from `spring.ts`), rects 3 to 8 delayed 20 ms apart.
+3. Bar chart SVG: `viewBox 0 0 240 80`, `preserveAspectRatio="none"`, full width, height 46 px, `aria-hidden`, muted colour. Baseline `M0 76h240` at 35% opacity. Seven rects, heights 20, 32, 25, 46, 38, 60, 72, x = 7 + i x 33, width 18, rx 2, last at full opacity and others 30%. Each rect `transform-box: fill-box; transform-origin: center bottom; transform: scaleY(.45)` inactive, `scaleY(1)` active, transition `duration` (500 ms) with easing = the source's critically damped spring (Kit Langton, MIT, https://github.com/kitlangton/rolling-number), re-implemented in `../_shared/spring.ts`: x(t) = target + (d + (v + 10 d) t) e^(-10 t), t from 0 to 1 over `duration` (default 500 ms), d = from - target, v = start velocity, 49 samples, played as a CSS `linear(...)` easing (`--audience-ease`, from `spring.ts`), rects 3 to 8 delayed 20 ms apart.
 4. Button at the bottom, 44 px high, bordered raised surface, small text.
 
 ## Behaviour
@@ -19,3 +19,9 @@ Only theme tokens. Own variables `--audience-number-size`, `--audience-duration`
 - Keyboard Enter or Space: jumps with no roll. Focus ring visible.
 - Reduced motion: no animation. Screen reader reads the number once.
 - 375 px: no overflow.
+
+## Shared files
+
+Also create these helper files, because the component imports them (do not inline copies):
+
+- `components/text/rolling-number/_shared/spring.ts`: `spring`, `springEasing`, `sample`, `animateNow` and `Track`: the source's critically damped spring and its Track helper, re-implemented from the MIT source of @kitlangton/rolling-number (Kit Langton), with the credit in the file header.

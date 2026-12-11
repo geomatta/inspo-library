@@ -16,3 +16,9 @@ Build a `TimeCounter` React component showing the time spent on the page in mill
 - Switch tabs and back: no stuck animation, value correct.
 - 375 px: number fits without horizontal scroll. Reduced motion: plain text updates.
 - No console errors. No Tailwind default palette classes.
+
+## Shared files
+
+Also create these helper files, because the component imports them (do not inline copies):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

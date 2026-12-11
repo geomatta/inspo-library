@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactElement } from 'react';
 import { RollingNumber } from '@kitlangton/rolling-number/react';
 import '@kitlangton/rolling-number/styles.css';
 import { cn } from '@/styles/utils';
+import { usePrefersReducedMotion } from '../../_shared/use-prefers-reduced-motion';
 
 /**
  * Revenue: the "Revenue" card of the Rolling Number demo. A currency amount that
@@ -29,18 +30,6 @@ export type RevenueProps = {
     motionBlur?: boolean;
     className?: string;
 };
-
-function usePrefersReducedMotion(): boolean {
-    const [reduced, setReduced] = useState(false);
-    useEffect(() => {
-        const media = matchMedia('(prefers-reduced-motion: reduce)');
-        const read = () => setReduced(media.matches);
-        read();
-        media.addEventListener('change', read);
-        return () => media.removeEventListener('change', read);
-    }, []);
-    return reduced;
-}
 
 export function Revenue({
     value,

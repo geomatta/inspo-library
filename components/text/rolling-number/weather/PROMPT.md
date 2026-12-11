@@ -17,3 +17,9 @@ Use only project tokens. No default Tailwind palette.
 - Shows -4.5 with the unit. Plus gives +0.5 (sign flips, digits roll), plus again +5.5; minus goes back.
 - Tint changes with the last direction. Keyboard activation jumps with no animation; focus ring visible.
 - Reduced motion: no rolling, no tint transition. 375 px: no overflow, buttons 44 px.
+
+## Shared files
+
+Also create these helper files, because the component imports them (do not inline copies):
+
+- `components/text/rolling-number/_shared/spring.ts`: `spring`, `springEasing`, `sample`, `animateNow` and `Track`: the source's critically damped spring and its Track helper, re-implemented from the MIT source of @kitlangton/rolling-number (Kit Langton), with the credit in the file header.

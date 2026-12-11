@@ -14,7 +14,7 @@ A wrapper around `@kitlangton/rolling-number@0.4.1` (`RollingNumber` from `@kitl
 - Release inside the button: add 1, or a random amount in `superRange` if held long enough. Release outside, pointer cancel, lost capture, blur, Escape, tab hidden: cancel with no like.
 - Click without pointer press (keyboard Enter, `event.detail === 0`) adds 1 without animation.
 - Space held acts as a hold, without motion.
-- Heart springs from scale 0.72 (like) or 1.4 (super) to 1 over `duration` with the source's critically damped spring (Kit Langton, MIT, https://github.com/kitlangton/rolling-number), re-implemented in `spring.ts`: x(t) = target + (d + (v + 10 d) t) e^(-10 t), t from 0 to 1 over `duration` (default 500 ms), d = from - target, v = start velocity, 49 samples, played as a CSS `linear(...)` easing (`springEasing(duration)` as the WAAPI easing).
+- Heart springs from scale 0.72 (like) or 1.4 (super) to 1 over `duration` with the source's critically damped spring (Kit Langton, MIT, https://github.com/kitlangton/rolling-number), re-implemented in `../_shared/spring.ts`: x(t) = target + (d + (v + 10 d) t) e^(-10 t), t from 0 to 1 over `duration` (default 500 ms), d = from - target, v = start velocity, 49 samples, played as a CSS `linear(...)` easing (`springEasing(duration)` as the WAAPI easing).
 
 ## Test data vs component
 Component: layout, style, behaviour, props. Test data: title, `initialValue`, all copy in `labels`: in `demo.tsx` only.
@@ -42,3 +42,9 @@ Library CSS and JS are small and client only. No per-frame work in our code. Off
 - Different super range or hold time: `chargeMs`, `superRange`.
 - Persist likes: use `onLike`.
 - Flap style: pass `mode="flap"` to `RollingNumber` in `index.tsx`.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/rolling-number/_shared/spring.ts`: `spring`, `springEasing`, `sample`, `animateNow` and `Track`: the source's critically damped spring and its Track helper, re-implemented from the MIT source of @kitlangton/rolling-number (Kit Langton), with the credit in the file header.

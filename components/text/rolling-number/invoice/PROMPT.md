@@ -21,3 +21,9 @@ Build an `Invoice` card component using the real library `@kitlangton/rolling-nu
 - Tab shows a visible focus ring. Buttons are at least 44 px tall.
 - Reduced motion: no roll, no pill slide.
 - DOM holds the total as real text. 375 px: card fits without overflow.
+
+## Shared files
+
+Also create these helper files, because the component imports them (do not inline copies):
+
+- `components/text/rolling-number/_shared/spring.ts`: `spring`, `springEasing`, `sample`, `animateNow` and `Track`: the source's critically damped spring and its Track helper, re-implemented from the MIT source of @kitlangton/rolling-number (Kit Langton), with the credit in the file header.

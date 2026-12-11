@@ -5,7 +5,7 @@ import { RollingNumber } from '@kitlangton/rolling-number/react';
 import '@kitlangton/rolling-number/styles.css';
 import './invoice.css';
 import { cn } from '@/styles/utils';
-import { springEasing } from './spring';
+import { springEasing } from '../_shared/spring';
 
 /**
  * Invoice: a card with a document line, a total that rolls and a currency switch.

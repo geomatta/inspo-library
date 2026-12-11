@@ -4,7 +4,7 @@ import '@kitlangton/rolling-number/styles.css';
 import { RollingNumber } from '@kitlangton/rolling-number/react';
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
 import { cn } from '@/styles/utils';
-import { springEasing } from './spring';
+import { springEasing } from '../_shared/spring';
 
 const QUERY = '(prefers-reduced-motion: reduce)';
 

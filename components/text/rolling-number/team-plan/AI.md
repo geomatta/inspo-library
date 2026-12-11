@@ -11,7 +11,7 @@ A wrapper around `@kitlangton/rolling-number@0.4.1` (`RollingNumber` from `@kitl
 ## Behaviour
 - Slider `onChange` sets `{ value, animated }`. `animated` is true only while a pointer is down. Keyboard or blur clears it, so key repeat jumps.
 - Avatars toggle `data-present`; CSS transitions width, margin, border, transform, opacity on `--team-plan-duration` and `--team-plan-ease`.
-- Suffix: a `ResizeObserver` on the price box. On a width change a `Track` (from `spring.ts`, ported from the source's `src/track.ts`) plays `spring(current offset + old width - new width, 0, current velocity, duration)` as a `translateX` and keeps velocity on interruption. Spring: the source's critically damped spring (Kit Langton, MIT, https://github.com/kitlangton/rolling-number), re-implemented in `spring.ts`: x(t) = target + (d + (v + 10 d) t) e^(-10 t), t from 0 to 1 over `duration` (default 500 ms), d = from - target, v = start velocity, 49 samples, played as a CSS `linear(...)` easing. Skipped (offset reset to 0) when not animated or reduced motion.
+- Suffix: a `ResizeObserver` on the price box. On a width change a `Track` (from `../_shared/spring.ts`, ported from the source's `src/track.ts`) plays `spring(current offset + old width - new width, 0, current velocity, duration)` as a `translateX` and keeps velocity on interruption. Spring: the source's critically damped spring (Kit Langton, MIT, https://github.com/kitlangton/rolling-number), re-implemented in `../_shared/spring.ts`: x(t) = target + (d + (v + 10 d) t) e^(-10 t), t from 0 to 1 over `duration` (default 500 ms), d = from - target, v = start velocity, 49 samples, played as a CSS `linear(...)` easing. Skipped (offset reset to 0) when not animated or reduced motion.
 
 ## Test data vs component
 Component: layout, style, behaviour, props. Test data: title, suffix, label, price per seat, currency, initial seats: in `demo.tsx` only.
@@ -38,3 +38,9 @@ No per-frame work in our code. One ResizeObserver. Library pauses offscreen numb
 - Plus and minus stepper instead of a slider: call the same `setSeats` with `animated: true` from two buttons (44 px each).
 - Several currencies or a locale switch: pass `currency` and `locales`.
 - Volume discount: change the price calculation, keep `RollingNumber value`.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/rolling-number/_shared/spring.ts`: `spring`, `springEasing`, `sample`, `animateNow` and `Track`: the source's critically damped spring and its Track helper, re-implemented from the MIT source of @kitlangton/rolling-number (Kit Langton), with the credit in the file header.

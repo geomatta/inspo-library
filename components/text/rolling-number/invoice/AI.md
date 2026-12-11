@@ -26,7 +26,7 @@ Selected code, animated or instant, first placement (no slide).
 The total is plain text in the DOM through the library. Heading and labels are real text. `id` is stable per instance (`invoice-<useId>`). No JSON-LD hook (an invoice has no public schema use here).
 
 ## Animation
-Library owns the roll (duration prop, default 500 ms). Pill and label colours: transform, width and colour only, `duration` (500 ms; colour 0.5 x), easing the source's critically damped spring (Kit Langton, MIT, https://github.com/kitlangton/rolling-number), re-implemented in `spring.ts`: x(t) = target + (d + (v + 10 d) t) e^(-10 t), t from 0 to 1 over `duration` (default 500 ms), d = from - target, v = start velocity, 49 samples, played as a CSS `linear(...)` easing (`--invoice-ease`), interruptible (a new target retargets from the current position).
+Library owns the roll (duration prop, default 500 ms). Pill and label colours: transform, width and colour only, `duration` (500 ms; colour 0.5 x), easing the source's critically damped spring (Kit Langton, MIT, https://github.com/kitlangton/rolling-number), re-implemented in `../_shared/spring.ts`: x(t) = target + (d + (v + 10 d) t) e^(-10 t), t from 0 to 1 over `duration` (default 500 ms), d = from - target, v = start velocity, 49 samples, played as a CSS `linear(...)` easing (`--invoice-ease`), interruptible (a new target retargets from the current position).
 
 ## Tokens
 Project: `color-foreground`, `color-muted`, `color-surface`, `color-surface-raised`, `color-accent`, `radius-card`, `radius-control`, `text-xs`, `text-sm`, `font-mono`, `font-weight-regular`, `font-weight-medium`. Demo container: `rounded-panel`, `border-border`.
@@ -39,3 +39,9 @@ No dependency beyond the library. Only the client island uses state. The layout 
 - Locale switch: pass `locales` from state.
 - Other amounts: change `amount`, the library rolls.
 - Flap look: pass `mode="flap"` to `RollingNumber`.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/rolling-number/_shared/spring.ts`: `spring`, `springEasing`, `sample`, `animateNow` and `Track`: the source's critically damped spring and its Track helper, re-implemented from the MIT source of @kitlangton/rolling-number (Kit Langton), with the credit in the file header.

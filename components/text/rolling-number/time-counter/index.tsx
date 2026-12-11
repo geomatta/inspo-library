@@ -5,6 +5,7 @@ import { RollingNumber } from '@kitlangton/rolling-number/react';
 import '@kitlangton/rolling-number/styles.css';
 import './time-counter.css';
 import { cn } from '@/styles/utils';
+import { usePrefersReducedMotion } from '../../_shared/use-prefers-reduced-motion';
 
 /**
  * TimeCounter: the hero "Time on this page" counter of the Rolling Number demo.
@@ -32,18 +33,6 @@ export type TimeCounterProps = {
     locales?: string | string[];
     className?: string;
 };
-
-function usePrefersReducedMotion(): boolean {
-    const [reduced, setReduced] = useState(false);
-    useEffect(() => {
-        const media = matchMedia('(prefers-reduced-motion: reduce)');
-        const read = () => setReduced(media.matches);
-        read();
-        media.addEventListener('change', read);
-        return () => media.removeEventListener('change', read);
-    }, []);
-    return reduced;
-}
 
 export function TimeCounter({
     label,

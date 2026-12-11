@@ -58,11 +58,33 @@ const imports = dirs.map(
 import Demo${i} from '../../components/${rel(d)}/demo';`,
 );
 
+// Files that index.tsx imports from a `_shared` folder (and the files those import in turn),
+// so the code tab shows everything a copy needs.
+const SHARED_IMPORT_RE = /from\s+['"](\.{1,2}\/[^'"]*)['"]/g;
+const resolveFile = (base) =>
+    ['', '.ts', '.tsx', '/index.ts', '/index.tsx'].map((e) => base + e).find((p) => existsSync(p) && statSync(p).isFile());
+const sharedFiles = (entry) => {
+    const found = new Map();
+    const visit = (file) => {
+        for (const m of read(file).matchAll(SHARED_IMPORT_RE)) {
+            const target = resolveFile(resolve(dirname(file), m[1]));
+            if (!target || found.has(target)) continue;
+            const key = relative(componentsDir, target).split(sep).join('/');
+            if (!key.includes('_shared/')) continue;
+            found.set(target, { file: key, text: read(target) });
+            visit(target);
+        }
+    };
+    visit(entry);
+    return [...found.values()];
+};
+
 const items = dirs.map((d, i) => {
     const cssFiles = readdirSync(d).filter((f) => f.endsWith('.css'));
     const code = [
         { file: 'index.tsx', text: read(join(d, 'index.tsx')) },
         ...cssFiles.map((f) => ({ file: f, text: read(join(d, f)) })),
+        ...sharedFiles(join(d, 'index.tsx')),
     ].filter((c) => c.text);
     const extra = { prompt: read(join(d, 'PROMPT.md')), code, assets: copyAssets(d) };
     return `    { path: '${rel(d)}', meta: meta${i}, Demo: Demo${i}, ...${JSON.stringify(extra)} },`;

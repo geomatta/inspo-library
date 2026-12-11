@@ -28,7 +28,7 @@ Library owns the roll. Bars animate `transform` only, on `--audience-duration` a
 
 ## Tokens
 Project: `color-surface-sunken`, `color-surface-raised`, `color-border`, `color-foreground`, `color-muted`, `color-accent`, `radius-panel`, `radius-control`, `text-xs`.
-Own variables: `--audience-number-size` (default `2.25rem`), `--audience-duration` (set from `duration`), `--audience-ease` (set from `duration` to the spring `linear(...)` easing, the source's critically damped spring (Kit Langton, MIT, https://github.com/kitlangton/rolling-number), re-implemented in `spring.ts`: x(t) = target + (d + (v + 10 d) t) e^(-10 t), t from 0 to 1 over `duration` (default 500 ms), d = from - target, v = start velocity, 49 samples, played as a CSS `linear(...)` easing), `--audience-graphic-color` (default `var(--color-muted)`).
+Own variables: `--audience-number-size` (default `2.25rem`), `--audience-duration` (set from `duration`), `--audience-ease` (set from `duration` to the spring `linear(...)` easing, the source's critically damped spring (Kit Langton, MIT, https://github.com/kitlangton/rolling-number), re-implemented in `../_shared/spring.ts`: x(t) = target + (d + (v + 10 d) t) e^(-10 t), t from 0 to 1 over `duration` (default 500 ms), d = from - target, v = start velocity, 49 samples, played as a CSS `linear(...)` easing), `--audience-graphic-color` (default `var(--color-muted)`).
 
 ## Optimization
 No JS per frame. CSS transitions only. Library pauses offscreen numbers.
@@ -37,3 +37,9 @@ No JS per frame. CSS transitions only. Library pauses offscreen numbers.
 - Live feed: drive `value` from your data instead of the button.
 - Compact notation (5.8M): pass a `format` with `notation: 'compact'` to `RollingNumber`.
 - Different bar data: change `HEIGHTS`.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/rolling-number/_shared/spring.ts`: `spring`, `springEasing`, `sample`, `animateNow` and `Track`: the source's critically damped spring and its Track helper, re-implemented from the MIT source of @kitlangton/rolling-number (Kit Langton), with the credit in the file header.

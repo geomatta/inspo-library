@@ -15,3 +15,9 @@ Build a `Revenue` React card (`'use client'`) with a currency amount that rolls 
 - Press Enter on the button: value changes without roll or flash.
 - DOM text reads "$8,365" style (semantic value present). Reduced motion: no roll, no flash.
 - 375 px fits. No console errors.
+
+## Shared files
+
+Also create these helper files, because the component imports them (do not inline copies):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

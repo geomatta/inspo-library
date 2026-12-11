@@ -5,7 +5,7 @@ import './audience.css';
 import { RollingNumber } from '@kitlangton/rolling-number/react';
 import { useState, useSyncExternalStore, type CSSProperties, type ReactElement } from 'react';
 import { cn } from '@/styles/utils';
-import { springEasing } from './spring';
+import { springEasing } from '../_shared/spring';
 
 const QUERY = '(prefers-reduced-motion: reduce)';
 

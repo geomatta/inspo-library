@@ -35,3 +35,9 @@ CSS variables: `--revenue-ink` (default `var(--color-foreground)`), `--revenue-f
 
 - In the source the flash starts white and fades to the resting grey, on a dark page. Here it starts at the accent token so it shows on the light and dark themes.
 - In the source the card is part of the Shop card. It is its own instance here; the `shop-price` instance shows the combined layout.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

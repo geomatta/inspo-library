@@ -36,3 +36,9 @@ CSS variables on the wrapper: `--time-counter-size` (default `clamp(3rem, 12.4vw
 
 - Not copied exactly: the source also has an "Options" panel (locale, font, size, blur). Not built, by design. Its minimum size is 3rem here (source 3.5rem) so a phone fits the digits.
 - Accessibility: `role="timer"` with `aria-live="off"` (no announcements every 33 ms). The library renders a semantic text value plus an `aria-hidden` animated layer.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

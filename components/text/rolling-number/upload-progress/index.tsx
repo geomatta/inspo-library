@@ -4,7 +4,7 @@ import { useState, type ReactElement } from 'react';
 import { RollingNumber } from '@kitlangton/rolling-number/react';
 import '@kitlangton/rolling-number/styles.css';
 import { cn } from '@/styles/utils';
-import { springEasing } from './spring';
+import { springEasing } from '../_shared/spring';
 
 /**
  * UploadProgress: a file row with a rolling percent and a progress bar.

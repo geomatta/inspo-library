@@ -2,7 +2,7 @@
 
 import '@kitlangton/rolling-number/styles.css';
 import './team-plan.css';
-import { spring, springEasing, Track } from './spring';
+import { spring, springEasing, Track } from '../_shared/spring';
 import { RollingNumber } from '@kitlangton/rolling-number/react';
 import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactElement } from 'react';
 import { cn } from '@/styles/utils';

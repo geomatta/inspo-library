@@ -4,7 +4,7 @@ import { useState, type CSSProperties, type ReactElement } from 'react';
 import { RollingNumber } from '@kitlangton/rolling-number/react';
 import '@kitlangton/rolling-number/styles.css';
 import { cn } from '@/styles/utils';
-import { springEasing } from './spring';
+import { springEasing } from '../_shared/spring';
 
 /**
  * Weather: a city temperature that rolls when you warm it up or cool it down.

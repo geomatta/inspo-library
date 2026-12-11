@@ -23,7 +23,7 @@ Library renders sr-only semantic value plus aria-hidden animated layer. Keep bot
 Percent is plain text in the DOM. Heading level is `h2`, change it to fit the page.
 
 ## Animation
-Number: library. Bar: `transform` only, duration from `duration`, easing the source's critically damped spring (Kit Langton, MIT, https://github.com/kitlangton/rolling-number), re-implemented in `spring.ts`: x(t) = target + (d + (v + 10 d) t) e^(-10 t), t from 0 to 1 over `duration` (default 500 ms), d = from - target, v = start velocity, 49 samples, played as a CSS `linear(...)` easing (`springEasing(duration)` in `spring.ts`). Interruptible (CSS transition retargets). None when `animated` is false or reduced motion.
+Number: library. Bar: `transform` only, duration from `duration`, easing the source's critically damped spring (Kit Langton, MIT, https://github.com/kitlangton/rolling-number), re-implemented in `../_shared/spring.ts`: x(t) = target + (d + (v + 10 d) t) e^(-10 t), t from 0 to 1 over `duration` (default 500 ms), d = from - target, v = start velocity, 49 samples, played as a CSS `linear(...)` easing (`springEasing(duration)` in `spring.ts`). Interruptible (CSS transition retargets). None when `animated` is false or reduced motion.
 
 ## Tokens
 Project: `color-surface-raised`, `color-surface-sunken`, `color-border`, `color-foreground`, `color-muted`, `color-accent`, `radius-panel`, `radius-control`, `radius-pill`, `text-xs`, `text-sm`, `font-weight-medium`, `tracking-tight`.
@@ -35,3 +35,9 @@ One small client island. Only the library as extra dependency. Bar animates `tra
 ## Variations (document only)
 - Real upload: call `onProgress` consumers from a fetch/XHR progress event and pass the value in as a controlled prop.
 - Different step size: pass `chunk`.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/rolling-number/_shared/spring.ts`: `spring`, `springEasing`, `sample`, `animateNow` and `Track`: the source's critically damped spring and its Track helper, re-implemented from the MIT source of @kitlangton/rolling-number (Kit Langton), with the credit in the file header.
