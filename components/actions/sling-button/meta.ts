@@ -18,5 +18,7 @@ export default defineMeta({
     tokens: ['color-accent', 'color-accent-foreground', 'color-surface-sunken', 'color-border-strong'],
     sourceUrl: 'https://reactbits.dev/micro/sling-button?strokeWidth=5&launchSpeed=3000',
     entry: 'sling-button-react-micro-interaction-react-bits',
+    // Nine static examples in a grid: too small to read on a card, and nothing animates by itself.
+    preview: false,
     dependencies: ['motion@12.23.12', '@hugeicons/react@1.1.10', '@hugeicons/core-free-icons@4.3.3'],
 });
