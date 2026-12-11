@@ -1,24 +1,21 @@
 'use client';
 
-import { useRef, type ReactElement } from 'react';
-import { useScenario } from '../../../_shared/preview-scenario';
+import type { ReactElement } from 'react';
+import { SelectCyclePreview } from '../_shared/select-cycle-preview';
 import Demo from './demo';
 
 // Gallery card only: picks staging, then production, then preview; the deploy log replays each time.
 export default function TerminalPreview(): ReactElement {
-    const ref = useRef<HTMLDivElement>(null);
-    useScenario(ref, async (s) => {
-        await s.wait(1000);
-        await s.select('select', 'staging');
-        await s.wait(2800);
-        await s.select('select', 'production');
-        await s.wait(2800);
-        await s.select('select', 'preview');
-        await s.wait(2000);
-    });
     return (
-        <div ref={ref}>
+        <SelectCyclePreview
+            first={1000}
+            picks={[
+                ['staging', 2800],
+                ['production', 2800],
+                ['preview', 2000],
+            ]}
+        >
             <Demo />
-        </div>
+        </SelectCyclePreview>
     );
 }
