@@ -1,0 +1,49 @@
+/* Download: pill label over a thin progress track. Variables default to project tokens. */
+
+[data-torph-download] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--torph-download-gap, 1.125rem);
+    width: 100%;
+    max-width: var(--torph-download-max-width, 15rem);
+}
+
+[data-torph-download] [data-part='chip'] {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.125rem;
+    font-family: var(--font-sans);
+    font-size: var(--torph-download-font-size, var(--text-base));
+    font-weight: var(--font-weight-medium);
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    color: var(--torph-download-chip-color, var(--color-foreground));
+    border-radius: var(--radius-pill);
+    background: var(--torph-download-chip-bg, var(--color-surface-sunken));
+}
+
+[data-torph-download] [data-part='track'] {
+    width: 100%;
+    height: 0.25rem;
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background: var(--torph-download-track-bg, var(--color-border));
+}
+
+/* Duration is set inline: the progress is sampled in JS, so this fills the gaps. */
+[data-torph-download] [data-part='fill'] {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--torph-download-fill-bg, var(--color-foreground));
+    transition-property: width;
+    transition-timing-function: linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-torph-download] [data-part='fill'] {
+        transition: none;
+    }
+}

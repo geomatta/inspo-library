@@ -1,0 +1,82 @@
+/* Sizes are in design units: the card is 880 units wide and scales with its frame. */
+[data-torph='slot-auth'] {
+    container-type: inline-size;
+    max-width: 30rem;
+    margin-inline: auto;
+    --torph-slot-auth-u: calc(100cqw / 880);
+}
+
+[data-torph='slot-auth'] [data-part='card'] {
+    display: flex;
+    flex-direction: column;
+    gap: calc(40 * var(--torph-slot-auth-u));
+    padding: calc(56 * var(--torph-slot-auth-u)) calc(56 * var(--torph-slot-auth-u)) calc(52 * var(--torph-slot-auth-u));
+    border-radius: calc(48 * var(--torph-slot-auth-u));
+    background: var(--torph-slot-auth-card, var(--color-surface-raised));
+    box-shadow: inset 0 0 0 max(1px, calc(3 * var(--torph-slot-auth-u))) var(--color-border);
+}
+
+[data-torph='slot-auth'] [data-part='head'] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: max(0.8125rem, calc(42 * var(--torph-slot-auth-u)));
+    font-weight: 500;
+    color: var(--color-muted);
+}
+
+[data-torph='slot-auth'] [data-part='head'] h2 {
+    font: inherit;
+    margin: 0;
+}
+
+/* A ring that drains over the code's life: the second circle is what is left of it. */
+[data-torph='slot-auth'] [data-part='ring'] {
+    width: calc(56 * var(--torph-slot-auth-u));
+    height: calc(56 * var(--torph-slot-auth-u));
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+    rotate: -90deg;
+}
+
+[data-torph='slot-auth'] [data-part='ring'] circle {
+    fill: none;
+    stroke: var(--color-surface-sunken);
+    stroke-width: 5;
+}
+
+[data-torph='slot-auth'] [data-part='ring'] circle + circle {
+    stroke: var(--torph-slot-auth-accent, var(--color-accent));
+    stroke-linecap: round;
+    stroke-dasharray: 94.25;
+    transition: stroke-dashoffset 160ms linear;
+}
+
+[data-torph='slot-auth'] [data-part='cells'] {
+    display: flex;
+    gap: calc(16 * var(--torph-slot-auth-u));
+}
+
+[data-torph='slot-auth'] [data-part='cell'] {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    height: calc(170 * var(--torph-slot-auth-u));
+    border-radius: calc(28 * var(--torph-slot-auth-u));
+    background: var(--torph-slot-auth-cell, var(--color-surface-sunken));
+    box-shadow: inset 0 0 0 max(1px, calc(3 * var(--torph-slot-auth-u))) var(--color-border);
+    font-family: var(--font-mono);
+    font-size: calc(104 * var(--torph-slot-auth-u));
+    font-weight: 600;
+}
+
+/* The code reads in two threes. */
+[data-torph='slot-auth'] [data-part='cell'][data-gap] {
+    margin-left: calc(28 * var(--torph-slot-auth-u));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-torph='slot-auth'] [data-part='ring'] circle + circle {
+        transition: none;
+    }
+}

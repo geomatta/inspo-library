@@ -14,6 +14,8 @@ export type ComponentMeta = {
     dependencies: string[];
     /** Files in the instance's assets folder (fonts, images, SVGs), relative to the component folder. */
     assets?: string[];
+    /** Show the demo as a live preview on the gallery card. Default true. Set false when the demo is too tall or interactive to scale down. */
+    preview?: boolean;
 };
 
 export const defineMeta = (meta: ComponentMeta) => meta;

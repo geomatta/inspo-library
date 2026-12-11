@@ -1,0 +1,36 @@
+import { defineMeta } from '@/lib/meta';
+
+export default defineMeta({
+    title: 'Torph: action',
+    category: 'text',
+    subCategory: 'torph',
+    tags: ['motion', 'text', 'morph', 'button', 'status', 'icon', 'animation'],
+    features: [
+        'pill that swaps Processing Transaction (spinner) and Transaction Safe (check) every 2 s',
+        'label morphs with duration 600 and ease cubic-bezier(0.41, 1.03, 0.6, 1.03)',
+        'icons cross-fade with a sampled spring, label edges fade with a mask',
+        'real Torph library does the morph',
+        'pause and play button (44 px) for the auto cycle',
+        'reduced motion holds the first value',
+        'real text in the DOM (Torph keeps an accessible copy)',
+    ],
+    tokens: [
+        'radius-pill',
+        'color-surface',
+        'color-surface-raised',
+        'color-surface-sunken',
+        'color-border',
+        'color-foreground',
+        'color-muted',
+        'color-accent',
+        'radius-panel',
+        'radius-control',
+        'text-xs',
+        'text-base',
+        'font-sans',
+        'font-weight-semibold',
+    ],
+    sourceUrl: 'https://torph.lochie.me/examples',
+    entry: 'torph-text-morphing',
+    dependencies: ['torph@0.2.0'],
+});

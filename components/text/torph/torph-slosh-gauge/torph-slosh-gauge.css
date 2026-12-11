@@ -1,0 +1,58 @@
+[data-torph='slosh-gauge'] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 22rem;
+    margin-inline: auto;
+}
+
+[data-torph='slosh-gauge'] [data-part='value'] {
+    position: absolute;
+    inset: 0;
+    z-index: 9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-sans);
+    font-size: var(--torph-slosh-gauge-value-size, 2rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--torph-slosh-gauge-ink, var(--color-foreground));
+    pointer-events: none;
+}
+
+/* The value a second time, clipped to the liquid's surface each frame. */
+[data-torph='slosh-gauge'] [data-part='value'][data-over] {
+    z-index: 10;
+    color: var(--torph-slosh-gauge-ink-over, var(--color-accent-foreground));
+    clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%);
+}
+
+[data-torph='slosh-gauge'] [data-part='tank'] {
+    position: relative;
+    flex: 1;
+    height: var(--torph-slosh-gauge-height, 8rem);
+    overflow: hidden;
+    border-radius: var(--radius-panel);
+    background: var(--torph-slosh-gauge-tank, var(--color-surface-sunken));
+    box-shadow: inset 0 0 0 1px var(--color-border);
+    cursor: ns-resize;
+    touch-action: none;
+}
+
+[data-torph='slosh-gauge'] [data-part='tank']:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+[data-torph='slosh-gauge'] [data-part='liquid'] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+[data-torph='slosh-gauge'] [data-part='liquid'] path {
+    fill: var(--torph-slosh-gauge-liquid, var(--color-accent));
+}

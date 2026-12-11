@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useId, useState } from 'react';
+import { LoadMore, useLoadMore } from '@/components/load-more';
 import { CopyButton } from '@/components/copy-button';
 import { FilterDropdown, useOpenMenu } from '@/components/filter-dropdown';
 import { LibraryView } from '@/components/library-view';
@@ -302,6 +303,11 @@ export function AiView({
         .filter((g) => g.items.length > 1)
         .sort((a, b) => b.items.length - a.items.length);
     const singles = all.filter((g) => g.items.length === 1).map((g) => g.items[0]);
+    const cards = [
+        ...collections.map((g) => ({ g, i: null as AiItem | null })),
+        ...singles.map((i) => ({ g: null as Group | null, i })),
+    ];
+    const { visible: shownCards, total: cardTotal, more } = useLoadMore(cards, tab + query + JSON.stringify(picked));
     const totalOf = (g: Group) => items.filter((i) => i.kind === tab && keyOf(i) === g.key).length;
 
     return (
@@ -333,7 +339,7 @@ export function AiView({
                                 value={query}
                                 onChange={(e) => setQuery(e.target.value)}
                                 placeholder="Search by name, purpose or stack"
-                                className="min-h-11 w-full rounded-control border border-border bg-surface px-4 text-sm"
+                                className="min-h-11 w-full rounded-control border border-border-strong bg-surface px-4 text-sm"
                             />
                         </label>
                         {FACETS.map(({ facet, label, get }) => (
@@ -372,23 +378,21 @@ export function AiView({
                     </p>
 
                     <ul className="mt-4 grid gap-6 tablet:grid-cols-2 desktop:grid-cols-3">
-                        {collections.map((g) => (
-                            <CollectionCard
-                                key={`${g.key}-${filtering}`}
-                                group={g}
-                                total={totalOf(g)}
-                                childrenOf={childrenOf}
-                                startOpen={filtering}
-                            />
-                        ))}
-                        {singles.map((i) => (
-                            <ItemCard
-                                key={`${i.slug}-${filtering}`}
-                                item={i}
-                                nested={childrenOf(i)}
-                            />
-                        ))}
+                        {shownCards.map(({ g, i }) =>
+                            g ? (
+                                <CollectionCard
+                                    key={`${g.key}-${filtering}`}
+                                    group={g}
+                                    total={totalOf(g)}
+                                    childrenOf={childrenOf}
+                                    startOpen={filtering}
+                                />
+                            ) : (
+                                <ItemCard key={`${i!.slug}-${filtering}`} item={i!} nested={childrenOf(i!)} />
+                            ),
+                        )}
                     </ul>
+                    <LoadMore shown={shownCards.length} total={cardTotal} onMore={more} noun="cards" />
 
                     {matched.length === 0 && (
                         <p className="mt-8 rounded-card border border-dashed border-border p-8 text-center text-muted">
