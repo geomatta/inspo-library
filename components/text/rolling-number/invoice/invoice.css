@@ -1,0 +1,12 @@
+/* Sliding pill of the currency switch. Moves on transform and width only. */
+[data-invoice-pill][data-live] {
+    transition:
+        transform var(--invoice-duration, 500ms) var(--invoice-ease, ease-out),
+        width var(--invoice-duration, 500ms) var(--invoice-ease, ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-invoice-pill][data-live] {
+        transition: none;
+    }
+}

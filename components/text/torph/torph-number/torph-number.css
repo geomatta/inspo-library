@@ -1,0 +1,55 @@
+[data-torph='number'] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--torph-number-height, 8rem);
+    padding: 0 0.625rem 1rem;
+    font-family: var(--font-sans);
+    font-size: var(--torph-number-size, 2.5rem);
+    font-weight: 600;
+    text-align: center;
+}
+
+[data-torph='number'] [data-part='line'] {
+    position: relative;
+}
+
+[data-torph='number'] [data-part='measure'] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    visibility: hidden;
+    white-space: pre;
+    font: inherit;
+}
+
+[data-torph='number'] [data-part='caret'] {
+    position: absolute;
+    top: 50%;
+    width: 1px;
+    height: 0.95em;
+    border-radius: var(--radius-card);
+    background: var(--torph-number-caret, color-mix(in srgb, var(--color-foreground) 55%, transparent));
+    transform: translateY(-50%);
+    transition: left 0.3s ease;
+    animation: torph-number-blink 1s step-start infinite;
+}
+
+@keyframes torph-number-blink {
+    0% {
+        opacity: 0;
+    }
+    50% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-torph='number'] [data-part='caret'] {
+        transition: none;
+        animation: none;
+    }
+}

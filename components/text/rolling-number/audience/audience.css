@@ -1,0 +1,25 @@
+/* Activity bars grow from the bottom edge, with a small stagger from the third bar on. */
+[data-part="bars"] {
+    width: 100%;
+    height: 2.875rem;
+    color: var(--audience-graphic-color, var(--color-muted));
+}
+[data-part="bars"] rect {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    transition: transform var(--audience-duration, 500ms) var(--audience-ease, ease-out);
+}
+[data-part="bars"] rect:nth-child(3) { transition-delay: 20ms; }
+[data-part="bars"] rect:nth-child(4) { transition-delay: 40ms; }
+[data-part="bars"] rect:nth-child(5) { transition-delay: 60ms; }
+[data-part="bars"] rect:nth-child(6) { transition-delay: 80ms; }
+[data-part="bars"] rect:nth-child(7) { transition-delay: 100ms; }
+[data-part="bars"] rect:nth-child(8) { transition-delay: 120ms; }
+[data-part="bars"][data-animated='false'] rect {
+    transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    [data-part="bars"] rect {
+        transition: none;
+    }
+}

@@ -1,0 +1,17 @@
+/* Bubble body and tail. The tail is a square turned 45 degrees, hung off the bottom right. */
+[data-part='bubble'] {
+    position: relative;
+    background: var(--torph-rewrite-bubble, var(--color-surface-sunken));
+}
+
+[data-part='bubble']::after {
+    content: '';
+    position: absolute;
+    right: 0.875rem;
+    bottom: -0.25rem;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 0 0 0.125rem 0;
+    background: inherit;
+    transform: rotate(45deg);
+}

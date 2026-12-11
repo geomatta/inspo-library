@@ -566,7 +566,8 @@ const renderStage = (step: number, { playing }: { playing: boolean }): ReactNode
     <Stage step={step} playing={playing} />
 );
 
-const Demo = () => (
+// `preview` is for the gallery card: no URL hash and no JSON-LD, so a card does not change the page around it.
+const Demo = ({ preview = false }: { preview?: boolean }) => (
     <StepLesson
         eyebrow="01. Foundations / Lesson 1 of 3"
         title="How a Request Travels"
@@ -585,8 +586,8 @@ const Demo = () => (
         steps={steps}
         stage={renderStage}
         stageLabel="Request diagram"
-        syncHash
-        jsonLd
+        syncHash={!preview}
+        jsonLd={!preview}
     />
 );
 

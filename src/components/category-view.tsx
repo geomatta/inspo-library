@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { CardPreview } from '@/components/card-preview';
+import { LoadMore, useLoadMore } from '@/components/load-more';
 import type { ComponentMeta } from '@/lib/meta';
 
 type Item = { path: string; meta: ComponentMeta };
@@ -12,6 +14,7 @@ export function CategoryView({ category, items }: { category: string; items: Ite
         ...new Set(items.map(({ meta }) => meta.subCategory).filter(Boolean)),
     ] as string[];
     const shown = active ? items.filter(({ meta }) => meta.subCategory === active) : items;
+    const { visible, total, more } = useLoadMore(shown, active ?? '');
     return (
         <>
             {subs.length > 0 && (
@@ -35,18 +38,24 @@ export function CategoryView({ category, items }: { category: string; items: Ite
                 </div>
             )}
             <ul className="mt-6 grid gap-4 tablet:grid-cols-3">
-                {shown.map(({ path, meta }) => (
+                {visible.map(({ path, meta }) => (
                     <li key={path}>
                         <Link
                             href={`/c/${category}/${path.split('/').pop()}`}
                             data-card=""
                             className="block min-h-11 rounded-card border border-border bg-surface-raised p-6 shadow-card"
                         >
+                            {meta.preview !== false && (
+                                <div className="mb-4">
+                                    <CardPreview path={path} />
+                                </div>
+                            )}
                             {meta.title}
                         </Link>
                     </li>
                 ))}
             </ul>
+            <LoadMore shown={visible.length} total={total} onMore={more} />
         </>
     );
 }

@@ -1,0 +1,479 @@
+/*
+ * Animation options (the /animations page). Library-themed, inspired by the mood of the sites in
+ * the Inspiration section. Rules: only transform, opacity and clip-path move; easings come from
+ * --ease-out-soft; hover only on devices that hover; every loop and move has a reduced-motion fallback.
+ */
+
+[data-anim-stage] {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 9rem;
+    padding: 1.5rem;
+    background: var(--color-surface-sunken);
+    border-bottom: 1px solid var(--color-border);
+    overflow: hidden;
+}
+
+/* ---------- Hover ---------- */
+
+/* Lamp card: an amber glow rises from the bottom edge. */
+[data-anim='lamp-card'] {
+    position: relative;
+    overflow: hidden;
+}
+[data-anim='lamp-card']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 80%;
+    background: radial-gradient(60% 100% at 50% 100%, var(--glow-shadow), transparent 70%);
+    opacity: 0;
+    transition: opacity 320ms var(--ease-out-soft);
+    pointer-events: none;
+}
+[data-anim='lamp-card']:focus-within::after {
+    opacity: 1;
+}
+
+/* Spine lift: a book pulled slightly off the shelf. */
+[data-anim='spine'] {
+    transition:
+        transform 240ms var(--ease-out-soft),
+        box-shadow 240ms var(--ease-out-soft);
+}
+[data-anim='spine']:focus-visible {
+    transform: translateY(-6px) rotate(-1deg);
+}
+
+/* Ink link: the underline is drawn from the left. */
+[data-anim='ink'] {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0 2px;
+    transition: background-size 280ms var(--ease-out-soft);
+}
+[data-anim='ink']:focus-visible {
+    background-size: 100% 2px;
+}
+
+/* Bookmark ribbon: slides down from the top edge. */
+[data-anim='ribbon'] {
+    position: relative;
+    overflow: hidden;
+}
+[data-anim='ribbon']::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 1.25rem;
+    width: 1.1rem;
+    height: 2.4rem;
+    background: var(--color-step-live);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+    transform: translateY(-100%);
+    transition: transform 280ms var(--ease-out-soft);
+}
+[data-anim='ribbon']:focus-within::before {
+    transform: translateY(0);
+}
+
+/* Plate reveal: the picture eases in, a caption opens from the bottom (clip-path). */
+[data-anim='plate'] {
+    position: relative;
+    overflow: hidden;
+}
+[data-anim='plate'] [data-plate-art] {
+    transition: transform 520ms var(--ease-out-soft);
+}
+[data-anim='plate'] [data-plate-caption] {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 0.75rem 1rem;
+    background: color-mix(in oklab, var(--color-surface) 88%, transparent);
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 320ms var(--ease-out-soft);
+}
+[data-anim='plate']:focus-within [data-plate-caption] {
+    clip-path: inset(0);
+}
+[data-anim='plate']:focus-within [data-plate-art] {
+    transform: scale(1.05);
+}
+
+/* Arrow nudge: the arrow steps forward. */
+[data-anim='nudge'] svg {
+    transition: transform 220ms var(--ease-out-soft);
+}
+[data-anim='nudge']:focus-visible svg {
+    transform: translateX(4px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    [data-anim='lamp-card']:hover::after {
+        opacity: 1;
+    }
+    [data-anim='spine']:hover {
+        transform: translateY(-6px) rotate(-1deg);
+        box-shadow: 0 14px 28px rgb(0 0 0 / 0.25);
+    }
+    [data-anim='ink']:hover {
+        background-size: 100% 2px;
+    }
+    [data-anim='ribbon']:hover::before {
+        transform: translateY(0);
+    }
+    [data-anim='plate']:hover [data-plate-caption] {
+        clip-path: inset(0);
+    }
+    [data-anim='plate']:hover [data-plate-art] {
+        transform: scale(1.05);
+    }
+    [data-anim='nudge']:hover svg {
+        transform: translateX(4px);
+    }
+}
+
+/* ---------- Click ---------- */
+
+[data-anim='press'] {
+    transition: transform 140ms var(--ease-out-soft);
+}
+[data-anim='press']:active {
+    transform: scale(0.97);
+}
+
+/* Due-date stamp: the button presses, a ring spreads from it. */
+[data-anim='stamp'] {
+    position: relative;
+    transition: transform 140ms var(--ease-out-soft);
+}
+[data-anim='stamp']:active {
+    transform: scale(0.95);
+}
+[data-anim='stamp']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--color-accent);
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+}
+[data-anim='stamp'][data-stamped]::after {
+    animation: stamp-ring 520ms var(--ease-out-soft);
+}
+@keyframes stamp-ring {
+    from {
+        opacity: 0.7;
+        transform: scale(0.9);
+    }
+    to {
+        opacity: 0;
+        transform: scale(1.5);
+    }
+}
+
+/* Lamp switch: the knob slides, the lamp lights. */
+[data-anim='switch'] {
+    position: relative;
+    width: 3.5rem;
+    height: 2rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 9999px;
+    background: var(--color-surface-sunken);
+    transition: background-color 220ms var(--ease-out-soft);
+}
+[data-anim='switch'] span {
+    position: absolute;
+    top: 0.2rem;
+    left: 0.2rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 9999px;
+    background: var(--color-foreground);
+    transition: transform 240ms var(--ease-out-soft);
+}
+[data-anim='switch'][aria-checked='true'] {
+    background: var(--color-accent);
+}
+[data-anim='switch'][aria-checked='true'] span {
+    transform: translateX(1.5rem);
+    background: var(--color-accent-foreground);
+}
+
+/* Bookmark: the ribbon fills from the top, with a small bounce. */
+[data-anim='bookmark'] [data-fill] {
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 260ms var(--ease-out-soft);
+}
+[data-anim='bookmark'][aria-pressed='true'] [data-fill] {
+    clip-path: inset(0);
+}
+[data-anim='bookmark'][data-bounce] svg {
+    animation: bookmark-bounce 360ms var(--ease-out-soft);
+}
+@keyframes bookmark-bounce {
+    40% {
+        transform: translateY(2px) scale(0.92);
+    }
+}
+
+/* Drawer: a catalogue drawer opens (grid rows, so the height follows the content). */
+[data-anim='drawer'] [data-drawer-body] {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+        grid-template-rows 280ms var(--ease-out-soft),
+        opacity 200ms ease;
+}
+[data-anim='drawer'][data-open] [data-drawer-body] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+[data-anim='drawer'] [data-drawer-body] > div {
+    overflow: hidden;
+}
+
+/* ---------- Loading ---------- */
+
+/* Shelf fill: books rise one after another. */
+[data-anim='shelf'] {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 3rem;
+}
+[data-anim='shelf'] i {
+    width: 10px;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--color-step-shelving);
+    transform-origin: bottom;
+    animation: shelf-rise 1.1s ease-in-out infinite alternate;
+    animation-delay: calc(var(--i) * 110ms);
+}
+@keyframes shelf-rise {
+    from {
+        transform: scaleY(0.3);
+        opacity: 0.5;
+    }
+    to {
+        transform: scaleY(1);
+        opacity: 1;
+    }
+}
+
+/* Leaning book: one book tips over and is set upright again. */
+[data-anim='lean'] {
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+    height: 3rem;
+}
+[data-anim='lean'] i {
+    width: 10px;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--color-step-reading);
+}
+[data-anim='lean'] i:nth-child(3) {
+    transform-origin: bottom right;
+    animation: book-lean 1.6s var(--ease-out-soft) infinite;
+}
+@keyframes book-lean {
+    0%,
+    30% {
+        transform: rotate(0);
+    }
+    60%,
+    85% {
+        transform: rotate(-24deg);
+    }
+    100% {
+        transform: rotate(0);
+    }
+}
+
+/* Catalogue card skeleton: a light sweep crosses the placeholder lines. */
+[data-anim='skeleton'] i {
+    position: relative;
+    display: block;
+    height: 0.75rem;
+    margin-top: 0.6rem;
+    border-radius: 4px;
+    background: var(--color-border);
+    overflow: hidden;
+}
+[data-anim='skeleton'] i::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--color-foreground) 16%, transparent), transparent);
+    transform: translateX(-100%);
+    animation: skeleton-sweep 1.5s linear infinite;
+}
+@keyframes skeleton-sweep {
+    to {
+        transform: translateX(100%);
+    }
+}
+
+/* Lamp warming up: the glow breathes. */
+[data-anim='warm'] {
+    position: relative;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 9999px;
+    background: radial-gradient(circle, var(--color-accent) 0 28%, transparent 30%);
+}
+[data-anim='warm']::after {
+    content: '';
+    position: absolute;
+    inset: -0.75rem;
+    border-radius: 9999px;
+    background: radial-gradient(circle, var(--glow-shadow), transparent 70%);
+    animation: lamp-breathe 2.2s ease-in-out infinite;
+}
+@keyframes lamp-breathe {
+    0%,
+    100% {
+        opacity: 0.35;
+        transform: scale(0.9);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.1);
+    }
+}
+
+/* Progress: a bar grows from the left, like a date stamped across a card. */
+[data-anim='progress'] {
+    width: 100%;
+    max-width: 14rem;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--color-border);
+    overflow: hidden;
+}
+[data-anim='progress'] i {
+    display: block;
+    height: 100%;
+    background: var(--color-accent);
+    transform-origin: left;
+    animation: bar-grow 2.4s var(--ease-out-soft) infinite;
+}
+@keyframes bar-grow {
+    from {
+        transform: scaleX(0);
+    }
+    80%,
+    to {
+        transform: scaleX(1);
+    }
+}
+
+/* ---------- In view (scroll-driven, no JavaScript) ---------- */
+
+[data-anim-view] {
+    min-height: 0;
+}
+
+@supports (animation-timeline: view()) {
+    [data-view='rise'] {
+        animation: view-rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 70%;
+    }
+    [data-view='spines'] i {
+        animation: view-spine linear both;
+        animation-timeline: view();
+        animation-range: entry calc(var(--i) * 6%) entry calc(50% + var(--i) * 6%);
+    }
+    [data-view='lines'] span {
+        animation: view-line linear both;
+        animation-timeline: view();
+        animation-range: entry calc(var(--i) * 10%) entry calc(55% + var(--i) * 10%);
+    }
+    [data-view='draw'] i {
+        animation: view-draw linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 55%;
+    }
+}
+@keyframes view-rise {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+}
+@keyframes view-spine {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scaleY(0.6);
+    }
+}
+@keyframes view-line {
+    from {
+        clip-path: inset(0 100% 0 0);
+        opacity: 0;
+    }
+}
+@keyframes view-draw {
+    from {
+        transform: scaleX(0);
+    }
+}
+[data-view='spines'] {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 3.5rem;
+}
+[data-view='spines'] i {
+    width: 12px;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--color-step-live);
+    transform-origin: bottom;
+}
+[data-view='lines'] span {
+    display: block;
+}
+[data-view='draw'] {
+    width: 100%;
+    max-width: 16rem;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--color-border);
+    overflow: hidden;
+}
+[data-view='draw'] i {
+    display: block;
+    height: 100%;
+    background: var(--color-accent);
+    transform-origin: left;
+}
+
+/* ---------- Reduced motion: still, readable states ---------- */
+@media (prefers-reduced-motion: reduce) {
+    [data-anim],
+    [data-anim] *,
+    [data-anim]::before,
+    [data-anim]::after {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+    }
+    [data-anim='shelf'] i {
+        transform: scaleY(0.7);
+    }
+    [data-anim='progress'] i {
+        transform: scaleX(0.6);
+    }
+    [data-view],
+    [data-view] * {
+        animation: none !important;
+    }
+}

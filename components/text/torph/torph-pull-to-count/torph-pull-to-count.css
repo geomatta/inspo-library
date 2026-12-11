@@ -1,0 +1,72 @@
+/* Pull to count: a chip on a rail with a rubber-band pull. Variables default to project tokens. */
+
+[data-torph-pull-to-count] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    max-width: var(--torph-pull-to-count-max-width, 20rem);
+}
+
+[data-torph-pull-to-count] [data-part='track'] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 3.5rem;
+}
+
+[data-torph-pull-to-count] [data-part='rail'] {
+    position: absolute;
+    right: 2.5rem;
+    left: 2.5rem;
+    height: 0.25rem;
+    border-radius: var(--radius-pill);
+    background: var(--torph-pull-to-count-rail-bg, var(--color-border));
+}
+
+[data-torph-pull-to-count] [data-part='notch'] {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0.25rem;
+    height: 0.875rem;
+    border-radius: var(--radius-pill);
+    background: var(--torph-pull-to-count-notch-bg, var(--color-muted));
+    transform: translate(-50%, -50%);
+}
+
+/* Transform is written from the physics loop; this is the rest state. */
+[data-torph-pull-to-count] [data-part='chip'] {
+    position: relative;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.125rem;
+    border-radius: var(--torph-pull-to-count-chip-radius, var(--radius-panel));
+    background: var(--torph-pull-to-count-chip-bg, var(--color-accent));
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+
+[data-torph-pull-to-count] [data-part='chip']:active {
+    cursor: grabbing;
+}
+
+[data-torph-pull-to-count] [data-part='chip']:focus-visible {
+    outline: 2px solid var(--torph-pull-to-count-focus, var(--color-foreground));
+    outline-offset: 3px;
+}
+
+[data-torph-pull-to-count] [data-part='value'] {
+    display: block;
+    text-align: center;
+    font-family: var(--font-sans);
+    font-size: var(--torph-pull-to-count-font-size, 1.5rem);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    color: var(--torph-pull-to-count-chip-color, var(--color-accent-foreground));
+}
