@@ -1,10 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { FormatOn, NumoraInput } from 'numora';
 import { TextMorph } from 'torph/react';
 import { cn } from '@/styles/utils';
 import './numora-input.css';
+import { usePrefersReducedMotion } from '../../_shared/use-prefers-reduced-motion';
 
 /**
  * Numora input: an amount field whose digits morph as numora formats them. The real
@@ -12,21 +13,6 @@ import './numora-input.css';
  * `numora` owns the formatting, `torph` owns the morph. This wrapper owns the layering, the
  * caret hand-off and the optional typing script. Content comes in through props.
  */
-
-const QUERY = '(prefers-reduced-motion: reduce)';
-
-const subscribe = (notify: () => void): (() => void) => {
-    const media = window.matchMedia(QUERY);
-    media.addEventListener('change', notify);
-    return () => media.removeEventListener('change', notify);
-};
-
-const usePrefersReducedMotion = (): boolean =>
-    useSyncExternalStore(
-        subscribe,
-        () => window.matchMedia(QUERY).matches,
-        () => false,
-    );
 
 export type NumoraFieldProps = {
     /** Accessible name of the input. */

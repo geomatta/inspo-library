@@ -18,3 +18,9 @@ Only project tokens, no default Tailwind palette.
 - Ring drains once per code and refills.
 - Resize the frame: all parts scale together, no overflow at 320 px.
 - Reduced motion: first code held. Text is selectable DOM text.
+
+## Shared files
+
+Also create these helper files, because the component imports them (do not inline copies):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

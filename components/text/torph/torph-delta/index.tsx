@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useSyncExternalStore, type ReactElement } from 'react';
+import { useMemo, type ReactElement } from 'react';
 import { TextMorph } from 'torph/react';
 import { trend } from 'torph/plugins/trend';
 import { cn } from '@/styles/utils';
@@ -11,20 +11,6 @@ import { cn } from '@/styles/utils';
  * the morph and the flash. This wrapper owns layout and style. Content comes in
  * through props.
  */
-
-const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
-
-export function usePrefersReducedMotion(): boolean {
-    return useSyncExternalStore(
-        (notify) => {
-            const query = window.matchMedia(REDUCED_MOTION);
-            query.addEventListener('change', notify);
-            return () => query.removeEventListener('change', notify);
-        },
-        () => window.matchMedia(REDUCED_MOTION).matches,
-        () => false,
-    );
-}
 
 /** The source spring, copied exactly. */
 const SPRING = { stiffness: 150, damping: 19, mass: 1.2 };

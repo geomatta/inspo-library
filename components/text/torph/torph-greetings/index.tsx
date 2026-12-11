@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore, type ReactElement } from 'react';
+import { type ReactElement } from 'react';
 import { TextMorph } from 'torph/react';
 import { cn } from '@/styles/utils';
+import { useCycle } from '../../_shared/use-cycle';
 
 /**
  * Greetings: a pill that cycles through words in different scripts.
@@ -10,34 +11,6 @@ import { cn } from '@/styles/utils';
  * This wrapper owns the pill, the cycle timer and the reduced motion fallback.
  * Content comes in through props.
  */
-
-const REDUCED = '(prefers-reduced-motion: reduce)';
-
-function usePrefersReducedMotion(): boolean {
-    return useSyncExternalStore(
-        (notify) => {
-            const query = window.matchMedia(REDUCED);
-            query.addEventListener('change', notify);
-            return () => query.removeEventListener('change', notify);
-        },
-        () => window.matchMedia(REDUCED).matches,
-        () => false,
-    );
-}
-
-// Reduced motion holds at index 0, so the pill always shows a readable value.
-function useCycle(length: number, interval: number): number {
-    const [index, setIndex] = useState(0);
-    const reducedMotion = usePrefersReducedMotion();
-
-    useEffect(() => {
-        if (reducedMotion || length < 2) return;
-        const id = window.setInterval(() => setIndex((i) => (i + 1) % length), interval);
-        return () => window.clearInterval(id);
-    }, [length, interval, reducedMotion]);
-
-    return index % Math.max(length, 1);
-}
 
 export type GreetingsProps = {
     /** Words to cycle through, in order. Left to right and right to left scripts both work. */

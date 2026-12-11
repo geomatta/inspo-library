@@ -35,3 +35,10 @@ The component is frame, handle, wrapping and morph wiring. The sentence and the 
 ## Notes
 
 The source uses a site-only `ResizeFrame` and a `wrap` helper. Both are rebuilt small inside `index.tsx`. The frame look (sunken cell, border, pill grip) is an approximation of the source frame, using project tokens. Torph's root is `white-space: nowrap`, so line breaks are made by `wrap()` and passed as `\n`. A hidden ruler copy of the sentence measures the average character width. No assets.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).
+- `components/text/_shared/math.ts`: `clamp(value, min, max)`.

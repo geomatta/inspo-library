@@ -44,3 +44,10 @@ The component is layout, style and physics. The five words and their colours liv
 ## Notes
 
 Use words that share letters (Al, Al, Aig, Anig) so each step has letters to hand over. The demo tones are darker than the source (`#f2453d`, `#ff7a2f`, `#f0b429`, `#3b82f6`, `#34c759`) so the word passes contrast on the light surface. Physics copied from the source: pop stiffness 0.24, damping 0.58, mouth glide 0.16. Styles are in `torph-rating-slider.css`; own variables `--torph-rating-slider-*`. No assets.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).
+- `components/text/_shared/use-motion-loop.ts`: `useMotionLoop(setup)`, `FRAME` (1000 / 60) and the `Motion` type (`{ step(): boolean; paint(): void }`): a fixed-step requestAnimationFrame loop that sleeps when `step` returns false and returns a function that wakes it.

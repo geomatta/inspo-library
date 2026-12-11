@@ -39,3 +39,9 @@ The component is sampling, drawing, layout and format. The baseline 7240, the st
 ## Notes
 
 Colours differ from the source (green `#4ade80` and red `#ff6b6b` on a dark page): they default to project tokens (`--color-step-live`, `--color-danger`, neutral `--color-muted`) and can be set with `--torph-ticker-rising`, `--torph-ticker-falling`, `--torph-ticker-neutral`. The tint is a `color-mix()` from the neutral toward the trend colour. Reduced motion freezes everything on the first frame. No assets.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

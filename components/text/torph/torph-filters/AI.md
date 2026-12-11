@@ -5,8 +5,7 @@ A wrapper over `torph@0.2.0` (`TextMorph` from `torph/react`). Do not rebuild th
 
 ## Anatomy
 - `div` pill: inline flex, sunken surface, pill radius, padding 10 x 18 px, base size, medium weight, containing `TextMorph`.
-- `index.tsx` also exports `usePrefersReducedMotion` for the demo.
-
+- 
 ## Test data vs component
 Component: layout, style, behaviour, typed props (`label`, `className`). Test data in `demo.tsx` only: the four labels and the 1500 ms cycle.
 
@@ -32,3 +31,10 @@ One small client island. Only `torph` as extra dependency.
 ## Variations (document only)
 - Drive `label` from real selection state.
 - Pass `plugins` to `TextMorph` for another morph style.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-cycle.ts`: `useCycle(length, interval, paused = false)`: steps an index through 0..length-1 on an interval in ms; holds on item 0 under reduced motion, when paused, or with fewer than two items.
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

@@ -1,88 +1,18 @@
 'use client';
 
-import {
-    useCallback,
-    useEffect,
-    useRef,
-    useState,
-    useSyncExternalStore,
-    type ReactElement,
-} from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { TextMorph } from 'torph/react';
 import { useWebHaptics } from 'web-haptics/react';
 import { cn } from '@/styles/utils';
 import './bubble-slider.css';
+import { usePrefersReducedMotion } from '../../_shared/use-prefers-reduced-motion';
+import { useMotionLoop } from '../../_shared/use-motion-loop';
 
 /**
  * Bubble slider: a value in a bubble that rides above the thumb and leans as it moves.
  * The library `torph` (TextMorph) morphs the digits. This wrapper owns the track, the
  * pendulum physics, autoplay and the native range input underneath. Content comes in through props.
  */
-
-const REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
-
-function usePrefersReducedMotion(): boolean {
-    return useSyncExternalStore(
-        (notify) => {
-            const media = window.matchMedia(REDUCED_QUERY);
-            media.addEventListener('change', notify);
-            return () => media.removeEventListener('change', notify);
-        },
-        () => window.matchMedia(REDUCED_QUERY).matches,
-        () => false,
-    );
-}
-
-// Fixed-step loop: a 120 Hz display integrates like a 60 Hz one, and it parks between gestures.
-const FRAME = 1000 / 60;
-
-type Motion = {
-    /** One fixed step. `false` parks the loop until the next wake. */
-    step: () => boolean;
-    paint: () => void;
-};
-
-function useMotionLoop(setup: () => Motion | null): () => void {
-    const setupRef = useRef(setup);
-    const wakeRef = useRef<() => void>(() => {});
-
-    useEffect(() => {
-        const motion = setupRef.current();
-        if (!motion) return;
-
-        let raf = 0;
-        let last = 0;
-        let acc = 0;
-        let moving = true;
-
-        const frame = (now: number): void => {
-            acc = Math.min(acc + (now - last), 120);
-            last = now;
-            while (acc >= FRAME) {
-                moving = motion.step();
-                acc -= FRAME;
-            }
-            motion.paint();
-            raf = moving ? requestAnimationFrame(frame) : 0;
-        };
-
-        wakeRef.current = () => {
-            moving = true;
-            if (raf) return;
-            last = performance.now();
-            acc = 0;
-            raf = requestAnimationFrame(frame);
-        };
-        wakeRef.current();
-
-        return () => {
-            wakeRef.current = () => {};
-            if (raf) cancelAnimationFrame(raf);
-        };
-    }, []);
-
-    return useCallback(() => wakeRef.current(), []);
-}
 
 const GLIDE = 0.09; // Share of the way to the next preset covered per frame
 const THUMB = 18; // The input's own thumb is sized to match, so both map a pointer alike

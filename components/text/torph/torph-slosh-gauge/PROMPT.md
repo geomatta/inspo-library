@@ -16,3 +16,11 @@ Build `SloshGauge` (React, TypeScript, Tailwind tokens, `'use client'`) with `to
 - Level springs past and back; the surface rings then settles; the loop stops at rest.
 - Digits above the liquid line are dark, those below are light, switching along the wave.
 - Drag, tap and keyboard all set the level; focus ring visible; reduced motion jumps.
+
+## Shared files
+
+Also create these helper files, because the component imports them (do not inline copies):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).
+- `components/text/_shared/use-motion-loop.ts`: `useMotionLoop(setup)`, `FRAME` (1000 / 60) and the `Motion` type (`{ step(): boolean; paint(): void }`): a fixed-step requestAnimationFrame loop that sleeps when `step` returns false and returns a function that wakes it.
+- `components/text/_shared/math.ts`: `clamp(value, min, max)`.

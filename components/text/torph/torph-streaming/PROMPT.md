@@ -17,3 +17,9 @@ Use only project tokens. No default Tailwind palette.
 - After the full passage a 2.4 second hold, then it restarts. Pause stops it, Play resumes.
 - Keyboard Tab and Enter on the pause button, focus ring visible.
 - Reduced motion: full passage, no button. 375 px: no overflow.
+
+## Shared files
+
+Also create these helper files, because the component imports them (do not inline copies):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

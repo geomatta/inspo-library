@@ -20,3 +20,11 @@ Use only project tokens. No default Tailwind palette.
 - Starts at "3 hours 24 minutes ago". Idle loop squeezes to "now" and back, text morphing, never clipped mid-form.
 - Drag steps through all five forms with haptic ticks. Release springs.
 - Arrow keys work. Focus ring visible. Reduced motion: no loop, no morph. 375 px: no overflow.
+
+## Shared files
+
+Also create these helper files, because the component imports them (do not inline copies):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).
+- `components/text/_shared/use-motion-loop.ts`: `useMotionLoop(setup)`, `FRAME` (1000 / 60) and the `Motion` type (`{ step(): boolean; paint(): void }`): a fixed-step requestAnimationFrame loop that sleeps when `step` returns false and returns a function that wakes it.
+- `components/text/_shared/math.ts`: `clamp(value, min, max)`.

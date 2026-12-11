@@ -47,3 +47,10 @@ The component is the hold logic, the fill, the press scale and the haptics. The 
 ## Notes
 
 The fill colour differs from the source (dark button, solid coral fill, white label). The default is a translucent danger tint so the dark label keeps contrast at every progress. The source corner shape (superellipse) is not copied: it is not widely supported. The button has a 44 px minimum height. Haptics only fire on devices that support them. No assets.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).
+- `components/text/_shared/use-motion-loop.ts`: `useMotionLoop(setup)`, `FRAME` (1000 / 60) and the `Motion` type (`{ step(): boolean; paint(): void }`): a fixed-step requestAnimationFrame loop that sleeps when `step` returns false and returns a function that wakes it.

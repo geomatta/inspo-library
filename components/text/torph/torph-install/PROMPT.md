@@ -13,3 +13,9 @@ Build an `Install` React component that shows a shell prompt and a line that cyc
 - DOM has the current command as real text, the prompt is aria-hidden.
 - Reduced motion on: the line holds on `npm i torph`.
 - Unmount: no timer left. No console errors.
+
+## Shared files
+
+Also create these helper files, because the component imports them (do not inline copies):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

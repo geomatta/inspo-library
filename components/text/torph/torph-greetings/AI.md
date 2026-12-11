@@ -6,7 +6,7 @@ A wrapper over `torph@0.2.0` (`TextMorph` from `torph/react`). Do not rebuild th
 ## Anatomy
 - `div` pill: inline flex, pill radius, sunken surface, padding 10 x 18 px, 16 px medium text.
 - Inside: `<TextMorph>{items[index]}</TextMorph>` (renders a `span`).
-- `index.tsx` (`'use client'`) holds two small hooks: `usePrefersReducedMotion` and `useCycle(length, interval)`.
+- `index.tsx` (`'use client'`) uses the shared hooks `usePrefersReducedMotion` and `useCycle(length, interval)`.
 
 ## Test data vs component
 Component: pill style, cycle timer, typed props (`items`, `interval`, `className`). Test data in `demo.tsx` only: the seven greetings and the neutral container.
@@ -34,3 +34,10 @@ One small client island. Only `torph` as extra dependency. One interval timer.
 - Pause on hover or focus: stop the timer while pointer or focus is inside.
 - Announce changes: wrap in `aria-live="polite"` (the "Announced" example shows this).
 - Other plugins: pass `plugins={[...]}` to `TextMorph`.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-cycle.ts`: `useCycle(length, interval, paused = false)`: steps an index through 0..length-1 on an interval in ms; holds on item 0 under reduced motion, when paused, or with fewer than two items.
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

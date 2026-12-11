@@ -1,26 +1,14 @@
 'use client';
 
-import { useEffect, useState, type ReactElement } from 'react';
-import { Delta, usePrefersReducedMotion } from './index';
+import { type ReactElement } from 'react';
+import { Delta } from './index';
+
+import { useCycle } from '../../_shared/use-cycle';
 
 // Test data: the five figures and the timing. Not part of the component.
 // U+2212, not a hyphen: it is the width of the plus it replaces.
 const DELTAS = ['+2.4%', '−0.8%', '+11.2%', '0.0%', '−13.6%'];
 const INTERVAL = 1600;
-
-// Reduced motion holds at the first figure, so the value stays readable.
-function useCycle(length: number, interval: number): number {
-    const [index, setIndex] = useState(0);
-    const reducedMotion = usePrefersReducedMotion();
-
-    useEffect(() => {
-        if (reducedMotion) return;
-        const id = window.setInterval(() => setIndex((i) => (i + 1) % length), interval);
-        return () => window.clearInterval(id);
-    }, [length, interval, reducedMotion]);
-
-    return index;
-}
 
 export default function DeltaDemo(): ReactElement {
     const index = useCycle(DELTAS.length, INTERVAL);

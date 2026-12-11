@@ -18,3 +18,9 @@ Use only project tokens. No default Tailwind palette.
 - Mime runs: a row lifts, others dim, it bows and lands, numbers morph, rows ripple.
 - Dragging a row swaps numbers; the mime stops. Arrow keys move the focused row.
 - Reduced motion: no mime. 375 px: no overflow, rows at least 44 px.
+
+## Shared files
+
+Also create these helper files, because the component imports them (do not inline copies):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

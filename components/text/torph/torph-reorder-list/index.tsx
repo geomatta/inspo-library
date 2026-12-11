@@ -1,39 +1,18 @@
 'use client';
 
 import './torph-reorder-list.css';
-import {
-    useEffect,
-    useRef,
-    useState,
-    useSyncExternalStore,
-    type KeyboardEvent,
-    type ReactElement,
-} from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
 import { Reorder, arc } from 'motion/react';
 import { TextMorph } from 'torph/react';
 import { useWebHaptics } from 'web-haptics/react';
 import { cn } from '@/styles/utils';
+import { usePrefersReducedMotion } from '../../_shared/use-prefers-reduced-motion';
 
 /**
  * Reorder list: draggable rows whose position number morphs as rows trade places.
  * The library `torph` owns the number morph and `motion` owns the drag. This wrapper owns
  * layout, style, the ripple timing, the idle drag mime and keyboard reordering.
  */
-
-const REDUCED = '(prefers-reduced-motion: reduce)';
-
-const subscribeReduced = (onChange: () => void): (() => void) => {
-    const query = window.matchMedia(REDUCED);
-    query.addEventListener('change', onChange);
-    return () => query.removeEventListener('change', onChange);
-};
-
-const usePrefersReducedMotion = (): boolean =>
-    useSyncExternalStore(
-        subscribeReduced,
-        () => window.matchMedia(REDUCED).matches,
-        () => false,
-    );
 
 const RIPPLE = 0.025; // Seconds a row waits per row of distance from the one that moved
 const SHUFFLE_EVERY = 2600;

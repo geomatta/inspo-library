@@ -1,9 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { TextMorph } from 'torph/react';
 import { useWebHaptics } from 'web-haptics/react';
 import { cn } from '@/styles/utils';
+import { usePrefersReducedMotion } from '../../_shared/use-prefers-reduced-motion';
+import { useMotionLoop } from '../../_shared/use-motion-loop';
+import { clamp } from '../../_shared/math';
 
 /**
  * Split bar: two amounts that share a budget. Drag the grip and both values morph.
@@ -11,69 +14,8 @@ import { cn } from '@/styles/utils';
  * Content comes in through props.
  */
 
-const FRAME = 1000 / 60;
 const STIFFNESS = 0.24;
 const DAMPING = 0.56;
-
-const clamp = (value: number, min: number, max: number): number => Math.min(Math.max(value, min), max);
-
-const subscribeReducedMotion = (onChange: () => void): (() => void) => {
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    query.addEventListener('change', onChange);
-    return () => query.removeEventListener('change', onChange);
-};
-
-const usePrefersReducedMotion = (): boolean =>
-    useSyncExternalStore(
-        subscribeReducedMotion,
-        () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-        () => false,
-    );
-
-type Motion = { step: () => boolean; paint: () => void };
-
-// Fixed step, so a 120 Hz display integrates the same as a 60 Hz one. Parked between gestures.
-const useMotionLoop = (setup: () => Motion | null): (() => void) => {
-    const setupRef = useRef(setup);
-    const wakeRef = useRef<() => void>(() => {});
-
-    useEffect(() => {
-        const motion = setupRef.current();
-        if (!motion) return;
-
-        let raf = 0;
-        let last = 0;
-        let acc = 0;
-        let moving = true;
-
-        const frame = (now: number): void => {
-            acc = Math.min(acc + (now - last), 120);
-            last = now;
-            while (acc >= FRAME) {
-                moving = motion.step();
-                acc -= FRAME;
-            }
-            motion.paint();
-            raf = moving ? requestAnimationFrame(frame) : 0;
-        };
-
-        wakeRef.current = () => {
-            moving = true;
-            if (raf) return;
-            last = performance.now();
-            acc = 0;
-            raf = requestAnimationFrame(frame);
-        };
-        wakeRef.current();
-
-        return () => {
-            wakeRef.current = () => {};
-            if (raf) cancelAnimationFrame(raf);
-        };
-    }, []);
-
-    return useCallback(() => wakeRef.current(), []);
-};
 
 export type SplitBarProps = {
     /** Total shared between the two sides. */

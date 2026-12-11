@@ -35,3 +35,10 @@ One small client island. Only dependency beyond the base set is `torph`. One lay
 ## Variations (document only)
 - Container-driven width: observe a parent with `ResizeObserver` and set `width` from it.
 - Other wrapping rules (balance, hyphenation): replace `wrap()`.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).
+- `components/text/_shared/math.ts`: `clamp(value, min, max)`.

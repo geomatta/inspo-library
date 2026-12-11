@@ -35,3 +35,9 @@ One small client island, one timer at a time. Only `torph` as extra dependency. 
 ## Variations (document only)
 - Real stream: replace the timer with `text` growing from a fetch stream; `Streaming` then only renders.
 - Wider window: raise `--torph-streaming-width` and `maxChars` together.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

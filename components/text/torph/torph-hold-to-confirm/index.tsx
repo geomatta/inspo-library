@@ -1,16 +1,11 @@
 'use client';
 
-import {
-    useCallback,
-    useEffect,
-    useRef,
-    useState,
-    useSyncExternalStore,
-    type ReactElement,
-} from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { TextMorph } from 'torph/react';
 import { useWebHaptics } from 'web-haptics/react';
 import { cn } from '@/styles/utils';
+import { usePrefersReducedMotion } from '../../_shared/use-prefers-reduced-motion';
+import { useMotionLoop } from '../../_shared/use-motion-loop';
 
 /**
  * Hold to confirm: a button you press and hold. A fill grows across it while you hold,
@@ -19,74 +14,6 @@ import { cn } from '@/styles/utils';
  * morph and `web-haptics` owns the tap feedback. This wrapper owns the hold logic, the
  * fill and the press scale. Content comes in through props.
  */
-
-const REDUCED = '(prefers-reduced-motion: reduce)';
-
-function usePrefersReducedMotion(): boolean {
-    return useSyncExternalStore(
-        (notify) => {
-            const query = window.matchMedia(REDUCED);
-            query.addEventListener('change', notify);
-            return () => query.removeEventListener('change', notify);
-        },
-        () => window.matchMedia(REDUCED).matches,
-        () => false,
-    );
-}
-
-const FRAME = 1000 / 60;
-
-// Fixed-step loop: a 120Hz display integrates the same as a 60Hz one, and the loop
-// parks between gestures instead of holding a frame loop open at rest.
-type Motion = {
-    /** One fixed step. `false` parks the loop until the next wake. */
-    step: () => boolean;
-    paint: () => void;
-};
-
-function useMotionLoop(setup: () => Motion | null): () => void {
-    // Read once, on mount: everything it closes over that changes lives in a ref.
-    const setupRef = useRef(setup);
-    const wakeRef = useRef<() => void>(() => {});
-
-    useEffect(() => {
-        const motion = setupRef.current();
-        if (!motion) return;
-
-        let raf = 0;
-        let last = 0;
-        let acc = 0;
-        let moving = true;
-
-        const frame = (now: number): void => {
-            acc = Math.min(acc + (now - last), 120);
-            last = now;
-            while (acc >= FRAME) {
-                moving = motion.step();
-                acc -= FRAME;
-            }
-            motion.paint();
-            raf = moving ? requestAnimationFrame(frame) : 0;
-        };
-
-        wakeRef.current = () => {
-            moving = true;
-            if (raf) return;
-            last = performance.now();
-            acc = 0;
-            raf = requestAnimationFrame(frame);
-        };
-
-        wakeRef.current();
-
-        return () => {
-            wakeRef.current = () => {};
-            if (raf) cancelAnimationFrame(raf);
-        };
-    }, []);
-
-    return useCallback(() => wakeRef.current(), []);
-}
 
 export type HoldStep = {
     /** Progress (0 to 1) at which this label starts to show. The first step uses 0. */

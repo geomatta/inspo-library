@@ -33,3 +33,11 @@ The component is layout, style and physics. The label "Quantity" lives in `demo.
 ## Notes
 
 Physics copied from the source: travel limit 74 px (tanh rubber band), rate 30 units per second at a full pull, spring stiffness 0.3, damping 0.55, intro nudge 34 px. The chip is 44 px tall at minimum. Styles are in `torph-pull-to-count.css`; own variables `--torph-pull-to-count-*`. No assets.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).
+- `components/text/_shared/use-motion-loop.ts`: `useMotionLoop(setup)`, `FRAME` (1000 / 60) and the `Motion` type (`{ step(): boolean; paint(): void }`): a fixed-step requestAnimationFrame loop that sleeps when `step` returns false and returns a function that wakes it.
+- `components/text/_shared/math.ts`: `clamp(value, min, max)`.

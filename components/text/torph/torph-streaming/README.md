@@ -34,3 +34,9 @@ The component is layout, style and behaviour. The Canberra passage and the butto
 ## Notes
 
 `TextMorph` does not wrap lines, so the component inserts the line breaks itself. The source has no pause control; it is added here because the text moves for longer than 5 seconds (WCAG 2.2.2). Under reduced motion the full passage is shown and the control is hidden. CSS variables: `--torph-streaming-width` (14rem), `--torph-streaming-height` (10rem), `--torph-streaming-fade` (3rem), `--torph-streaming-size` (0.9375rem). No assets.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

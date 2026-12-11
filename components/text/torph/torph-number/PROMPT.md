@@ -14,3 +14,9 @@ Build `NumberTyping` (React, TypeScript, Tailwind tokens, `'use client'`) with `
 - Digits slide to make room on a middle insert; a thousands comma appears at `$4,020`.
 - Caret blinks and slides to each edit position, sitting after the character before it.
 - Reduced motion: shows `$`, caret still. Text is real DOM text.
+
+## Shared files
+
+Also create these helper files, because the component imports them (do not inline copies):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

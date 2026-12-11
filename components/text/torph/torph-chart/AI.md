@@ -34,3 +34,9 @@ One client island. Pointer handler reads one bounding rect per event. Dependenci
 ## Variations (document only)
 - Bars from live data: pass a new `data` array.
 - Always rolling up: `odometer({ trend: 'up' })`.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

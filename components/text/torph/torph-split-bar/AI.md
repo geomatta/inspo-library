@@ -36,3 +36,11 @@ One small client island. Extra dependencies: `torph`, `web-haptics`. Pointer han
 - Other units: pass `format`, for example euros or percent.
 - Three or more sides: repeat the side and grip pair and keep one share per side.
 - Controlled value: lift `split` into a prop and call back on release.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).
+- `components/text/_shared/use-motion-loop.ts`: `useMotionLoop(setup)`, `FRAME` (1000 / 60) and the `Motion` type (`{ step(): boolean; paint(): void }`): a fixed-step requestAnimationFrame loop that sleeps when `step` returns false and returns a function that wakes it.
+- `components/text/_shared/math.ts`: `clamp(value, min, max)`.

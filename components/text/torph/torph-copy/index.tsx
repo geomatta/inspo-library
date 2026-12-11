@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { TextMorph } from 'torph/react';
 import { blur } from 'torph/plugins/blur';
 import { cn } from '@/styles/utils';
+import { usePrefersReducedMotion } from '../../_shared/use-prefers-reduced-motion';
 
 /**
  * Copy: a "Copy" button whose label blurs into "Copied" and back.
@@ -12,20 +13,6 @@ import { cn } from '@/styles/utils';
  */
 
 const PLUGINS = [blur()];
-const QUERY = '(prefers-reduced-motion: reduce)';
-
-const subscribe = (notify: () => void): (() => void) => {
-    const media = window.matchMedia(QUERY);
-    media.addEventListener('change', notify);
-    return () => media.removeEventListener('change', notify);
-};
-
-const usePrefersReducedMotion = (): boolean =>
-    useSyncExternalStore(
-        subscribe,
-        () => window.matchMedia(QUERY).matches,
-        () => false,
-    );
 
 export type CopyProps = {
     copyLabel: string;

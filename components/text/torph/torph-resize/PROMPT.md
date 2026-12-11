@@ -19,3 +19,10 @@ Use only project tokens. No default Tailwind palette.
 - Words travel to their new lines (morph), not a fade. Idle loop runs, stops on touch.
 - Drag follows the pointer with no lag. Arrow keys work. Focus ring visible.
 - Reduced motion: no loop, no transition, text swaps. 375 px: no overflow.
+
+## Shared files
+
+Also create these helper files, because the component imports them (do not inline copies):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).
+- `components/text/_shared/math.ts`: `clamp(value, min, max)`.

@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore, type ReactElement } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import { flap } from 'torph/plugins/flap';
 import { TextMorph } from 'torph/react';
 import { cn } from '@/styles/utils';
 import './torph-flap-boarding.css';
+import { usePrefersReducedMotion } from '../../_shared/use-prefers-reduced-motion';
 
 /**
  * Boarding pass: a ticket whose gate, time, seat and origin flip like a departure board.
@@ -13,18 +14,6 @@ import './torph-flap-boarding.css';
  */
 
 const PLUGINS = [flap()];
-
-const subscribeMotion = (notify: () => void): (() => void) => {
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    query.addEventListener('change', notify);
-    return () => query.removeEventListener('change', notify);
-};
-const usePrefersReducedMotion = (): boolean =>
-    useSyncExternalStore(
-        subscribeMotion,
-        () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-        () => false,
-    );
 
 export type BoardingLeg = {
     /** Milliseconds from the start of the loop at which this leg applies. */

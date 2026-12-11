@@ -17,3 +17,9 @@ Use only project tokens. No default Tailwind palette.
 - The tone label rises from behind its line (mask); the label box does not move.
 - Longest message fits in two lines without overflow at 375 px.
 - Reduced motion: no cycle, first rewrite shown.
+
+## Shared files
+
+Also create these helper files, because the component imports them (do not inline copies):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

@@ -1,92 +1,19 @@
 'use client';
 
-import {
-    useCallback,
-    useEffect,
-    useRef,
-    useState,
-    useSyncExternalStore,
-    type KeyboardEvent,
-    type PointerEvent,
-    type ReactElement,
-} from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactElement } from 'react';
 import { TextMorph, type TextMorphProps } from 'torph/react';
 import { useWebHaptics } from 'web-haptics/react';
 import { cn } from '@/styles/utils';
 import './spin-dial.css';
+import { usePrefersReducedMotion } from '../../_shared/use-prefers-reduced-motion';
+import { useMotionLoop } from '../../_shared/use-motion-loop';
+import { clamp } from '../../_shared/math';
 
 /**
  * Spin dial: a round dial you turn or flick. The value sits in the middle and morphs with
  * the library `torph` (TextMorph). This wrapper owns the dial, the flick physics, the
  * detents, pointer and keyboard input. Content comes in through props.
  */
-
-const REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
-
-function usePrefersReducedMotion(): boolean {
-    return useSyncExternalStore(
-        (notify) => {
-            const media = window.matchMedia(REDUCED_QUERY);
-            media.addEventListener('change', notify);
-            return () => media.removeEventListener('change', notify);
-        },
-        () => window.matchMedia(REDUCED_QUERY).matches,
-        () => false,
-    );
-}
-
-// Fixed-step loop: a 120 Hz display integrates like a 60 Hz one, and it parks between gestures.
-const FRAME = 1000 / 60;
-
-const clamp = (value: number, min: number, max: number): number => Math.min(Math.max(value, min), max);
-
-type Motion = {
-    /** One fixed step. `false` parks the loop until the next wake. */
-    step: () => boolean;
-    paint: () => void;
-};
-
-function useMotionLoop(setup: () => Motion | null): () => void {
-    const setupRef = useRef(setup);
-    const wakeRef = useRef<() => void>(() => {});
-
-    useEffect(() => {
-        const motion = setupRef.current();
-        if (!motion) return;
-
-        let raf = 0;
-        let last = 0;
-        let acc = 0;
-        let moving = true;
-
-        const frame = (now: number): void => {
-            acc = Math.min(acc + (now - last), 120);
-            last = now;
-            while (acc >= FRAME) {
-                moving = motion.step();
-                acc -= FRAME;
-            }
-            motion.paint();
-            raf = moving ? requestAnimationFrame(frame) : 0;
-        };
-
-        wakeRef.current = () => {
-            moving = true;
-            if (raf) return;
-            last = performance.now();
-            acc = 0;
-            raf = requestAnimationFrame(frame);
-        };
-        wakeRef.current();
-
-        return () => {
-            wakeRef.current = () => {};
-            if (raf) cancelAnimationFrame(raf);
-        };
-    }, []);
-
-    return useCallback(() => wakeRef.current(), []);
-}
 
 const STEP_DEG = 7; // One unit of value per this much turn
 const FRICTION = 0.955;

@@ -17,3 +17,9 @@ Use only project tokens. No default Tailwind palette.
 - Starts at $1,204.42172398. The last digits roll every second, high digits rarely.
 - Width does not jitter (tabular). Screen reader copy exists and is not a live region.
 - Reduced motion: no accrual, no roll. 375 px: no overflow.
+
+## Shared files
+
+Also create these helper files, because the component imports them (do not inline copies):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

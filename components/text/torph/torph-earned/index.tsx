@@ -1,29 +1,16 @@
 'use client';
 
-import { useEffect, useMemo, useState, useSyncExternalStore, type ReactElement } from 'react';
+import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { TextMorph } from 'torph/react';
 import { odometer } from 'torph/plugins/odometer';
 import { cn } from '@/styles/utils';
+import { usePrefersReducedMotion } from '../../_shared/use-prefers-reduced-motion';
 
 /**
  * Earned: a balance that accrues interest and rolls like an odometer, once a second.
  * The library `torph` and its `odometer` plugin own the roll. This wrapper owns
  * layout, style and the accrual. Content comes in through props.
  */
-
-const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
-
-export function usePrefersReducedMotion(): boolean {
-    return useSyncExternalStore(
-        (notify) => {
-            const query = window.matchMedia(REDUCED_MOTION);
-            query.addEventListener('change', notify);
-            return () => query.removeEventListener('change', notify);
-        },
-        () => window.matchMedia(REDUCED_MOTION).matches,
-        () => false,
-    );
-}
 
 const SECONDS_PER_YEAR = 31_536_000;
 

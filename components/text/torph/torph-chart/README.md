@@ -39,3 +39,9 @@ The component is bars, scrub, keyboard, autoplay and the plugin. The twelve mont
 ## Notes
 
 Bar colours differ from the source (white on dark): active bar defaults to `--color-foreground`, others to `--color-border`; set `--torph-chart-active` and `--torph-chart-bar` to change them. Active bar fades in 150 ms. Spring `{ stiffness: 150, damping: 19, mass: 1.2 }` and caption `duration` 100 are copied from the source. Pointer move scrubs for mouse and pen; touch selects on tap so the page can scroll. No assets.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

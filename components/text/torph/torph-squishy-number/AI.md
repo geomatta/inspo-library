@@ -37,3 +37,11 @@ One small client island. Extra dependencies: `torph`, `web-haptics`. One measuri
 ## Variations (document only)
 - Other figures (currency, bytes): pass different forms.
 - Width from a parent container: replace the pointer with a `ResizeObserver`.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).
+- `components/text/_shared/use-motion-loop.ts`: `useMotionLoop(setup)`, `FRAME` (1000 / 60) and the `Motion` type (`{ step(): boolean; paint(): void }`): a fixed-step requestAnimationFrame loop that sleeps when `step` returns false and returns a function that wakes it.
+- `components/text/_shared/math.ts`: `clamp(value, min, max)`.

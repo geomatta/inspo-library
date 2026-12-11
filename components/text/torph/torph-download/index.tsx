@@ -1,10 +1,11 @@
 'use client';
 
 import './torph-download.css';
-import { useEffect, useState, useSyncExternalStore, type ReactElement } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import { TextMorph } from 'torph/react';
 import { odometer } from 'torph/plugins/odometer';
 import { cn } from '@/styles/utils';
+import { usePrefersReducedMotion } from '../../_shared/use-prefers-reduced-motion';
 
 /**
  * Download: a pill label that rolls from "Download" through 0% to 100% to "Downloaded",
@@ -14,21 +15,6 @@ import { cn } from '@/styles/utils';
 
 // One instance, so the plugin list keeps a stable identity between renders.
 const ROLL = [odometer()];
-
-const REDUCED = '(prefers-reduced-motion: reduce)';
-
-const subscribeReduced = (onChange: () => void): (() => void) => {
-    const query = window.matchMedia(REDUCED);
-    query.addEventListener('change', onChange);
-    return () => query.removeEventListener('change', onChange);
-};
-
-const usePrefersReducedMotion = (): boolean =>
-    useSyncExternalStore(
-        subscribeReduced,
-        () => window.matchMedia(REDUCED).matches,
-        () => false,
-    );
 
 const easeInQuad = (t: number): number => t * t;
 

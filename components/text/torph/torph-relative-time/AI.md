@@ -6,7 +6,7 @@ A wrapper over `torph@0.2.0` (`TextMorph` from `torph/react`). Do not rebuild th
 ## Anatomy
 - `span` line: 18 px, weight 600, line height 1.35, foreground colour.
 - Static `label` text, a space, then `<TextMorph>{items[index]}</TextMorph>` (renders a `span`).
-- `index.tsx` (`'use client'`) holds two small hooks: `usePrefersReducedMotion` and `useCycle(length, interval)`.
+- `index.tsx` (`'use client'`) uses the shared hooks `usePrefersReducedMotion` and `useCycle(length, interval)`.
 
 ## Test data vs component
 Component: line style, cycle timer, typed props (`label`, `items`, `interval`, `className`). Test data in `demo.tsx` only: "Edited", the six times, the neutral container.
@@ -34,3 +34,10 @@ One small client island. Only `torph` as extra dependency. One interval timer.
 - Real clock: replace the cycle with `formatDistanceToNow` on a one minute timer.
 - Machine readable date: wrap the line in `<time dateTime={iso}>`.
 - Live announcements: add `aria-live="polite"`.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-cycle.ts`: `useCycle(length, interval, paused = false)`: steps an index through 0..length-1 on an interval in ms; holds on item 0 under reduced motion, when paused, or with fewer than two items.
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

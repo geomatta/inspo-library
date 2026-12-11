@@ -5,7 +5,7 @@ A wrapper over `torph@0.2.0` (`TextMorph` from `torph/react`). Do not rebuild th
 
 ## Anatomy
 - `div` (inline-flex, baseline aligned, monospace): decorative prompt `span` (aria-hidden, muted, not selectable) and one `TextMorph`.
-- `index.tsx` (`'use client'`): reduced-motion hook, index state, one interval.
+- `index.tsx` (`'use client'`): index state, one interval.
 - Cycle: `index = (index + 1) % commands.length` every `interval` ms (default 1600). The first command shows at rest.
 
 ## Test data vs component
@@ -33,3 +33,9 @@ One small client island, one interval, cleared on unmount. Only `torph` as extra
 ## Variations (document only)
 - Other plugins (for example `mask`): pass `plugins` through to `TextMorph`.
 - Copy button: add a button that copies the current line.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

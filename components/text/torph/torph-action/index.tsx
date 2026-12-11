@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore, type ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 import { TextMorph } from 'torph/react';
 import { cn } from '@/styles/utils';
 import './torph-action.css';
+import { useCycle } from '../../_shared/use-cycle';
 
 /**
  * Action: a pill that swaps between "Processing Transaction" with a spinner and
@@ -14,34 +15,6 @@ import './torph-action.css';
 
 // Copied from the source demo.
 const EASE = 'cubic-bezier(0.41, 1.03, 0.6, 1.03)';
-
-const subscribe = (notify: () => void): (() => void) => {
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    query.addEventListener('change', notify);
-    return () => query.removeEventListener('change', notify);
-};
-
-function usePrefersReducedMotion(): boolean {
-    return useSyncExternalStore(
-        subscribe,
-        () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-        () => false,
-    );
-}
-
-// Reduced motion holds at index 0, so the sequence always starts on a readable value.
-function useCycle(length: number, interval: number, paused: boolean): number {
-    const [index, setIndex] = useState(0);
-    const reducedMotion = usePrefersReducedMotion();
-
-    useEffect(() => {
-        if (reducedMotion || paused || length < 2) return;
-        const id = window.setInterval(() => setIndex((i) => (i + 1) % length), interval);
-        return () => window.clearInterval(id);
-    }, [length, interval, reducedMotion, paused]);
-
-    return index;
-}
 
 const spinner = (
     <svg

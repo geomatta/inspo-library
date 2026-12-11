@@ -35,3 +35,9 @@ The component is layout, style and behaviour. The label "Amount" and the script 
 ## Notes
 
 The display uses the runtime locale for grouping (numora `locale: true`), so the separators follow the visitor. The visible text is `aria-hidden` and the input carries the label, so a screen reader reads the real field. The source underline was 1 px with a project colour; here it is 2 px accent on focus. CSS variable: `--torph-numora-input-size` (1.75rem). No assets.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

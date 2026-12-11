@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore, type ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 import { TextMorph } from 'torph/react';
 import { cn } from '@/styles/utils';
+import { useCycle } from '../../_shared/use-cycle';
 
 /**
  * Dimensions: a screen size that morphs, for example "320 x 240" to "1920 x 1080".
@@ -12,34 +13,6 @@ import { cn } from '@/styles/utils';
 
 // Copied from the source demo.
 const SPRING = { stiffness: 150, damping: 19, mass: 1.2 };
-
-const subscribe = (notify: () => void): (() => void) => {
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    query.addEventListener('change', notify);
-    return () => query.removeEventListener('change', notify);
-};
-
-function usePrefersReducedMotion(): boolean {
-    return useSyncExternalStore(
-        subscribe,
-        () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-        () => false,
-    );
-}
-
-// Reduced motion holds at index 0, so the sequence always starts on a readable value.
-function useCycle(length: number, interval: number, paused: boolean): number {
-    const [index, setIndex] = useState(0);
-    const reducedMotion = usePrefersReducedMotion();
-
-    useEffect(() => {
-        if (reducedMotion || paused || length < 2) return;
-        const id = window.setInterval(() => setIndex((i) => (i + 1) % length), interval);
-        return () => window.clearInterval(id);
-    }, [length, interval, reducedMotion, paused]);
-
-    return index;
-}
 
 export type DimensionsProps = {
     /** Sizes to step through, for example "320 \u00D7 240". */

@@ -5,7 +5,7 @@ A wrapper over `torph@0.2.0` (`TextMorph` from `torph/react`) and `web-haptics@0
 
 ## Anatomy
 - Root `div[data-torph="bubble-slider"]`, then `[data-part]` children: `track`, `fill` (scaleX), `input` (native range, opacity 0, 44 px tall, thumb 18 px), `anchor` (zero-size, translateX to the thumb), `thumb`, `bubble` (swings about the tail tip), `value` (wraps `TextMorph`).
-- `index.tsx` (`'use client'`): reduced-motion hook, a fixed-step motion loop (parks when settled), the pendulum, autoplay interval, ResizeObserver.
+- `index.tsx` (`'use client'`): a fixed-step motion loop (parks when settled), the pendulum, autoplay interval, ResizeObserver.
 - Physics: bob on a spring, `STIFFNESS 0.16`, `DAMPING 0.67`, `MAX_TILT 28` deg with `tanh` softening at 30 px, stretch `min(|vel| * 0.006, 0.13)`, preset glide `0.09` per frame. Thumb x = `9 + value / max * (width - 18)`.
 - Autoplay every `autoplayMs` to the next preset; the first user input stops it for good.
 
@@ -34,3 +34,10 @@ One client island. `rAF` loop only while moving. Passive resize observation. Ext
 ## Variations (document only)
 - `RangeShove` (two thumbs): see the `torph-range-shove` instance.
 - Other formats: pass `format`, for example currency.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).
+- `components/text/_shared/use-motion-loop.ts`: `useMotionLoop(setup)`, `FRAME` (1000 / 60) and the `Motion` type (`{ step(): boolean; paint(): void }`): a fixed-step requestAnimationFrame loop that sleeps when `step` returns false and returns a function that wakes it.

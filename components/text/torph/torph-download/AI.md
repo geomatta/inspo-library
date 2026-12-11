@@ -35,3 +35,9 @@ One small client island. Timers are cleared on every phase change and unmount. P
 ## Variations (document only)
 - Real progress: replace the timeline with a controlled `progress` prop.
 - Other plugins: pass a different plugin list to `TextMorph`.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

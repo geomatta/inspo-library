@@ -36,3 +36,9 @@ The component is the bubble, layout, cycle and plugin. The three tones and messa
 ## Notes
 
 The source uses a site-only `SpeechBubble` component. Its code is not public, so the bubble here is my own: a rounded box with a small tail. The message inside uses the default morph, which is a best guess at the source. Own variables: `--torph-rewrite-bubble` (default `--color-surface-sunken`), `--torph-rewrite-icon` (default `--color-accent`). Reduced motion stops the cycle on the first rewrite. No assets; the sparkle is an inline SVG drawn by the source author, 11 px, licence not stated, so replace it if you reuse this outside the library.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

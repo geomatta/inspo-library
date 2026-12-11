@@ -34,3 +34,9 @@ The component is layout, type, prompt, timer and reduced-motion handling. The fo
 ## Notes
 
 Own variable: `--torph-install-size` (default 1.125rem, measured from the source). Under reduced motion the line holds on the first command. The source text colour is white on a dark page, here it is `color-foreground` on a raised surface. No assets.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

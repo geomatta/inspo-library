@@ -34,3 +34,9 @@ One small client island. Only `torph` as extra dependency. `blur` is imported fr
 ## Variations (document only)
 - Icon next to the label: add it inside the button, outside `TextMorph`.
 - Other plugins: swap `blur()` for any `torph/plugins/*` plugin.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

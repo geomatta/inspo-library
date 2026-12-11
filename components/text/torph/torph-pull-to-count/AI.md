@@ -5,7 +5,7 @@ A wrapper over `torph@0.2.0` (`TextMorph`) and `web-haptics@0.0.6`. Do not rebui
 
 ## Anatomy
 - Root `div[data-torph-pull-to-count]` with `[data-part=track]` (56 px high): `[data-part=rail]` (4 px line with `[data-part=notch]` at the middle) and `[data-part=chip]` (`role="spinbutton"`, `tabIndex 0`) holding `[data-part=value]` with the `TextMorph`.
-- A small fixed-step loop (`useMotionLoop`, inside `index.tsx`) steps at 60 Hz and parks when still. State lives in a ref: `offset`, `vel`, `grabbed`, `from`, `count`, `value`.
+- A small fixed-step loop (`useMotionLoop`, from `components/text/_shared/use-motion-loop.ts`) steps at 60 Hz and parks when still. State lives in a ref: `offset`, `vel`, `grabbed`, `from`, `count`, `value`.
 - Pointer down: capture, `grabbed = true`. Move: `offset = 74 * tanh(raw / 74)`. While grabbed each step adds `sign(pull) * pull^2 * 30 / 60` to `count` (clamped). Release: spring `vel = (vel - offset * 0.3) * 0.55`.
 - Paint: `translateX(offset) scale(1 + t * 0.22, 1 - t * 0.13)`; when the rounded count changes, set state, call `onChange`, haptic `selection`.
 - Display: minus sign is U+2212.
@@ -35,3 +35,11 @@ One client island. State in refs, React state only for the displayed number. `re
 ## Variations (document only)
 - Controlled value: lift `value` into a prop and call `onChange` only.
 - Vertical pull: swap `clientX` and `translateX` for the y axis.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).
+- `components/text/_shared/use-motion-loop.ts`: `useMotionLoop(setup)`, `FRAME` (1000 / 60) and the `Motion` type (`{ step(): boolean; paint(): void }`): a fixed-step requestAnimationFrame loop that sleeps when `step` returns false and returns a function that wakes it.
+- `components/text/_shared/math.ts`: `clamp(value, min, max)`.

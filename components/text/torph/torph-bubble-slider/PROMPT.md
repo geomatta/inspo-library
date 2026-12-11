@@ -18,3 +18,10 @@ Build a `BubbleSlider` React component: a range slider whose value sits in a bub
 - Visible focus ring on the thumb with keyboard. Tap row 44 px.
 - Resize the container: no swing, no jump. Reduced motion: still.
 - 375 px: ends of the track keep the bubble inside the card. No console errors.
+
+## Shared files
+
+Also create these helper files, because the component imports them (do not inline copies):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).
+- `components/text/_shared/use-motion-loop.ts`: `useMotionLoop(setup)`, `FRAME` (1000 / 60) and the `Motion` type (`{ step(): boolean; paint(): void }`): a fixed-step requestAnimationFrame loop that sleeps when `step` returns false and returns a function that wakes it.

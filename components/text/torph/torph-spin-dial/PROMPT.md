@@ -17,3 +17,11 @@ Build a `SpinDial` React component: a round dial you turn or flick, with the val
 - Drag round: the value follows 1 unit per 7 degrees; release with speed and it coasts, bounces at 0 and `max`, then snaps to a notch.
 - Arrow and page keys work, focus ring visible. Touch drag does not scroll the page.
 - Reduced motion: no intro flick or coasting. No console errors.
+
+## Shared files
+
+Also create these helper files, because the component imports them (do not inline copies):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).
+- `components/text/_shared/use-motion-loop.ts`: `useMotionLoop(setup)`, `FRAME` (1000 / 60) and the `Motion` type (`{ step(): boolean; paint(): void }`): a fixed-step requestAnimationFrame loop that sleeps when `step` returns false and returns a function that wakes it.
+- `components/text/_shared/math.ts`: `clamp(value, min, max)`.

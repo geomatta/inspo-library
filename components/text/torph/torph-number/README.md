@@ -41,3 +41,9 @@ The component is layout, caret and script playback. The amounts and timings live
 - Own variables: `--torph-number-size` (2.5 rem), `--torph-number-height` (8 rem), `--torph-number-caret`.
 - Under reduced motion the first step is held and the caret does not blink or slide.
 - No assets.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

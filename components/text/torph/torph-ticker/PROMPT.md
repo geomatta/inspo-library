@@ -21,3 +21,9 @@ Use only project tokens. No default Tailwind palette.
 - Count shows like 7.2K and morphs; the percent morphs and changes colour and sign across zero.
 - No React render per frame (check the profiler: renders about every 840 ms).
 - Reduced motion: nothing moves. 375 px: no overflow.
+
+## Shared files
+
+Also create these helper files, because the component imports them (do not inline copies):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

@@ -1,18 +1,12 @@
 'use client';
 
-import {
-    useCallback,
-    useEffect,
-    useRef,
-    useState,
-    useSyncExternalStore,
-    type KeyboardEvent,
-    type PointerEvent,
-    type ReactElement,
-} from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactElement } from 'react';
 import { TextMorph } from 'torph/react';
 import { cn } from '@/styles/utils';
 import './torph-slosh-gauge.css';
+import { usePrefersReducedMotion } from '../../_shared/use-prefers-reduced-motion';
+import { useMotionLoop } from '../../_shared/use-motion-loop';
+import { clamp } from '../../_shared/math';
 
 /**
  * Slosh gauge: a tank whose liquid level springs to a target and rings on the surface.
@@ -29,70 +23,6 @@ const WAVE_SPEED = 0.24;
 const POINTS = 24;
 const TANK_W = 100; // viewBox units; the SVG stretches to the tank
 const TANK_H = 60;
-const FRAME = 1000 / 60;
-
-const clamp = (value: number, min: number, max: number): number => Math.min(Math.max(value, min), max);
-
-const subscribeMotion = (notify: () => void): (() => void) => {
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    query.addEventListener('change', notify);
-    return () => query.removeEventListener('change', notify);
-};
-const usePrefersReducedMotion = (): boolean =>
-    useSyncExternalStore(
-        subscribeMotion,
-        () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-        () => false,
-    );
-
-type Motion = {
-    /** One fixed step. `false` parks the loop until the next wake. */
-    step: () => boolean;
-    paint: () => void;
-};
-
-// Fixed-step, so a 120 Hz display integrates the same as a 60 Hz one, and parked
-// between gestures rather than holding a frame loop open at rest.
-function useMotionLoop(setup: () => Motion | null): () => void {
-    const setupRef = useRef(setup);
-    const wakeRef = useRef<() => void>(() => {});
-
-    useEffect(() => {
-        const motion = setupRef.current();
-        if (!motion) return;
-        let raf = 0;
-        let last = 0;
-        let acc = 0;
-        let moving = true;
-
-        const frame = (now: number): void => {
-            acc = Math.min(acc + (now - last), 120);
-            last = now;
-            while (acc >= FRAME) {
-                moving = motion.step();
-                acc -= FRAME;
-            }
-            motion.paint();
-            raf = moving ? requestAnimationFrame(frame) : 0;
-        };
-
-        wakeRef.current = () => {
-            moving = true;
-            if (raf) return;
-            last = performance.now();
-            acc = 0;
-            raf = requestAnimationFrame(frame);
-        };
-        wakeRef.current();
-
-        return () => {
-            wakeRef.current = () => {};
-            if (raf) cancelAnimationFrame(raf);
-        };
-    }, []);
-
-    return useCallback(() => wakeRef.current(), []);
-}
 
 export type SloshGaugeProps = {
     /** Accessible name of the slider. */

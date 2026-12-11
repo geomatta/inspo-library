@@ -1,29 +1,16 @@
 'use client';
 
-import { useSyncExternalStore, type ReactElement } from 'react';
+import { type ReactElement } from 'react';
 import { TextMorph } from 'torph/react';
 import { AnimatePresence, motion } from 'motion/react';
 import { cn } from '@/styles/utils';
+import { usePrefersReducedMotion } from '../../_shared/use-prefers-reduced-motion';
 
 /**
  * Wallet: a pill button label that morphs between states, and grows an avatar in
  * when one is given. The library `torph` owns the text morph and `motion` owns the
  * avatar. This wrapper owns layout and style. Content comes in through props.
  */
-
-const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
-
-export function usePrefersReducedMotion(): boolean {
-    return useSyncExternalStore(
-        (notify) => {
-            const query = window.matchMedia(REDUCED_MOTION);
-            query.addEventListener('change', notify);
-            return () => query.removeEventListener('change', notify);
-        },
-        () => window.matchMedia(REDUCED_MOTION).matches,
-        () => false,
-    );
-}
 
 export type WalletProps = {
     /** The text shown in the pill. Change it and the characters morph. */

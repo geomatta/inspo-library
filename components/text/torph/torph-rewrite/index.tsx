@@ -1,32 +1,17 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore, type ReactElement } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import { TextMorph } from 'torph/react';
 import { mask } from 'torph/plugins/mask';
 import { cn } from '@/styles/utils';
 import './torph-rewrite.css';
+import { usePrefersReducedMotion } from '../../_shared/use-prefers-reduced-motion';
 
 /**
  * Rewrite: a chat bubble whose message is rewritten in another tone, with the tone
  * name morphing under it using the mask plugin. The library `torph` owns the morph.
  * This wrapper owns the bubble, the cycle and the layout. Content comes in through props.
  */
-
-const REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
-
-function subscribeReduced(onChange: () => void): () => void {
-    const query = window.matchMedia(REDUCED_QUERY);
-    query.addEventListener('change', onChange);
-    return () => query.removeEventListener('change', onChange);
-}
-
-function usePrefersReducedMotion(): boolean {
-    return useSyncExternalStore(
-        subscribeReduced,
-        () => window.matchMedia(REDUCED_QUERY).matches,
-        () => false,
-    );
-}
 
 // Created once: the plugin list must keep the same identity between renders.
 const MASK = [mask()];

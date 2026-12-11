@@ -1,27 +1,16 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import { TextMorph } from 'torph/react';
 import { cn } from '@/styles/utils';
 import './torph-number.css';
+import { usePrefersReducedMotion } from '../../_shared/use-prefers-reduced-motion';
 
 /**
  * Number typing: a value that is typed, edited in the middle and deleted, with a caret.
  * The library `torph` owns the morph, including caret-aware digit matching (`cursorIndex`).
  * This wrapper owns the layout, the caret position and the script that plays the edits.
  */
-
-const subscribeMotion = (notify: () => void): (() => void) => {
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    query.addEventListener('change', notify);
-    return () => query.removeEventListener('change', notify);
-};
-const usePrefersReducedMotion = (): boolean =>
-    useSyncExternalStore(
-        subscribeMotion,
-        () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-        () => false,
-    );
 
 export type NumberStep = {
     /** The text shown after this step. */

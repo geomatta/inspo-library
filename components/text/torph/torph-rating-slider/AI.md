@@ -7,7 +7,7 @@ A wrapper over `torph@0.2.0` (`TextMorph`) and `web-haptics@0.0.6`. Do not rebui
 - Root `div[data-torph-rating-slider]` (256 px max, 36 px high pill).
 - `[data-part=input]`: native `input type=range`, invisible, 44 px thumb, on top (z-index 2). Takes pointer, touch and keyboard.
 - `[data-part=rail]` (inset 22 px each side): `[data-part=dot]` per rating (7 px, `data-covered`), and `[data-part=pin]` at `left: i / last * 100%` (`data-side` right or left) holding `[data-part=word]` (with the `TextMorph`, coloured by tone) and `[data-part=face]` (44 px circle, tone background, SVG eyes and mouth).
-- Fixed-step loop (`useMotionLoop`, inside `index.tsx`) at 60 Hz, parks when still. Ref state: `pop`, `vel`, `mood`, `curve`.
+- Fixed-step loop (`useMotionLoop`, from `components/text/_shared/use-motion-loop.ts`) at 60 Hz, parks when still. Ref state: `pop`, `vel`, `mood`, `curve`.
 - `choose(next)`: sets a kick (vel +0.09 or -0.09, pop 0.225), mood = next / last, state, `onChange`, haptic `selection`.
 - Step: `vel = (vel - pop * 0.24) * 0.58; pop += vel; curve += (mood - curve) * 0.16`.
 - Paint: face `translate(-50%, -50%) scale(1 + pop * 0.22) rotate(pop * 5deg)`; mouth `d` = `M7.8 15.2Q12 y 16.2 15.2` with `y = 15.2 + (curve * 2 - 1) * 4.4`.
@@ -39,3 +39,10 @@ One client island. Per-frame work writes `transform` and one SVG attribute, no R
 ## Variations (document only)
 - Other scales: pass any list of at least two ratings; the mouth maps worst to best.
 - Controlled value: lift `rating` into props and drop the idle cycle.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).
+- `components/text/_shared/use-motion-loop.ts`: `useMotionLoop(setup)`, `FRAME` (1000 / 60) and the `Motion` type (`{ step(): boolean; paint(): void }`): a fixed-step requestAnimationFrame loop that sleeps when `step` returns false and returns a function that wakes it.

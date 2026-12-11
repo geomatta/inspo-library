@@ -21,3 +21,11 @@ Use only project tokens. No default Tailwind palette.
 - Starts at 1,248,392. Idle loop squeezes to 1M and back, digits morphing, figure squashing on the way.
 - Drag squashes the figure and gives at the thresholds, with a haptic tick. Release springs to a natural width.
 - Arrow keys work. Focus ring visible. Reduced motion: no loop, no squash. 375 px: no overflow.
+
+## Shared files
+
+Also create these helper files, because the component imports them (do not inline copies):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).
+- `components/text/_shared/use-motion-loop.ts`: `useMotionLoop(setup)`, `FRAME` (1000 / 60) and the `Motion` type (`{ step(): boolean; paint(): void }`): a fixed-step requestAnimationFrame loop that sleeps when `step` returns false and returns a function that wakes it.
+- `components/text/_shared/math.ts`: `clamp(value, min, max)`.

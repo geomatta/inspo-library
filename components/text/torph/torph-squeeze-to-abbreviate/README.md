@@ -36,3 +36,11 @@ The component is column, handle, spring and morph wiring. The five phrases and t
 ## Notes
 
 The source uses a site-only `ResizeFrame`. It is rebuilt small inside `index.tsx` (sunken cell, border, pill grip) with project tokens, so its look is an approximation. Own variables: `--torph-squeeze-size` (type size, default 1rem) and `--torph-squeeze-height` (default 4rem). No assets.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).
+- `components/text/_shared/use-motion-loop.ts`: `useMotionLoop(setup)`, `FRAME` (1000 / 60) and the `Motion` type (`{ step(): boolean; paint(): void }`): a fixed-step requestAnimationFrame loop that sleeps when `step` returns false and returns a function that wakes it.
+- `components/text/_shared/math.ts`: `clamp(value, min, max)`.

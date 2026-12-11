@@ -17,3 +17,9 @@ Use only project tokens. No default Tailwind palette.
 - Label cycles Download, 0 to 100 with rolling digits, Downloaded, Download. Fill grows with it and empties at once.
 - The track exposes a progressbar value. Reduced motion shows only "Download".
 - 375 px: no overflow.
+
+## Shared files
+
+Also create these helper files, because the component imports them (do not inline copies):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

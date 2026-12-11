@@ -16,3 +16,10 @@ Build a `RangeShove` React component: a two-thumb range slider with a value bubb
 - Digits morph on both bubbles. Keyboard arrows move the focused thumb and show a focus ring on it.
 - Grab the lower thumb when both are near the right end: it still moves (inputs pass pointer events through).
 - Resize: no swing. Reduced motion: still. 375 px: bubbles stay inside the card. No console errors.
+
+## Shared files
+
+Also create these helper files, because the component imports them (do not inline copies):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).
+- `components/text/_shared/use-motion-loop.ts`: `useMotionLoop(setup)`, `FRAME` (1000 / 60) and the `Motion` type (`{ step(): boolean; paint(): void }`): a fixed-step requestAnimationFrame loop that sleeps when `step` returns false and returns a function that wakes it.

@@ -36,3 +36,11 @@ The component is dial, ticks, physics and input. The label "Goal" and the spring
 ## Notes
 
 Own variables (all in `spin-dial.css`): `--torph-spin-dial-size` (9rem), `-bg`, `-edge`, `-tick`, `-marker`, `-text`, `-focus`, `-value-size` (1.75rem). Source colours were white on black with a yellow marker. Here they map to project tokens. The source had no visible focus ring; one is added. Value weight 700 became `font-weight-semibold`. No assets.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).
+- `components/text/_shared/use-motion-loop.ts`: `useMotionLoop(setup)`, `FRAME` (1000 / 60) and the `Motion` type (`{ step(): boolean; paint(): void }`): a fixed-step requestAnimationFrame loop that sleeps when `step` returns false and returns a function that wakes it.
+- `components/text/_shared/math.ts`: `clamp(value, min, max)`.

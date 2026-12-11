@@ -8,8 +8,7 @@ A wrapper over `torph@0.2.0` (`TextMorph` from `torph/react` and `odometer` from
 - `TextMorph` props: `ease="cubic-bezier(0.42, 0, 0.58, 1)"`, `duration={950}`, `plugins={[odometer()]}` (memoized). Class: 24 px, semibold, line height 1.35, tabular figures.
 - State: `earned` seconds-based accrual: `((now - start) / 1000) * (deposit * apy / 31_536_000)`, set every `tickMs` (1000).
 - Figure text: `prefix + (deposit + earned).toLocaleString(locales, { 8 fraction digits })`.
-- `index.tsx` also exports `usePrefersReducedMotion`.
-
+- 
 ## Test data vs component
 Component: layout, style, behaviour, accrual, typed props. Test data in `demo.tsx` only: deposit 1204.42172398, apy 0.0418, the caption.
 
@@ -35,3 +34,9 @@ One small client island and one interval (cleared on unmount). The plugin array 
 ## Variations (document only)
 - Drive `deposit` from live data and drop the accrual.
 - Use `odometer({ trend: 'up' })` so wheels always turn up.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

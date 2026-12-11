@@ -36,3 +36,10 @@ The component is the line, the cycle timer and the reduced motion fallback. The 
 ## Notes
 
 In a real app, feed `items` from a clock instead of a timer: pass one value and change it as time passes. Under reduced motion the line holds the first value. The text colour differs from the source (white on dark) and uses the foreground token. No assets.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-cycle.ts`: `useCycle(length, interval, paused = false)`: steps an index through 0..length-1 on an interval in ms; holds on item 0 under reduced motion, when paused, or with fewer than two items.
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

@@ -45,3 +45,9 @@ The component is layout, style and behaviour. The codes, heading and label live 
 - Own variables: `--torph-slot-auth-card`, `--torph-slot-auth-cell`, `--torph-slot-auth-accent`.
 - Under reduced motion the first code is held and the ring stays full.
 - No assets.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

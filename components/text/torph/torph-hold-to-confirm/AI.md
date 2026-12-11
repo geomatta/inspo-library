@@ -7,7 +7,7 @@ A wrapper over `torph@0.2.0` (`TextMorph` from `torph/react`) and `web-haptics@0
 - `button` (type button): relative, overflow hidden, min height 44 px, sunken surface, padding 12 x 24 px.
 - Fill `span` (aria-hidden): absolute, inset 0, `transform-origin: left`, `scaleX(progress)`.
 - `TextMorph` label above the fill, 15 px, weight 600.
-- `index.tsx` holds a local `useMotionLoop` (fixed 60 Hz step, parks when idle) and `usePrefersReducedMotion`.
+- `index.tsx` uses the shared `useMotionLoop` (fixed 60 Hz step, parks when idle) and `usePrefersReducedMotion`.
 - State in one ref: `progress`, `press`, `held`, `rest`, `label`, plus the latest props. React state only for the label and `taken`.
 
 ## Behaviour
@@ -45,3 +45,10 @@ One small client island. `torph` and `web-haptics` as extra dependencies. rAF lo
 - Other actions (Hold to Send, Hold to Pay): change the `steps` labels.
 - Slower hold: raise `holdFrames`.
 - Dialog fallback: open a confirm dialog on a plain click.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).
+- `components/text/_shared/use-motion-loop.ts`: `useMotionLoop(setup)`, `FRAME` (1000 / 60) and the `Motion` type (`{ step(): boolean; paint(): void }`): a fixed-step requestAnimationFrame loop that sleeps when `step` returns false and returns a function that wakes it.

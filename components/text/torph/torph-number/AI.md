@@ -35,3 +35,9 @@ One client island. One timeout at a time. One layout measure per step. Only `tor
 ## Variations (document only)
 - Drive from a real `input`: pass `value` and `selectionStart` instead of the script.
 - Other formats: any string works, for example `1,024.50`.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

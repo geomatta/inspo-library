@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore, type ReactElement } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import { TextMorph } from 'torph/react';
 import { mask } from 'torph/plugins/mask';
 import { cn } from '@/styles/utils';
 import './streaming.css';
+import { usePrefersReducedMotion } from '../../_shared/use-prefers-reduced-motion';
 
 /**
  * Streaming: a passage that grows word by word like a streamed AI answer, with the mask
@@ -13,20 +14,6 @@ import './streaming.css';
  */
 
 const PLUGINS = [mask()];
-const QUERY = '(prefers-reduced-motion: reduce)';
-
-const subscribe = (notify: () => void): (() => void) => {
-    const media = window.matchMedia(QUERY);
-    media.addEventListener('change', notify);
-    return () => media.removeEventListener('change', notify);
-};
-
-const usePrefersReducedMotion = (): boolean =>
-    useSyncExternalStore(
-        subscribe,
-        () => window.matchMedia(QUERY).matches,
-        () => false,
-    );
 
 // TextMorph's root is `white-space: nowrap`, so line breaks have to be explicit.
 const wrap = (text: string, maxChars: number): string => {

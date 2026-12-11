@@ -33,3 +33,9 @@ One small client island. Only dependency beyond React: `torph`.
 ## Variations (document only)
 - Drive the state from search results instead of the timer: pass a single item and change it.
 - Another plugin: pass `plugins={[odometer()]}` for rolling digits.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

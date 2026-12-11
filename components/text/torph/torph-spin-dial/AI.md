@@ -5,7 +5,7 @@ A wrapper over `torph@0.2.0` (`TextMorph` from `torph/react`) and `web-haptics@0
 
 ## Anatomy
 - Root `div[data-torph="spin-dial"]` with one `[data-part="dial"]` (`role="slider"`, `tabIndex 0`, 144 px circle, `touch-action: none`) holding `face` (aria-hidden, rotated by the loop: conic-gradient ticks every 6 deg masked to a ring, plus a marker dot) and `value` (wraps `TextMorph`).
-- `index.tsx` (`'use client'`): reduced-motion hook, fixed-step motion loop (parks when settled), pointer capture, key handler.
+- `index.tsx` (`'use client'`): fixed-step motion loop (parks when settled), pointer capture, key handler.
 - Physics: 7 deg per unit, range `0..max` (span `max * 7` deg). Friction `0.955` per step while speed is above `1.2`. Past either end the angle clamps and velocity is multiplied by `-0.4`. Below `1.2` it homes to the nearest notch (stiffness `0.22`, damping `0.6`). Pointer drag adds the shortest angle delta; release velocity is `vel * 0.6 + delta * 0.4`. Intro flick: `26` deg per frame once on mount.
 - Haptic `selection` fires per notch while grabbed or slower than the detent speed.
 
@@ -34,3 +34,11 @@ One client island. `rAF` loop only while moving. Extra dependencies: `torph`, `w
 ## Variations (document only)
 - The source file also has a "PullToCount" chip (drag a chip sideways to count); not part of this instance.
 - Other ranges or formats: pass `max` and `format`.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).
+- `components/text/_shared/use-motion-loop.ts`: `useMotionLoop(setup)`, `FRAME` (1000 / 60) and the `Motion` type (`{ step(): boolean; paint(): void }`): a fixed-step requestAnimationFrame loop that sleeps when `step` returns false and returns a function that wakes it.
+- `components/text/_shared/math.ts`: `clamp(value, min, max)`.

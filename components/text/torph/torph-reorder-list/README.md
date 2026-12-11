@@ -31,3 +31,9 @@ The component is layout, style, drag, ripple and keyboard behaviour. The track n
 ## Notes
 
 Rows are 44 px high (source 40 px). Idle shuffles are `[from, to]` slot pairs taken modulo the list length, so any list size works (the source list has 3 rows but pairs written for 5). Spring values, ripple delay (25 ms per row of distance), lift (260 ms) and bow (16 px) are copied from the source. Shadow colour is a warm tint instead of black. Styles are in `torph-reorder-list.css`; own variables `--torph-reorder-list-*`. No assets.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

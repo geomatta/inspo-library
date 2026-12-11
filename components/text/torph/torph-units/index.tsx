@@ -1,42 +1,15 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore, type ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 import { TextMorph } from 'torph/react';
 import { cn } from '@/styles/utils';
+import { useCycle } from '../../_shared/use-cycle';
 
 /**
  * Units: two Torph morphs side by side that step through the same four sizes,
  * one glued to its unit ("819K") and one spaced ("910 KB"). Torph owns the morph.
  * This wrapper owns layout, style, the timer and the pause control. Content comes in through props.
  */
-
-const subscribe = (notify: () => void): (() => void) => {
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    query.addEventListener('change', notify);
-    return () => query.removeEventListener('change', notify);
-};
-
-function usePrefersReducedMotion(): boolean {
-    return useSyncExternalStore(
-        subscribe,
-        () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-        () => false,
-    );
-}
-
-// Reduced motion holds at index 0, so the sequence always starts on a readable value.
-function useCycle(length: number, interval: number, paused: boolean): number {
-    const [index, setIndex] = useState(0);
-    const reducedMotion = usePrefersReducedMotion();
-
-    useEffect(() => {
-        if (reducedMotion || paused || length < 2) return;
-        const id = window.setInterval(() => setIndex((i) => (i + 1) % length), interval);
-        return () => window.clearInterval(id);
-    }, [length, interval, reducedMotion, paused]);
-
-    return index;
-}
 
 export type UnitsProps = {
     /** Values with the unit glued to the number, for example "819K". */

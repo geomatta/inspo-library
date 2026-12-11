@@ -1,18 +1,12 @@
 'use client';
 
 import './torph-rating-slider.css';
-import {
-    useCallback,
-    useEffect,
-    useRef,
-    useState,
-    useSyncExternalStore,
-    type CSSProperties,
-    type ReactElement,
-} from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import { TextMorph } from 'torph/react';
 import { useWebHaptics } from 'web-haptics/react';
 import { cn } from '@/styles/utils';
+import { usePrefersReducedMotion } from '../../_shared/use-prefers-reduced-motion';
+import { useMotionLoop } from '../../_shared/use-motion-loop';
 
 /**
  * Rating slider: a face slides along a rail and a word beside it morphs from one rating to
@@ -20,77 +14,6 @@ import { cn } from '@/styles/utils';
  * owns the word morph. This wrapper owns layout, style and the spring physics. The words
  * and colours come in through props.
  */
-
-const REDUCED = '(prefers-reduced-motion: reduce)';
-
-const subscribeReduced = (onChange: () => void): (() => void) => {
-    const query = window.matchMedia(REDUCED);
-    query.addEventListener('change', onChange);
-    return () => query.removeEventListener('change', onChange);
-};
-
-const usePrefersReducedMotion = (): boolean =>
-    useSyncExternalStore(
-        subscribeReduced,
-        () => window.matchMedia(REDUCED).matches,
-        () => false,
-    );
-
-const FRAME = 1000 / 60;
-
-type Motion = {
-    /** One fixed step. `false` parks the loop until the next wake. */
-    step: () => boolean;
-    paint: () => void;
-};
-
-// Fixed step, so a 120 Hz display integrates the same as a 60 Hz one, and parked
-// between gestures rather than holding a frame loop open while at rest.
-const useMotionLoop = (setup: () => Motion | null): (() => void) => {
-    // Read once, on mount: everything it closes over that changes lives in a ref.
-    const setupRef = useRef(setup);
-    const wakeRef = useRef<() => void>(() => {});
-
-    useEffect(() => {
-        const motion = setupRef.current();
-        if (!motion) return;
-
-        let raf = 0;
-        let last = 0;
-        let acc = 0;
-        let moving = true;
-
-        const frame = (now: number): void => {
-            acc = Math.min(acc + (now - last), 120);
-            last = now;
-
-            while (acc >= FRAME) {
-                moving = motion.step();
-                acc -= FRAME;
-            }
-
-            motion.paint();
-            raf = moving ? requestAnimationFrame(frame) : 0;
-        };
-
-        wakeRef.current = () => {
-            moving = true;
-            if (raf) return;
-            last = performance.now();
-            acc = 0;
-            raf = requestAnimationFrame(frame);
-        };
-
-        wakeRef.current();
-
-        return () => {
-            wakeRef.current = () => {};
-            if (raf) cancelAnimationFrame(raf);
-        };
-    }, []);
-
-    return useCallback(() => wakeRef.current(), []);
-};
 
 const POP_KICK = 0.9;
 const POP_STIFFNESS = 0.24;

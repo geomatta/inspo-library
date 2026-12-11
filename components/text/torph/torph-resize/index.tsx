@@ -1,29 +1,16 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import { TextMorph } from 'torph/react';
 import { cn } from '@/styles/utils';
+import { usePrefersReducedMotion } from '../../_shared/use-prefers-reduced-motion';
+import { clamp } from '../../_shared/math';
 
 /**
  * Resize: drag the handle and the sentence rewraps. Each width has its own line breaks, and
  * the library `torph` morphs the words between them. The library owns the morph. This wrapper
  * owns the frame, the drag and the wrapping. Content comes in through props.
  */
-
-const clamp = (value: number, min: number, max: number): number => Math.min(Math.max(value, min), max);
-
-const subscribeReducedMotion = (onChange: () => void): (() => void) => {
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    query.addEventListener('change', onChange);
-    return () => query.removeEventListener('change', onChange);
-};
-
-const usePrefersReducedMotion = (): boolean =>
-    useSyncExternalStore(
-        subscribeReducedMotion,
-        () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-        () => false,
-    );
 
 // The morph root is `white-space: nowrap`, so line breaks have to be explicit.
 const wrap = (text: string, maxChars: number): string => {

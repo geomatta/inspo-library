@@ -1,37 +1,16 @@
 'use client';
 
-import {
-    useEffect,
-    useState,
-    useSyncExternalStore,
-    type KeyboardEvent,
-    type ReactElement,
-} from 'react';
+import { useEffect, useState, type KeyboardEvent, type ReactElement } from 'react';
 import { TextMorph } from 'torph/react';
 import { odometer } from 'torph/plugins/odometer';
 import { cn } from '@/styles/utils';
+import { usePrefersReducedMotion } from '../../_shared/use-prefers-reduced-motion';
 
 /**
  * Chart: a bar chart with a big readout. The figure rolls like an odometer as you
  * scrub across the bars. The library `torph` (odometer plugin) owns the roll. This wrapper
  * owns the bars, the scrub, the keyboard and the autoplay. Content comes in through props.
  */
-
-const REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
-
-function subscribeReduced(onChange: () => void): () => void {
-    const query = window.matchMedia(REDUCED_QUERY);
-    query.addEventListener('change', onChange);
-    return () => query.removeEventListener('change', onChange);
-}
-
-function usePrefersReducedMotion(): boolean {
-    return useSyncExternalStore(
-        subscribeReduced,
-        () => window.matchMedia(REDUCED_QUERY).matches,
-        () => false,
-    );
-}
 
 // Created once: the plugin list must keep the same identity between renders.
 const ROLL = [odometer()];

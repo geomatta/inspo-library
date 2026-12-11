@@ -1,37 +1,15 @@
 'use client';
 
-import {
-    useEffect,
-    useId,
-    useRef,
-    useState,
-    useSyncExternalStore,
-    type ReactElement,
-} from 'react';
+import { useEffect, useId, useRef, useState, type ReactElement } from 'react';
 import { TextMorph } from 'torph/react';
 import { cn } from '@/styles/utils';
+import { usePrefersReducedMotion } from '../../_shared/use-prefers-reduced-motion';
 
 /**
  * Ticker: a live sparkline that scrolls, with two figures that morph as samples arrive.
  * The library `torph` owns the morph of the figures. This wrapper owns the sampling,
  * the drawn line and the layout. Content comes in through props.
  */
-
-const REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
-
-function subscribeReduced(onChange: () => void): () => void {
-    const query = window.matchMedia(REDUCED_QUERY);
-    query.addEventListener('change', onChange);
-    return () => query.removeEventListener('change', onChange);
-}
-
-function usePrefersReducedMotion(): boolean {
-    return useSyncExternalStore(
-        subscribeReduced,
-        () => window.matchMedia(REDUCED_QUERY).matches,
-        () => false,
-    );
-}
 
 const WINDOW = 20; // Slots across the visible box
 const POINTS = WINDOW + 2; // A spare at each end: the sample arriving, the one leaving

@@ -6,8 +6,7 @@ A wrapper over `torph@0.2.0` (`TextMorph` from `torph/react` and `trend` from `t
 ## Anatomy
 - `div` badge: inline flex, sunken surface, pill radius, padding 6 x 14 px, 22 px, semibold.
 - Inside, `TextMorph` with `plugins={[trend({ up, down })]}` (memoized) and `ease={{ stiffness: 150, damping: 19, mass: 1.2 }}`.
-- `index.tsx` also exports `usePrefersReducedMotion` for the demo.
-
+- 
 ## Test data vs component
 Component: layout, style, behaviour, typed props (`value`, `upColor`, `downColor`, `ease`, `className`). Test data in `demo.tsx` only: the five figures and the 1600 ms cycle.
 
@@ -33,3 +32,10 @@ One small client island. The plugin array is memoized so the instance is not reb
 ## Variations (document only)
 - Always show a plus sign or a unit: format the string before passing it.
 - Combine with the `odometer` plugin for rolling digits.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-cycle.ts`: `useCycle(length, interval, paused = false)`: steps an index through 0..length-1 on an interval in ms; holds on item 0 under reduced motion, when paused, or with fewer than two items.
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

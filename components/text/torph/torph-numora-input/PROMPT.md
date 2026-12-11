@@ -18,3 +18,9 @@ Use only project tokens. No default Tailwind palette.
 - Pressing a key or tapping stops the script; typing then formats live with two decimals max and the digits morph.
 - The caret in the real input lines up with the displayed glyphs. Focus shows a 2 px accent underline.
 - Reduced motion: full value, no typing. 375 px: no overflow.
+
+## Shared files
+
+Also create these helper files, because the component imports them (do not inline copies):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

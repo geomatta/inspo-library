@@ -5,7 +5,7 @@ A wrapper over `torph@0.2.0` (`TextMorph` from `torph/react`) and `web-haptics@0
 
 ## Anatomy
 - Root `div[data-torph="range-shove"]`, then `[data-part]` children: `track`, `fill` (translateX plus scaleX between the thumbs), two native `input type="range"` (`data-edge` lo and hi, opacity 0, 44 px tall, only their thumbs take pointer events), two `anchor`s (`data-edge`, zero size, translateX to the thumb) each with `thumb`, `bubble` and `value` (wraps `TextMorph`).
-- `index.tsx` (`'use client'`): reduced-motion hook, fixed-step motion loop (parks when settled), two pendulums, a shove spring, two ResizeObservers (track, bubbles).
+- `index.tsx` (`'use client'`): fixed-step motion loop (parks when settled), two pendulums, a shove spring, two ResizeObservers (track, bubbles).
 - Pendulum as in the bubble slider: `STIFFNESS 0.16`, `DAMPING 0.67`, `MAX_TILT 28`, `SOFT 30`.
 - Shove: pressed amount `max(0, need - (hi.x - lo.x)) / need`, `need = mean bubble width + 10`, sprung with stiffness `0.2`, damping `0.62`. Squash is `0.16 * shove`. If the bubble bodies would be closer than 2 px, a 12-step bisection finds the smallest extra lean (up to 90 deg, opposite directions) that clears them. Bodies are rounded rectangles (radius 14) tested with a separating-axis check.
 - Constraints: `lo <= hi - gap`, input ranges are `0..max-gap` and `gap..max`.
@@ -35,3 +35,10 @@ One client island. `rAF` loop only while moving. Extra dependencies: `torph`, `w
 ## Variations (document only)
 - Single thumb: see `torph-bubble-slider`.
 - Step values: pass `step` through to both inputs and round in `drag`.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).
+- `components/text/_shared/use-motion-loop.ts`: `useMotionLoop(setup)`, `FRAME` (1000 / 60) and the `Motion` type (`{ step(): boolean; paint(): void }`): a fixed-step requestAnimationFrame loop that sleeps when `step` returns false and returns a function that wakes it.

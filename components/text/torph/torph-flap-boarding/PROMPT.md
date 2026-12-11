@@ -16,3 +16,9 @@ Build `BoardingPass` (React, TypeScript, Tailwind tokens, `'use client'`) with t
 - Notches sit on the perforation at top and bottom, hairline follows the shape.
 - Gate, time and seat flip at their cue times; origin flips once after load.
 - 320 px: no overflow, text readable. Reduced motion: no flipping.
+
+## Shared files
+
+Also create these helper files, because the component imports them (do not inline copies):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

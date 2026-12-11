@@ -1,30 +1,15 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore, type ReactElement } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import { TextMorph } from 'torph/react';
 import { cn } from '@/styles/utils';
+import { usePrefersReducedMotion } from '../../_shared/use-prefers-reduced-motion';
 
 /**
  * Results summary: one sentence ("Showing 24 of 1,208 results") whose numbers change.
  * The library `torph` owns the morph. This wrapper owns the cycle, the spring and the
  * type. Content comes in through props.
  */
-
-const REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
-
-function subscribeReduced(onChange: () => void): () => void {
-    const query = window.matchMedia(REDUCED_QUERY);
-    query.addEventListener('change', onChange);
-    return () => query.removeEventListener('change', onChange);
-}
-
-function usePrefersReducedMotion(): boolean {
-    return useSyncExternalStore(
-        subscribeReduced,
-        () => window.matchMedia(REDUCED_QUERY).matches,
-        () => false,
-    );
-}
 
 // The spring the source passes to TextMorph, copied exactly.
 const SPRING = { stiffness: 150, damping: 19, mass: 1.2 };

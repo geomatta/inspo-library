@@ -37,3 +37,9 @@ The component is layout, style and the progress timeline. The label strings live
 ## Notes
 
 Progress follows an ease-in-quad curve. Reduced motion holds the idle label. The track is a `progressbar` (the source hid it); this adds a value for assistive tech. Styles are in `torph-download.css`. Own variables: `--torph-download-*`. No assets.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

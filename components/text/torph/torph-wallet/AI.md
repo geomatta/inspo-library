@@ -7,8 +7,7 @@ A wrapper over `torph@0.2.0` (`TextMorph` from `torph/react`) and `motion@12.23.
 - `div` pill: inline flex, sunken surface, pill radius, padding 10 x 18 px, base size, medium weight.
 - Inside, a flex row: optional `motion.div` (avatar wrapper) then `TextMorph`.
 - Avatar wrapper animates `{ opacity 0, scale 0.5, width 0 }` to `{ 1, 1, auto }` and back on exit, `duration 0.2`. The image is round, 20 px, `margin-right 0.5rem`, `alt=""`.
-- `index.tsx` also exports `usePrefersReducedMotion` for the demo.
-
+- 
 ## Test data vs component
 Component: layout, style, behaviour, typed props (`label`, `avatarSrc`, `avatarSize`, `avatarDuration`, `className`). Test data in `demo.tsx` only: the four states, the 1800 ms cycle, the inline SVG avatar.
 
@@ -34,3 +33,10 @@ One small client island. Dependencies: `torph`, `motion`. The demo cycle is one 
 ## Variations (document only)
 - Make the pill a `button` and drive `label` from real connection state.
 - Pass `plugins` to `TextMorph` to change the morph style.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-cycle.ts`: `useCycle(length, interval, paused = false)`: steps an index through 0..length-1 on an interval in ms; holds on item 0 under reduced motion, when paused, or with fewer than two items.
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

@@ -1,28 +1,15 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore, type ReactElement } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import { TextMorph, type TextMorphProps } from 'torph/react';
 import { cn } from '@/styles/utils';
+import { usePrefersReducedMotion } from '../../_shared/use-prefers-reduced-motion';
 
 /**
  * Install: a shell-style line that cycles through commands and morphs between them.
  * The library `torph` (TextMorph) owns the morph. This wrapper owns the layout, the
  * prompt, the cycling timer and the reduced-motion fallback. Content comes in through props.
  */
-
-const REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
-
-function usePrefersReducedMotion(): boolean {
-    return useSyncExternalStore(
-        (notify) => {
-            const media = window.matchMedia(REDUCED_QUERY);
-            media.addEventListener('change', notify);
-            return () => media.removeEventListener('change', notify);
-        },
-        () => window.matchMedia(REDUCED_QUERY).matches,
-        () => false,
-    );
-}
 
 export type InstallProps = {
     /** The lines to cycle through. The first one is shown at rest. */

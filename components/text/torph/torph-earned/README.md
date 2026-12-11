@@ -38,3 +38,9 @@ The component is layout, style, behaviour and the accrual maths. The deposit, th
 ## Notes
 
 The figure starts at the deposit on the server and on the first client paint, then accrues on the client. Under `prefers-reduced-motion` it does not accrue and stays still. Torph keeps a screen reader copy of the text and hides the animated layer from assistive tech. Own variable: `--earned-figure-size` (default 1.5rem). No assets.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

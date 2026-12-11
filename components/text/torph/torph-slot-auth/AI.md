@@ -37,3 +37,9 @@ One client island, state updates every 160 ms. Only `torph` as extra dependency.
 ## Variations (document only)
 - `slot({ direction: 'down' })` for the other roll direction.
 - Real OTP: swap the cycle for a controlled `codes` of one entry.
+
+## Shared files
+
+This instance imports helpers from shared folders instead of copying them into every instance. Copy these files with it (keep the relative paths, or fix the import paths):
+
+- `components/text/_shared/use-prefers-reduced-motion.ts`: `usePrefersReducedMotion()`: returns true while the user asks for reduced motion (media query `(prefers-reduced-motion: reduce)`, updates on change, starts false so server and client markup match).

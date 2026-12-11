@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties, type ReactElement } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties, type ReactElement } from 'react';
 import { slot } from 'torph/plugins/slot';
 import { TextMorph } from 'torph/react';
 import { cn } from '@/styles/utils';
 import './torph-slot-auth.css';
+import { usePrefersReducedMotion } from '../../_shared/use-prefers-reduced-motion';
 
 /**
  * Sign-in code: a row of cells that each turn to a new digit, one after another.
@@ -14,18 +15,6 @@ import './torph-slot-auth.css';
 
 const DIGIT = [slot()];
 const RING = 94.25; // circumference of the r=15 ring in a 36 box
-
-const subscribeMotion = (notify: () => void): (() => void) => {
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    query.addEventListener('change', notify);
-    return () => query.removeEventListener('change', notify);
-};
-const usePrefersReducedMotion = (): boolean =>
-    useSyncExternalStore(
-        subscribeMotion,
-        () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-        () => false,
-    );
 
 type CellProps = { digit: string; delay: number; duration: number; gap: boolean };
 
