@@ -22,8 +22,6 @@ import { useEffect, useRef, type RefObject } from 'react';
  * under `prefers-reduced-motion`; the card then shows the demo's first frame.
  */
 
-const STOP = Symbol('scenario stopped');
-
 type Point = { x: number; y: number };
 
 export type Stage = {
@@ -41,7 +39,10 @@ export type Stage = {
      * Press on an element, move by `dx`/`dy` pixels over `ms`, release. Offsets are screen pixels in
      * the unscaled demo (the card's scale is read and applied for you).
      */
-    drag: (target: string | Element, move: { dx?: number; dy?: number; ms?: number; release?: boolean }) => Promise<void>;
+    drag: (
+        target: string | Element,
+        move: { dx?: number; dy?: number; ms?: number; release?: boolean },
+    ) => Promise<void>;
     /** Key press on an element (keydown, then keyup; Enter and Space on a button also click it). */
     key: (target: string | Element, key: string) => Promise<void>;
     /** Choose a value in a native `<select>`, firing the `input` and `change` a pick fires (script cannot open the native picker). */
@@ -52,9 +53,13 @@ export type Stage = {
     type: (target: string | Element, text: string, gap?: number) => Promise<void>;
 };
 
+// After unmount a wait never settles, so nothing rejects and a promise the script left un-awaited
+// (for example a drag that runs beside a value change) cannot become an unhandled error.
 const sleep = (ms: number, alive: () => boolean): Promise<void> =>
-    new Promise((resolve, reject) => {
-        setTimeout(() => (alive() ? resolve() : reject(STOP)), ms);
+    new Promise((resolve) => {
+        setTimeout(() => {
+            if (alive()) resolve();
+        }, ms);
     });
 
 const centre = (el: Element, at?: Point): Point => {
@@ -74,41 +79,55 @@ const pointer = (el: Element, type: string, p: Point, id: number, down: boolean)
         pointerId: id,
         pointerType: 'mouse',
         isPrimary: true,
-        button: type === 'pointermove' || type === 'pointerenter' || type === 'pointerover' ? -1 : 0,
+        button:
+            type === 'pointermove' || type === 'pointerenter' || type === 'pointerover' ? -1 : 0,
         buttons: down ? 1 : 0,
         view: window,
     };
     el.dispatchEvent(new PointerEvent(type, init));
     const mouse = type.replace('pointer', 'mouse');
-    if (mouse !== 'mousecancel' && mouse !== 'mouseenter' && mouse !== 'mouseover' && mouse !== type) {
+    if (
+        mouse !== 'mousecancel' &&
+        mouse !== 'mouseenter' &&
+        mouse !== 'mouseover' &&
+        mouse !== type
+    ) {
         el.dispatchEvent(new MouseEvent(mouse, init));
     } else if (mouse === 'mouseenter' || mouse === 'mouseover') {
         el.dispatchEvent(new MouseEvent(mouse, init));
     }
 };
 
-/** Synthetic pointers are not known to the browser, so capture calls would throw. Swallow them. */
-const withoutCapture = async <T>(run: () => Promise<T>): Promise<T> => {
-    const proto = Element.prototype;
-    const { setPointerCapture, releasePointerCapture, hasPointerCapture } = proto;
-    proto.setPointerCapture = function (id: number) {
-        if (id >= 1000) return;
-        setPointerCapture.call(this, id);
-    };
-    proto.releasePointerCapture = function (id: number) {
-        if (id >= 1000) return;
-        releasePointerCapture.call(this, id);
-    };
-    proto.hasPointerCapture = function (id: number) {
-        return id >= 1000 ? true : hasPointerCapture.call(this, id);
-    };
-    try {
-        return await run();
-    } finally {
-        proto.setPointerCapture = setPointerCapture;
-        proto.releasePointerCapture = releasePointerCapture;
-        proto.hasPointerCapture = hasPointerCapture;
+/**
+ * Synthetic pointers are not known to the browser, so capture calls on them would throw. While any
+ * scenario runs, ids from 1000 up are accepted without calling the browser.
+ */
+let running = 0;
+let restore: (() => void) | null = null;
+const holdCapturePatch = (): (() => void) => {
+    if (running++ === 0) {
+        const proto = Element.prototype;
+        const { setPointerCapture, releasePointerCapture, hasPointerCapture } = proto;
+        proto.setPointerCapture = function (id: number) {
+            if (id >= 1000) return;
+            setPointerCapture.call(this, id);
+        };
+        proto.releasePointerCapture = function (id: number) {
+            if (id >= 1000) return;
+            releasePointerCapture.call(this, id);
+        };
+        proto.hasPointerCapture = function (id: number) {
+            return id >= 1000 ? true : hasPointerCapture.call(this, id);
+        };
+        restore = () => {
+            proto.setPointerCapture = setPointerCapture;
+            proto.releasePointerCapture = releasePointerCapture;
+            proto.hasPointerCapture = hasPointerCapture;
+        };
     }
+    return () => {
+        if (--running === 0) restore?.();
+    };
 };
 
 const makeStage = (root: RefObject<HTMLElement | null>, alive: () => boolean): Stage => {
@@ -140,7 +159,17 @@ const makeStage = (root: RefObject<HTMLElement | null>, alive: () => boolean): S
 
     const release = (el: Element, p: Point, id: number, click: boolean) => {
         pointer(el, 'pointerup', p, id, false);
-        if (click) el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: p.x, clientY: p.y, view: window, detail: 1 }));
+        if (click)
+            el.dispatchEvent(
+                new MouseEvent('click', {
+                    bubbles: true,
+                    cancelable: true,
+                    clientX: p.x,
+                    clientY: p.y,
+                    view: window,
+                    detail: 1,
+                }),
+            );
     };
 
     return {
@@ -150,24 +179,20 @@ const makeStage = (root: RefObject<HTMLElement | null>, alive: () => boolean): S
             const el = await find(target);
             const p = centre(el, at);
             const id = nextPointer++;
-            await withoutCapture(async () => {
-                press(el, p, id);
-                await wait(70);
-                release(el, p, id, true);
-            });
+            press(el, p, id);
+            await wait(70);
+            release(el, p, id, true);
         },
         async hold(target, ms) {
             const el = await find(target);
             const p = centre(el);
             const id = nextPointer++;
-            await withoutCapture(async () => {
-                press(el, p, id);
-                try {
-                    await wait(ms);
-                } finally {
-                    release(el, p, id, false);
-                }
-            });
+            press(el, p, id);
+            try {
+                await wait(ms);
+            } finally {
+                release(el, p, id, false);
+            }
         },
         async hover(target) {
             const el = await find(target);
@@ -182,21 +207,19 @@ const makeStage = (root: RefObject<HTMLElement | null>, alive: () => boolean): S
             const k = scaleOf(el);
             const from = centre(el);
             const id = nextPointer++;
-            await withoutCapture(async () => {
-                press(el, from, id);
-                const steps = Math.max(6, Math.round(ms / 16));
-                try {
-                    for (let i = 1; i <= steps; i++) {
-                        const t = i / steps;
-                        const e = 1 - (1 - t) * (1 - t);
-                        const p = { x: from.x + dx * k * e, y: from.y + dy * k * e };
-                        pointer(el, 'pointermove', p, id, true);
-                        await wait(ms / steps);
-                    }
-                } finally {
-                    if (end) release(el, { x: from.x + dx * k, y: from.y + dy * k }, id, false);
+            press(el, from, id);
+            const steps = Math.max(6, Math.round(ms / 16));
+            try {
+                for (let i = 1; i <= steps; i++) {
+                    const t = i / steps;
+                    const e = 1 - (1 - t) * (1 - t);
+                    const p = { x: from.x + dx * k * e, y: from.y + dy * k * e };
+                    pointer(el, 'pointermove', p, id, true);
+                    await wait(ms / steps);
                 }
-            });
+            } finally {
+                if (end) release(el, { x: from.x + dx * k, y: from.y + dy * k }, id, false);
+            }
         },
         async key(target, key) {
             const el = await find(target);
@@ -215,7 +238,10 @@ const makeStage = (root: RefObject<HTMLElement | null>, alive: () => boolean): S
         },
         async set(target, value) {
             const el = (await find(target)) as HTMLInputElement | HTMLTextAreaElement;
-            const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+            const proto =
+                el instanceof HTMLTextAreaElement
+                    ? HTMLTextAreaElement.prototype
+                    : HTMLInputElement.prototype;
             Object.getOwnPropertyDescriptor(proto, 'value')?.set?.call(el, value);
             el.dispatchEvent(new Event('input', { bubbles: true }));
             el.dispatchEvent(new Event('change', { bubbles: true }));
@@ -226,9 +252,14 @@ const makeStage = (root: RefObject<HTMLElement | null>, alive: () => boolean): S
             let value = '';
             for (const ch of text) {
                 value += ch;
-                const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+                const proto =
+                    el instanceof HTMLTextAreaElement
+                        ? HTMLTextAreaElement.prototype
+                        : HTMLInputElement.prototype;
                 Object.getOwnPropertyDescriptor(proto, 'value')?.set?.call(el, value);
-                el.dispatchEvent(new InputEvent('input', { bubbles: true, data: ch, inputType: 'insertText' }));
+                el.dispatchEvent(
+                    new InputEvent('input', { bubbles: true, data: ch, inputType: 'insertText' }),
+                );
                 await wait(gap);
             }
         },
@@ -236,7 +267,10 @@ const makeStage = (root: RefObject<HTMLElement | null>, alive: () => boolean): S
 };
 
 /** Run `script` in a loop on the demo inside `root`. Stops on unmount and under reduced motion. */
-export function useScenario(root: RefObject<HTMLElement | null>, script: (stage: Stage) => Promise<void>): void {
+export function useScenario(
+    root: RefObject<HTMLElement | null>,
+    script: (stage: Stage) => Promise<void>,
+): void {
     const latest = useRef(script);
     useEffect(() => {
         latest.current = script;
@@ -244,18 +278,20 @@ export function useScenario(root: RefObject<HTMLElement | null>, script: (stage:
     useEffect(() => {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         let alive = true;
+        const releasePatch = holdCapturePatch();
         const stage = makeStage(root, () => alive);
         void (async () => {
             try {
                 await stage.wait(900);
                 while (alive) await latest.current(stage);
             } catch (error) {
-                // STOP is a normal unmount; anything else (an element that never appeared) ends this preview quietly.
-                if (error !== STOP && process.env.NODE_ENV !== 'production') console.warn(error);
+                // An element that never appeared ends this preview quietly; the demo still shows.
+                if (process.env.NODE_ENV !== 'production') console.warn(error);
             }
         })();
         return () => {
             alive = false;
+            releasePatch();
         };
     }, [root]);
 }

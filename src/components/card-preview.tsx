@@ -22,17 +22,21 @@ export function CardPreview({ path }: { path: string }) {
     useEffect(() => {
         const el = frame.current;
         if (!el) return;
-        const seen = new IntersectionObserver(([entry]) => setVisible(entry?.isIntersecting ?? false), {
-            threshold: 0.25,
-            rootMargin: '80px 0px',
-        });
+        const seen = new IntersectionObserver(
+            ([entry]) => setVisible(entry?.isIntersecting ?? false),
+            {
+                threshold: 0.25,
+                rootMargin: '80px 0px',
+            },
+        );
         seen.observe(el);
         // Scripted clicks inside a preview (`preview.tsx`) bubble up to the card link: mark them
         // handled so the link does not navigate. Real clicks never reach here (pointer-events: none).
         const keepOnCard = (event: Event) => event.preventDefault();
         el.addEventListener('click', keepOnCard);
         const sized = new ResizeObserver(([entry]) => {
-            if (entry) setBox((b) => ({ ...b, w: entry.contentRect.width, h: entry.contentRect.height }));
+            if (entry)
+                setBox((b) => ({ ...b, w: entry.contentRect.width, h: entry.contentRect.height }));
         });
         sized.observe(el);
         return () => {
@@ -54,7 +58,8 @@ export function CardPreview({ path }: { path: string }) {
     }, [visible, Demo]);
 
     const widthScale = box.w / DESIGN_WIDTH;
-    const scale = box.demoH > 0 && box.h > 0 ? Math.min(widthScale, (box.h * 0.92) / box.demoH) : widthScale;
+    const scale =
+        box.demoH > 0 && box.h > 0 ? Math.min(widthScale, (box.h * 0.92) / box.demoH) : widthScale;
 
     useEffect(() => {
         const load = previews[path];
