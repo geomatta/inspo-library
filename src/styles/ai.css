@@ -71,6 +71,52 @@
     transform: scale(0.98);
 }
 
+/*
+ * Tab panels show and hide with a short fade and rise. The panels share one grid cell, so the
+ * leaving panel fades out in place while the new one fades in (no layout jump). The display property is
+ * animated as a discrete property, so the hidden panel stays rendered until its exit ends.
+ * Browsers without that support just switch instantly.
+ */
+[data-tabpanels] {
+    display: grid;
+}
+
+[data-tabpanel] {
+    grid-area: 1 / 1;
+    min-width: 0;
+    transition:
+        opacity 120ms ease,
+        transform 120ms ease,
+        display 120ms allow-discrete,
+        visibility 120ms allow-discrete;
+}
+
+[data-tabpanel][hidden] {
+    display: none;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(4px);
+    pointer-events: none;
+}
+
+[data-tabpanel]:not([hidden]) {
+    transition-duration: 240ms;
+    transition-timing-function: var(--ease-out-soft);
+    transition-delay: 60ms;
+
+    @starting-style {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-tabpanel],
+    [data-tabpanel][hidden] {
+        transform: none;
+    }
+}
+
 /* Accordions: native details */
 [data-accordion] {
     border: 1px solid var(--color-border);

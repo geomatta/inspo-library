@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getAll } from '@/lib/registry';
 import { CopyButton } from '@/components/copy-button';
@@ -28,15 +29,9 @@ async function Detail({ params }: { params: Promise<{ category: string; name: st
                     Source<span className="sr-only"> (opens in a new tab)</span>
                 </a>
                 {meta.entry && (
-                    <a
-                        href={`${REPO}/library/entries/${meta.entry}.md`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        data-link=""
-                        className={link}
-                    >
-                        Library entry<span className="sr-only"> (opens in a new tab)</span>
-                    </a>
+                    <Link href={`/library/${meta.entry}`} data-link="" className={link}>
+                        Library entry
+                    </Link>
                 )}
                 <a
                     href={`${REPO}/components/${path}`}

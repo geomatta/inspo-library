@@ -72,3 +72,19 @@ export const suggestTags = (i: Input, tax: Taxonomy): Picks => {
         topic,
     };
 };
+
+/**
+ * Is the link clear enough to add without asking? Strict on purpose: when unsure, the person gets the button.
+ * Clear only when the page was read and either the Type came from an explicit rule and a Category or Tag matched by
+ * words (not by the default), or the page is a plain site with a real description and a Tag matched.
+ */
+export const assessLink = (i: Input & { description: string }, tax: Taxonomy) => {
+    const picks = suggestTags(i, tax);
+    const s = ` ${i.title} ${i.text} `.toLowerCase();
+    const matchedField = first(FIELDS, s, 2, new Set(tax.field.map((v) => v.value))).length > 0;
+    const explicit = picks.kind[0] !== 'site';
+    const described = i.description.trim().length >= 40;
+    // A plain site is only clear when a Tag matched; a generic word like "design" is not enough for it.
+    const clear = explicit ? matchedField || picks.topic.length > 0 : described && picks.topic.length > 0;
+    return { picks, clear };
+};

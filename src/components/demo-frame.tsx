@@ -26,7 +26,8 @@ export function DemoFrame({ children }: { children: ReactNode }) {
                     </button>
                 ))}
             </div>
-            <div className="overflow-x-auto rounded-card border border-border p-6">
+            {/* Scrollbar hidden: morphing text briefly overflows the frame and flashed a bar. The frame still scrolls. */}
+            <div className="overflow-x-auto rounded-card border border-border p-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 <div
                     className="mx-auto max-w-full"
                     style={width ? { width } : undefined}
