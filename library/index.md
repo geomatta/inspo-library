@@ -66,4 +66,6 @@ React Aria: ColorSwatchPicker | https://react-aria.adobe.com/ColorSwatchPicker |
 SAP Fiori: Color Palette Popover | https://www.sap.com/design-system/fiori-design-web/v1-148/ui-elements/color-palette-popover-web-component/usage | article | design | knowledge | interaction, design-systems
 Microsoft Core AI design system: SwatchPicker | https://microsoft.github.io/coreai-design-system/components/SwatchPicker/ | component | design | knowledge | interaction, design-systems
 A View Transition API for the rest of us | https://motion.dev/magazine/a-view-transitions-api-for-the-rest-of-us | article | tech, design | knowledge, usable | motion, navigation, performance; View Transition API, Motion, animateView, JavaScript
+Jeff Sibal — Visual & Digital Designer · SIBALDESIGN | https://sibaldesign.com/ | site | design | inspiration | interaction, typography, layout; portfolio, retro-terminal, HUD, loader, vanilla-js
+Blue Square X – Premium LED Displays & Immersive Digital Experiences | https://www.bluesqx.com/ | site | design | inspiration | layout; Webflow, company-site, case-studies, AVIF, WebP
 Liquid Glass UI | https://liquidglass.onemorethink.dev/docs | library, component | design, tech | usable, buildable | interaction, 3D, motion, a11y; React, WebGL2, Tailwind, copy-paste, MIT
