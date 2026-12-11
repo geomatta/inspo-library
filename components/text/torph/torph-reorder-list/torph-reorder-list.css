@@ -1,0 +1,72 @@
+/* Reorder list: draggable rows with a morphing position number. Variables default to project tokens. */
+
+[data-torph-reorder-list] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: var(--torph-reorder-list-max-width, 22rem);
+}
+
+[data-torph-reorder-list] [data-part='list'] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+[data-torph-reorder-list] [data-part='row'] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding: 0 0.875rem;
+    border-radius: var(--torph-reorder-list-row-radius, var(--radius-panel));
+    /* Opaque: a lifted row passes over the rows still catching up to it. */
+    background: var(--torph-reorder-list-row-bg, var(--color-surface-sunken));
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+
+[data-torph-reorder-list] [data-part='row']:active {
+    cursor: grabbing;
+}
+
+[data-torph-reorder-list] [data-part='row']:focus-visible {
+    outline: 2px solid var(--torph-reorder-list-focus, var(--color-accent));
+    outline-offset: 2px;
+}
+
+[data-torph-reorder-list] [data-part='index'] {
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+    color: var(--torph-reorder-list-index-color, var(--color-accent));
+}
+
+[data-torph-reorder-list] [data-part='label'] {
+    flex: 1;
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.25;
+    color: var(--torph-reorder-list-label-color, var(--color-foreground));
+}
+
+/* Three bars, the usual handle. */
+[data-torph-reorder-list] [data-part='grip'] {
+    width: 0.75rem;
+    height: 0.5rem;
+    background: repeating-linear-gradient(
+        to bottom,
+        var(--torph-reorder-list-grip-color, var(--color-muted)) 0 1px,
+        transparent 1px 3px
+    );
+}

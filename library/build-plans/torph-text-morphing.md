@@ -1,6 +1,6 @@
 # Build plan: Torph text morph
 
-- Status: proposed (waiting for George's approval)
+- Status: built (36 instances, nested under components/text/torph), 2026-12-11
 - Source: https://torph.lochie.me/ (examples: https://torph.lochie.me/examples, repo: https://github.com/lochie/torph)
 - Entry: library/entries/torph-text-morphing.md
 - Planned path: `components/text/torph-morph/<instance>/`
@@ -45,8 +45,12 @@ Variants that only add behaviour go in `AI.md`, not into their own instance. Can
 
 Compare each instance with the source in the browser; measure duration and easing; record in `reference/compare.md`.
 
-## Decisions for George
+## Decisions (George, 2026-12-10)
 
-1. Approve this plan?
-2. Add `torph@0.2.0` as a dependency?
-3. Build all 11 instances, or a shorter first batch (1, 2, 3, 6)?
+- Plan approved. The dependency is approved: add it pinned and list it in `meta.ts` `dependencies`.
+- Build all instances (no first batch).
+- Look and behaviour must match the source exactly: verify each instance against the source in the browser (see Verify at build).
+
+## Scope finding (2026-12-10)
+
+The earlier list of 11 instances was a guess from page text. The real source (`site/src/surfaces/examples/entries.tsx` in https://github.com/lochie/torph) has 37 demos on `/examples`, and the library ships 27 plugins (blur, mask, odometer, trend, slot, flap, roll, scramble, and more). "Build every unique example" would mean about 37 instances. Waiting for George to confirm the scope. `torph@0.2.0` is already installed on branch `feature/torph-morph` (Node 24 needed for pnpm here).
