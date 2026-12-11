@@ -4,20 +4,11 @@ import { useEffect, useId, useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { addLink, previewLink, type AddStage, type PreviewResult } from '@/app/add/actions';
 import { STAGE_EVENT } from '@/components/add-watcher';
+import { ShelfSteps } from '@/components/shelf-steps';
 import { addPending } from '@/lib/pending-adds';
 import { suggestTags, type Picks } from '@/lib/suggest-tags';
 import type { Taxonomy } from '@/lib/taxonomy';
-
-const STEPS: { stage: AddStage; label: string }[] = [
-    { stage: 'cataloguing', label: 'Cataloguing' },
-    { stage: 'shelving', label: 'Shelving' },
-    { stage: 'live', label: 'On the shelf' },
-];
-
-const stepState = (i: number, at: number) => {
-    if (i < at) return 'done';
-    return i === at ? 'now' : 'next';
-};
+import { cleanTitle, tidy } from '@/lib/tidy-text';
 
 /** Three-step progress under the check-in message; follows the watcher's stage events. */
 function ShelfProgress({ slug }: { slug: string }) {
@@ -33,41 +24,39 @@ function ShelfProgress({ slug }: { slug: string }) {
     if (stage === 'failed') {
         return <span className="mt-3 block text-sm">This one got stuck at the front desk. A librarian will look at it.</span>;
     }
-    const at = STEPS.findIndex((s) => s.stage === stage);
-    return (
-        <span role="list" aria-label="Progress" data-shelf-steps="" className="mt-3 flex flex-wrap gap-2 text-sm">
-            {STEPS.map((s, i) => (
-                <span
-                    key={s.stage}
-                    role="listitem"
-                    aria-current={i === at ? 'step' : undefined}
-                    data-step={stepState(i, at)}
-                    className="inline-flex min-h-8 items-center gap-2 rounded-pill border border-border px-3"
-                >
-                    <span aria-hidden="true" data-step-dot="" className="size-2 rounded-pill" />
-                    {s.label}
-                </span>
-            ))}
-        </span>
-    );
+    return <ShelfSteps stage={stage} />;
 }
 
 type Dim = keyof Picks;
 
 const QUESTIONS: { dim: Dim; title: string; help: string }[] = [
-    { dim: 'kind', title: 'Kind', help: 'What the link is.' },
-    { dim: 'field', title: 'Field', help: 'What area it affects.' },
-    { dim: 'purpose', title: 'Purpose', help: 'What a person can do with it.' },
-    { dim: 'topic', title: 'Topic', help: 'The subject.' },
+    { dim: 'kind', title: 'Type', help: 'What the link is.' },
+    { dim: 'field', title: 'Category', help: 'What area it covers.' },
+    { dim: 'purpose', title: 'I want to', help: 'What a person can do with it.' },
+    { dim: 'topic', title: 'Tags', help: 'What it is about.' },
 ];
 
 const EMPTY: Picks = { kind: [], field: [], purpose: [], topic: [] };
-const EMPTY_TEXT: Record<Dim, string> = { kind: '', field: '', purpose: '', topic: '' };
+const EMPTY_TAGS: Picks = { kind: [], field: [], purpose: [], topic: [] };
+const EMPTY_DRAFT: Record<Dim, string> = { kind: '', field: '', purpose: '', topic: '' };
+
+/** Starter chips: say what you are adding before you paste, so the questions are shorter. */
+const STARTERS: { kind: string; label: string; purpose: string }[] = [
+    { kind: 'inspiration', label: 'A website to study', purpose: 'inspiration' },
+    { kind: 'resource', label: 'Fonts, icons or photos', purpose: 'usable' },
+    { kind: 'article', label: 'An article to read', purpose: 'knowledge' },
+    { kind: 'tool', label: 'A tool to use', purpose: 'usable' },
+];
+
+const MAX_OWN = 6; // the server keeps at most six own values per question
+
+const OWN_HELP =
+    'Type a value, then press Enter or a comma. Add several at once: motion, hero. Letters, numbers and - . + only, up to six. Use × to remove one.';
 
 type Message = { from: 'you' | 'bot'; body: React.ReactNode };
 type Review = Extract<PreviewResult, { status: 'ok' | 'gated' }>;
 
-const field = 'min-h-11 w-full rounded-control border border-border bg-surface px-4 text-base';
+const field = 'min-h-11 w-full rounded-control border border-border-strong bg-surface px-4 text-base';
 
 const BAD_LINK = 'That does not look like a link. Paste a full web address, like https://example.com.';
 
@@ -92,6 +81,18 @@ const GREETING: Message[] = [
     },
 ];
 
+/** Loading indicator for buttons: a ring that turns (see gallery.css). */
+const Spinner = () => <span aria-hidden="true" data-spinner="" />;
+
+/** One own value: lower case, spaces become dashes, only letters, digits and - . + _ (the server accepts the same). */
+const toTag = (raw: string) =>
+    raw
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^\w.+-]/g, '')
+        .slice(0, 40);
+
 const ErrorIcon = () => (
     <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" className="mt-0.5 shrink-0" fill="none">
         <circle cx="10" cy="10" r="8" stroke="currentColor" strokeWidth="1.8" />
@@ -102,6 +103,7 @@ const ErrorIcon = () => (
 
 export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
     const [pending, start] = useTransition();
+    const [doneInfo, setDoneInfo] = useState<{ slug: string; title: string } | null>(null);
     const [website, setWebsite] = useState(''); // honeypot: stays empty for people
     const [url, setUrl] = useState('');
     const [thread, setThread] = useState<Message[]>(GREETING);
@@ -109,20 +111,18 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
     const [title, setTitle] = useState('');
     const [note, setNote] = useState('');
     const [picks, setPicks] = useState<Picks>(EMPTY);
-    const [extra, setExtra] = useState<Record<Dim, string>>(EMPTY_TEXT);
+    const [extra, setExtra] = useState<Picks>(EMPTY_TAGS);
     const [done, setDone] = useState(false);
+    const [hint, setHint] = useState('');
+    const [changing, setChanging] = useState(false);
     const end = useRef<HTMLDivElement>(null);
     const id = useId();
     const dialog = useRef<HTMLDialogElement>(null);
     const modalInput = useRef<HTMLInputElement>(null);
-    const preview = useRef<HTMLDivElement>(null);
     const box = useRef<HTMLElement>(null);
     const [error, setError] = useState('');
-
-    // The box shows the end of the conversation; it scrolls as messages arrive.
-    useEffect(() => {
-        if (preview.current) preview.current.scrollTop = preview.current.scrollHeight;
-    }, [thread, pending]);
+    const typed = toLink(url);
+    const host = typed ? new URL(typed).hostname.replace(/^www\./, '') : '';
 
     /*
      * The box and the dialog share one view-transition name, so the browser morphs the box into
@@ -186,12 +186,16 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
 
     const reset = () => {
         setReview(null);
+        setChanging(false);
         setTitle('');
         setNote('');
         setPicks(EMPTY);
-        setExtra(EMPTY_TEXT);
+        setExtra(EMPTY_TAGS);
+        setDraft(EMPTY_DRAFT);
         setUrl('');
         setDone(false);
+        setDoneInfo(null);
+        setThread(GREETING);
     };
 
     const startOver = () => {
@@ -206,7 +210,7 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
         slug ? (
             <>
                 This link is already in the library as{' '}
-                <a href={`/library#${slug}`} data-link="">
+                <a href={`/library/${slug}`} data-link="">
                     “{existing}”
                 </a>
                 .
@@ -221,10 +225,30 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
             </>
         );
 
+    /** A chosen starter chip wins over the guess: its Type and "I want to" are set. */
+    const withHint = (p: Picks): Picks => {
+        const s = STARTERS.find((x) => x.kind === hint);
+        return s ? { ...p, kind: [s.kind], purpose: [s.purpose] } : p;
+    };
+
     const read = (e: React.FormEvent) => {
         e.preventDefault();
+        run(url);
+    };
+
+    /** Pasting a whole link reads it at once, with no send click. Anything else pastes as text. */
+    const onPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+        const value = toLink(e.clipboardData.getData('text').trim());
+        if (!value || pending) return;
+        e.preventDefault();
+        setUrl(value);
+        open();
+        run(value);
+    };
+
+    const run = (raw: string) => {
         if (pending) return;
-        const value = toLink(url);
+        const value = toLink(raw);
         if (!value) {
             setError(BAD_LINK);
             return;
@@ -238,12 +262,12 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
             if (r.status === 'refused') return say('bot', 'I cannot add that link.');
             if (r.status === 'duplicate') return say('bot', existingNote(r.existing, r.slug));
             setReview(r);
-            setTitle(r.title);
+            setTitle(cleanTitle(r.title));
             if (r.status === 'ok') {
-                setPicks(suggestTags({ host: r.host, path: r.path, title: r.title, text: r.text, ogType: r.ogType }, taxonomy));
+                setPicks(withHint(suggestTags({ host: r.host, path: r.path, title: r.title, text: r.text, ogType: r.ogType }, taxonomy)));
                 say('bot', 'I read the page. My picks are marked. Change anything, then add it.');
             } else {
-                setPicks(EMPTY);
+                setPicks(withHint(EMPTY));
                 say(
                     'bot',
                     'I could not read this page (it may need a login or blocks bots). Tell me what it is in one line, give it a title, and answer the questions.',
@@ -258,11 +282,83 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
             [dim]: p[dim].includes(value) ? p[dim].filter((v) => v !== value) : [...p[dim], value],
         }));
 
-    const split = (s: string) =>
-        s
-            .split(',')
-            .map((x) => x.trim().toLowerCase().replace(/\s+/g, '-'))
-            .filter(Boolean);
+    const [draft, setDraft] = useState<Record<Dim, string>>(EMPTY_DRAFT);
+    const [live, setLive] = useState('');
+
+    /** Tags grow with the Type: resource kinds for a resource, industry and style for inspiration, shown in labelled groups. */
+    const groupsFor = (dim: Dim): { label: string; values: typeof taxonomy.topic }[] =>
+        dim !== 'topic'
+            ? [{ label: '', values: taxonomy[dim] }]
+            : [
+                  ...(picks.kind.includes('inspiration')
+                      ? [
+                            { label: 'Industry', values: taxonomy.industry },
+                            { label: 'Style', values: taxonomy.style },
+                        ]
+                      : []),
+                  ...(picks.kind.includes('resource') ? [{ label: 'What you get', values: taxonomy.resource }] : []),
+                  { label: picks.kind.some((k) => k === 'inspiration' || k === 'resource') ? 'Topics' : '', values: taxonomy.topic },
+              ];
+
+    /** Flat list of every offered value, for matching typed text. */
+    const optionsFor = (dim: Dim) =>
+        dim !== 'topic'
+            ? taxonomy[dim]
+            : [
+                  ...taxonomy.topic,
+                  ...(picks.kind.includes('resource') ? taxonomy.resource : []),
+                  ...(picks.kind.includes('inspiration') ? [...taxonomy.industry, ...taxonomy.style] : []),
+              ];
+
+    /** Adds own values: a known value is selected, a new one becomes a chip. */
+    const commit = (dim: Dim, raw?: string) => {
+        const values = (raw ?? draft[dim]).split(',').map(toTag).filter(Boolean);
+        if (values.length === 0) return;
+        let note = '';
+        for (const v of values) {
+            const known = optionsFor(dim).find((t) => t.value === v || t.label.toLowerCase() === v);
+            if (known) {
+                setPicks((p) => (p[dim].includes(known.value) ? p : { ...p, [dim]: [...p[dim], known.value] }));
+                note = `${known.label} selected.`;
+            } else if (extra[dim].includes(v)) {
+                note = `${v} is already added.`;
+            } else if (extra[dim].length >= MAX_OWN) {
+                note = `You can add up to ${MAX_OWN} of your own. Remove one first.`;
+                break;
+            } else {
+                setExtra((x) => (x[dim].includes(v) || x[dim].length >= MAX_OWN ? x : { ...x, [dim]: [...x[dim], v] }));
+                note = `${v} added.`;
+            }
+        }
+        if (raw === undefined) setDraft((d) => ({ ...d, [dim]: '' }));
+        setLive(note);
+    };
+
+    const removeOwn = (dim: Dim, v: string) => {
+        setExtra((x) => ({ ...x, [dim]: x[dim].filter((y) => y !== v) }));
+        setLive(`${v} removed.`);
+    };
+
+    const onDraft = (dim: Dim, value: string) => {
+        // A comma (typed or pasted) closes a value, so "a, b, c" becomes three.
+        if (value.includes(',')) {
+            const parts = value.split(',');
+            const rest = parts.pop() ?? '';
+            commit(dim, parts.join(','));
+            setDraft((d) => ({ ...d, [dim]: rest }));
+        } else {
+            setDraft((d) => ({ ...d, [dim]: value }));
+        }
+    };
+
+    const onDraftKey = (dim: Dim, e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            commit(dim);
+        } else if (e.key === 'Backspace' && draft[dim] === '' && extra[dim].length > 0) {
+            removeOwn(dim, extra[dim][extra[dim].length - 1]);
+        }
+    };
 
     const add = () => {
         if (!review || pending) return;
@@ -276,12 +372,7 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
                 title,
                 note,
                 picks,
-                extra: {
-                    kind: split(extra.kind),
-                    field: split(extra.field),
-                    purpose: split(extra.purpose),
-                    topic: split(extra.topic),
-                },
+                extra,
             });
             if (r.status === 'error') return say('bot', r.message);
             if (r.status === 'refused') {
@@ -294,133 +385,222 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
             }
             setReview(null);
             setDone(true);
+            setUrl('');
             // Dry run (local testing) walks through the same stages without a PR (pr 0).
             const pr = r.status === 'added' ? r.pr : 0;
             addPending({ pr, slug: r.slug, title, startedAt: Date.now() });
-            say(
-                'bot',
-                <>
-                    <strong>Checked in!</strong> Your link is at the front desk. Our librarian is cataloguing it and
-                    finding it a good shelf. Feel free to wander off — we&rsquo;ll tap you on the shoulder when it&rsquo;s
-                    ready to borrow.
-                    <ShelfProgress slug={r.slug} />
-                </>,
-            );
+            setDoneInfo({ slug: r.slug, title });
         });
     };
 
-    const canAdd = review !== null && title.trim() !== '' && picks.kind.length + split(extra.kind).length > 0 && (review.status === 'ok' || note.trim() !== '');
+    const canAdd = review !== null && title.trim() !== '' && picks.kind.length + extra.kind.length > 0 && (review.status === 'ok' || note.trim() !== '');
 
+    /** A read page with a Type guess shows a short summary; Change (or an unreadable page) opens the questions. */
+    const showForm = changing || !review || review.status !== 'ok' || picks.kind.length + extra.kind.length === 0;
+    const last = thread[thread.length - 1];
+    const notice = thread.length > 1 && last.from === 'bot' && review === null && !done && !pending ? last.body : null;
     const body = (
         <div>
-            <div
-                role="log"
-                aria-live="polite"
-                aria-label="Conversation"
-                className="flex flex-col gap-3"
-            >
-                {thread.map((m, i) => (
-                    <p
-                        key={i}
-                        data-chat={m.from}
-                        className="max-w-[85%] rounded-card px-4 py-3 wrap-break-word"
-                    >
-                        {m.body}
+            {/* One live line for screen readers; the visible state is the card below, not a transcript. */}
+            <p role="status" aria-live="polite" className="sr-only">
+                {pending && !review ? 'The librarian is reading it…' : (notice ?? '')}
+            </p>
+
+            {review === null && !done ? (
+                <p className="text-muted">{thread[0].body}</p>
+            ) : null}
+
+            {notice ? (
+                <p data-notice="" className="mt-4 rounded-card border border-border-strong px-4 py-3 wrap-break-word">
+                    {notice}
+                </p>
+            ) : null}
+
+            {pending && review === null && !done ? (
+                <div data-reading="" aria-hidden="true" className="mt-4 rounded-card border border-border p-4">
+                    <i className="block h-4 w-2/3 rounded-control" />
+                    <i className="mt-3 block h-3 w-full rounded-control" />
+                    <i className="mt-2 block h-3 w-4/5 rounded-control" />
+                    <span className="mt-4 block text-sm text-muted">The librarian is reading it…</span>
+                </div>
+            ) : null}
+
+            {done && doneInfo ? (
+                <section data-done="" aria-label="Checked in" className="mt-2 rounded-card border border-border p-5">
+                    <p className="font-display text-xl font-semibold">Checked in</p>
+                    <p className="mt-1 text-sm wrap-break-word">{doneInfo.title}</p>
+                    <p className="mt-3 text-sm text-muted">
+                        The librarian is cataloguing it and finding it a shelf. You can close this: a note appears when it is on the shelf.
                     </p>
-                ))}
-                {pending ? (
-                    <p data-chat="bot" className="max-w-[85%] rounded-card px-4 py-3 text-muted">
-                        Working…
-                    </p>
-                ) : null}
-                <div ref={end} />
-            </div>
+                    <ShelfProgress slug={doneInfo.slug} />
+                </section>
+            ) : null}
+            <div ref={end} />
 
             {review ? (
-                <section aria-label="Review" className="mt-4 rounded-card border border-border bg-surface-raised p-4 tablet:p-6">
+                <section aria-label="Review" className="mt-3 rounded-card border border-border bg-surface-raised p-5 tablet:p-8">
                     {review.status === 'ok' ? (
                         <div className="flex gap-4">
                             {review.image ? (
                                 // eslint-disable-next-line @next/next/no-img-element -- remote preview image, host unknown
-                                <img src={review.image} alt="" width={96} height={96} className="h-24 w-24 shrink-0 rounded-control object-cover" />
+                                <img src={review.image} alt="" width={72} height={72} className="size-[4.5rem] shrink-0 rounded-control object-cover" onError={(e) => e.currentTarget.remove()} />
                             ) : null}
                             <div className="min-w-0">
-                                <p className="font-semibold wrap-break-word">{review.title}</p>
-                                {review.description ? <p className="mt-1 text-sm text-muted wrap-break-word">{review.description}</p> : null}
-                                <p className="mt-1 text-sm text-muted break-all">{review.url}</p>
+                                <p data-host="" className="truncate text-xs text-muted">
+                                    {new URL(review.url).hostname.replace(/^www\./, '')}
+                                </p>
+                                <p className="mt-1 font-display text-lg font-semibold wrap-break-word">{cleanTitle(review.title)}</p>
+                                {review.description ? <p className="mt-1 line-clamp-2 text-sm text-muted">{tidy(review.description)}</p> : null}
                             </div>
                         </div>
                     ) : (
-                        <p className="text-sm text-muted break-all">{review.url}</p>
+                        <p className="truncate text-sm text-muted">{review.url}</p>
                     )}
 
-                    <label className="mt-4 block">
+                    <p role="status" className="sr-only">
+                        {live}
+                    </p>
+                    <label className="mt-6 block">
                         <span className="mb-1 block text-sm text-muted">Title</span>
                         <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} className={field} />
                     </label>
-                    <label className="mt-4 block">
+                    <label className="mt-6 block">
                         <span className="mb-1 block text-sm text-muted">
                             {review.status === 'ok' ? 'Note (optional)' : 'What is it? One line (required)'}
                         </span>
                         <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={400} className={field} />
                     </label>
 
-                    {QUESTIONS.map(({ dim, title: q, help }, n) => (
-                        <fieldset key={dim} className="mt-6">
-                            <legend className="font-semibold">
-                                {n + 1}. {q} <span className="font-regular text-sm text-muted">{help}</span>
-                            </legend>
-                            <div className="mt-2 flex flex-wrap gap-2">
-                                {taxonomy[dim].map((v) => {
-                                    const on = picks[dim].includes(v.value);
-                                    return (
-                                        <label
-                                            key={v.value}
+                    {showForm ? (
+                        <>
+                        {QUESTIONS.map(({ dim, title: q, help }, n) => (
+                            <fieldset key={dim} className="mt-9">
+                                <legend className="font-semibold">
+                                    {n + 1}. {q} <span className="font-regular text-sm text-muted">{help}</span>
+                                </legend>
+                                <div className="mt-3 flex flex-wrap gap-3">
+                                    {groupsFor(dim).flatMap((g) => [
+                                        g.label ? (
+                                            <p key={`h-${g.label}`} className="mt-2 w-full text-xs font-medium text-muted first:mt-0">
+                                                {g.label}
+                                            </p>
+                                        ) : null,
+                                        ...g.values.map((v) => {
+                                        const on = picks[dim].includes(v.value);
+                                        return (
+                                            <label
+                                                key={v.value}
+                                                data-pill=""
+                                                aria-pressed={on}
+                                                title={v.meaning}
+                                                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control px-4 text-sm has-focus-visible:outline-2"
+                                            >
+                                                <input
+                                                    type="checkbox"
+                                                    checked={on}
+                                                    onChange={() => toggle(dim, v.value)}
+                                                    className="sr-only"
+                                                />
+                                                {v.label}
+                                            </label>
+                                        );
+                                        }),
+                                    ])}
+                                    {extra[dim].map((v) => (
+                                        <span
+                                            key={v}
                                             data-pill=""
-                                            aria-pressed={on}
-                                            title={v.meaning}
-                                            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control px-4 text-sm has-focus-visible:outline-2"
+                                            aria-pressed="true"
+                                            className="inline-flex min-h-11 items-center rounded-control pl-4 text-sm"
                                         >
-                                            <input
-                                                type="checkbox"
-                                                checked={on}
-                                                onChange={() => toggle(dim, v.value)}
-                                                className="sr-only"
-                                            />
-                                            {v.label}
-                                        </label>
-                                    );
-                                })}
-                            </div>
-                            <label className="mt-2 block">
-                                <span className="sr-only">Your own {q} values, separated by commas</span>
+                                            {v}
+                                            <button
+                                                type="button"
+                                                onClick={() => removeOwn(dim, v)}
+                                                aria-label={`Remove ${v}`}
+                                                className="inline-flex size-11 items-center justify-center rounded-round"
+                                            >
+                                                <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+                                                    <path d="M6 6l12 12M18 6L6 18" />
+                                                </svg>
+                                            </button>
+                                        </span>
+                                    ))}
+                                </div>
                                 <input
-                                    value={extra[dim]}
-                                    onChange={(e) => setExtra((x) => ({ ...x, [dim]: e.target.value }))}
-                                    placeholder="Other: type your own, separated by commas"
-                                    className={field}
+                                    value={draft[dim]}
+                                    onChange={(e) => onDraft(dim, e.target.value)}
+                                    onKeyDown={(e) => onDraftKey(dim, e)}
+                                    onBlur={() => commit(dim)}
+                                    placeholder="Add your own…"
+                                    aria-label={`Add your own ${q}`}
+                                    aria-describedby={`${id}-${dim}-help`}
+                                    maxLength={60}
+                                    enterKeyHint="enter"
+                                    className={`${field} mt-3`}
                                 />
-                            </label>
-                        </fieldset>
-                    ))}
+                                <p id={`${id}-${dim}-help`} className="mt-2 text-xs leading-6 text-muted">
+                                    {OWN_HELP}
+                                </p>
+                            </fieldset>
+                        ))}
+                        </>
+                    ) : (
+                        <div data-guess="" className="mt-9 rounded-card border border-border p-5">
+                            <p className="text-sm font-semibold">My guess</p>
+                            <dl className="mt-3 grid gap-2 text-sm">
+                                {QUESTIONS.map(({ dim, title: q }) => {
+                                    const shown = [...picks[dim].map((v) => optionsFor(dim).find((o) => o.value === v)?.label ?? v), ...extra[dim]];
+                                    return shown.length > 0 ? (
+                                        <div key={dim} className="flex flex-wrap gap-x-2">
+                                            <dt className="text-muted">{q}:</dt>
+                                            <dd>{shown.join(', ')}</dd>
+                                        </div>
+                                    ) : null;
+                                })}
+                            </dl>
+                            <button
+                                type="button"
+                                onClick={() => setChanging(true)}
+                                data-link=""
+                                className="mt-2 inline-flex min-h-11 items-center text-sm"
+                            >
+                                Change
+                            </button>
+                        </div>
+                    )}
 
-                    <button
-                        type="button"
-                        onClick={add}
-                        disabled={!canAdd || pending}
-                        data-pill=""
-                        aria-pressed={canAdd}
-                        className="mt-6 inline-flex min-h-11 items-center rounded-control px-6 text-base disabled:opacity-50"
-                    >
-                        Add to library
-                    </button>
+
+                    <div data-actions="" className="sticky bottom-0 -mx-5 mt-10 -mb-5 flex items-center gap-4 border-t border-border px-5 py-4 tablet:-mx-8 tablet:-mb-8 tablet:px-8">
+                        <button
+                            type="button"
+                            onClick={add}
+                            disabled={!canAdd && !pending}
+                            aria-disabled={pending || undefined}
+                            data-loading={pending ? '' : undefined}
+                            data-pill=""
+                            aria-pressed={canAdd}
+                            className="inline-flex min-h-11 items-center gap-2 rounded-control px-6 text-base disabled:opacity-50"
+                        >
+                            {pending ? <Spinner /> : null}
+                            {pending ? 'Checking in…' : 'Add to library'}
+                        </button>
+                        <button type="button" onClick={startOver} disabled={pending} data-link="" className="inline-flex min-h-11 items-center text-sm">
+                            Use another link
+                        </button>
+                    </div>
                 </section>
             ) : null}
 
             {done ? (
-                <button type="button" onClick={reset} data-pill="" className="mt-4 inline-flex min-h-11 items-center rounded-control px-6 text-base">
-                    Add another link
-                </button>
+                <div className="mt-4 flex flex-wrap gap-3">
+                    <button type="button" onClick={reset} data-pill="" aria-pressed="true" className="inline-flex min-h-11 items-center rounded-control px-6 text-base">
+                        Add another link
+                    </button>
+                    <button type="button" onClick={close} data-pill="" className="inline-flex min-h-11 items-center rounded-control px-6 text-base">
+                        Close
+                    </button>
+                </div>
             ) : null}
 
             {review === null && !done ? (
@@ -430,6 +610,7 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
                         <input
                             ref={modalInput}
                             type="url"
+                            onPaste={onPaste}
                             value={url}
                             onChange={(e) => {
                                 setUrl(e.target.value);
@@ -453,12 +634,14 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
                     </label>
                     <button
                         type="submit"
-                        disabled={pending}
+                        aria-disabled={pending || undefined}
+                        data-loading={pending ? '' : undefined}
                         data-pill=""
                         aria-pressed="true"
-                        className="inline-flex min-h-11 items-center justify-center rounded-control px-6 text-base disabled:opacity-50"
+                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-6 text-base"
                     >
-                        Read the link
+                        {pending ? <Spinner /> : null}
+                        {pending ? 'Reading…' : 'Read the link'}
                     </button>
                 </form>
             ) : null}
@@ -471,48 +654,46 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
                 ref={box}
                 aria-label="Add a link"
                 data-chat-box=""
-                data-glass=""
                 className="mx-auto mt-8 w-full max-w-180 overflow-hidden rounded-panel border border-border bg-surface-raised text-left shadow-card"
             >
-                {started ? (
-                    <div
-                        ref={preview}
-                        role="button"
-                        tabIndex={0}
-                        aria-label="Open the conversation"
-                        data-chat-preview=""
+                {review !== null || pending ? (
+                    <button
+                        type="button"
                         onClick={open}
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                                e.preventDefault();
-                                open();
-                            }
-                        }}
-                        className="flex flex-col gap-2 border-b border-border p-4"
+                        data-continue=""
+                        className="flex min-h-11 w-full items-center justify-between gap-3 border-b border-border px-5 py-3 text-left text-sm"
                     >
-                        {thread.map((m, i) => (
-                            <p key={i} data-chat={m.from} className="max-w-[85%] rounded-card px-4 py-2 text-sm wrap-break-word">
-                                {m.body}
-                            </p>
-                        ))}
-                        {pending ? (
-                            <p data-chat="bot" className="max-w-[85%] rounded-card px-4 py-2 text-sm text-muted">
-                                Working…
-                            </p>
-                        ) : null}
-                    </div>
+                        <span className="min-w-0 truncate">
+                            {pending && !review ? 'The librarian is reading it…' : `Continue adding: ${title || host || 'your link'}`}
+                        </span>
+                        <span data-link="" className="shrink-0">Open</span>
+                    </button>
                 ) : null}
-                <form onSubmit={send} noValidate className="px-5 pt-4 pb-3">
+                <div role="group" aria-label="What are you adding?" data-starters="" className="flex flex-wrap gap-2 px-5 pt-4 pb-1">
+                    {STARTERS.map((s) => (
+                        <button
+                            key={s.kind}
+                            type="button"
+                            data-pill=""
+                            aria-pressed={hint === s.kind}
+                            onClick={() => setHint(hint === s.kind ? '' : s.kind)}
+                            className="inline-flex min-h-11 shrink-0 items-center rounded-pill px-4 text-sm"
+                        >
+                            {s.label}
+                        </button>
+                    ))}
+                </div>
+                <form onSubmit={send} noValidate className="px-5 pt-2 pb-3">
                     <label className="block">
                         <span className="sr-only">Link to add</span>
                         <input
                             type="url"
+                            onPaste={onPaste}
                             value={url}
                             onChange={(e) => {
                                 if (done) reset();
                                 setUrl(e.target.value);
                                 setError('');
-                                if (started) open();
                             }}
                             aria-invalid={error ? true : undefined}
                             aria-describedby={error ? `${id}-hint` : undefined}
@@ -528,18 +709,28 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
                                     {error}
                                 </>
                             ) : (
-                                'Reads the page and suggests tags'
+                                host
+                                    ? `Ready: ${host}. Press send.`
+                                    : hint
+                                      ? `Adding ${STARTERS.find((s) => s.kind === hint)?.label.toLowerCase()}. Paste its link.`
+                                      : 'Reads the page and suggests tags'
                             )}
                         </p>
                         <button
                             type="submit"
-                            aria-label="Send the link"
+                            aria-label={pending ? 'Reading the link' : 'Send the link'}
+                            aria-disabled={pending || undefined}
+                            data-loading={pending ? '' : undefined}
                             data-chat-send=""
-                            className="inline-flex size-11 shrink-0 items-center justify-center rounded-pill"
+                            className="inline-flex size-11 shrink-0 items-center justify-center rounded-round"
                         >
-                            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M12 19V5M5 12l7-7 7 7" />
-                            </svg>
+                            {pending ? (
+                                <Spinner />
+                            ) : (
+                                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M12 19V5M5 12l7-7 7 7" />
+                                </svg>
+                            )}
                         </button>
                     </div>
                 </form>
@@ -584,7 +775,7 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
                         onClick={close}
                         aria-label="Close the conversation"
                         data-chat-close=""
-                        className="inline-flex size-11 items-center justify-center rounded-pill"
+                        className="inline-flex size-11 items-center justify-center rounded-round"
                     >
                         <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                             <path d="M6 6l12 12M18 6L6 18" />
@@ -592,7 +783,7 @@ export function AddChat({ taxonomy }: { taxonomy: Taxonomy }) {
                     </button>
                     </div>
                 </div>
-                <div className="p-5 tablet:p-6">{body}</div>
+                <div className="p-6 tablet:p-8">{body}</div>
             </dialog>
         </>
     );

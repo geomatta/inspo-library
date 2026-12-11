@@ -1,0 +1,10 @@
+/* A window on a stream: the text grows up off the top, where the fade takes it. */
+[data-part='torph-streaming-window'] {
+    display: flex;
+    align-items: flex-end;
+    width: 100%;
+    max-width: var(--torph-streaming-width, 14rem);
+    height: var(--torph-streaming-height, 10rem);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--torph-streaming-fade, 3rem));
+    mask-image: linear-gradient(to bottom, transparent, #000 var(--torph-streaming-fade, 3rem));
+}

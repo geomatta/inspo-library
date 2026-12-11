@@ -3,7 +3,7 @@
   "counts": {
     "skills": 106,
     "mcps": 7,
-    "articles": 5
+    "articles": 7
   },
   "items": [
     {
@@ -3449,6 +3449,55 @@
     }
   ],
   "articles": [
+    {
+      "slug": "elevenlabs-emotional-range",
+      "title": "Eleven v4: emotional range demo",
+      "url": "https://elevenlabs.io/emotional-range",
+      "added": "2026-12-07",
+      "kinds": [
+        "site",
+        "demo"
+      ],
+      "fields": [
+        "design",
+        "ai"
+      ],
+      "purposes": [
+        "inspiration"
+      ],
+      "topics": [
+        "interaction",
+        "art-direction"
+      ],
+      "techTags": [
+        "text-to-speech",
+        "audio-demo",
+        "product-page"
+      ],
+      "summary": "The launch page for the Eleven v4 text-to-speech model. Its main block is an interactive demo: pick an emotion (Scared, Thoughtful, Excited, Mad, Despair, Repelled, Playful, Amazed) and hear the same text spoken in that mood. The page says the model supports 70 languages."
+    },
+    {
+      "slug": "juice-playground",
+      "title": "Juice Playground",
+      "url": "https://tryjuice.ai/",
+      "added": "2026-12-07",
+      "kinds": [
+        "tool"
+      ],
+      "fields": [
+        "ai"
+      ],
+      "purposes": [
+        "usable"
+      ],
+      "topics": [
+        "ai-workflows"
+      ],
+      "techTags": [
+        "JS-rendered"
+      ],
+      "summary": "A web tool titled \"Juice Playground\". The page renders only with JavaScript and gave no readable text, so the tags come from the owner's reply in the Slack thread (all four picks accepted), not from the page."
+    },
     {
       "slug": "hallmark",
       "title": "Hallmark: design skill for coding agents",

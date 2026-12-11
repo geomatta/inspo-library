@@ -3,6 +3,7 @@
 @import './theme.css';
 @import './gallery.css';
 @import './ai.css';
+@import './animations.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -11,5 +12,11 @@
         background-color: var(--color-surface);
         color: var(--color-foreground);
         font-family: var(--font-sans);
+    }
+
+    h1,
+    h2,
+    h3 {
+        font-family: var(--font-display);
     }
 }
