@@ -69,3 +69,4 @@ Jeff Sibal — Visual & Digital Designer · SIBALDESIGN | https://sibaldesign.co
 Blue Square X – Premium LED Displays & Immersive Digital Experiences | https://www.bluesqx.com/ | site | design | inspiration | layout; Webflow, company-site, case-studies, AVIF, WebP
 Liquid Glass UI | https://liquidglass.onemorethink.dev/docs | library, component | design, tech | usable, buildable | interaction, 3D, motion, a11y; React, WebGL2, Tailwind, copy-paste, MIT
 Zero Day Clock Observatory | https://zerodayclock.com/ | site | tech, content | inspiration, knowledge | interaction; data-visualization, dashboard, CSV, CVE, KEV, EPSS
+joshpuckett (@joshpuckett) on X | https://x.com/joshpuckett/status/2132840248061358099 | article | ai, tech | knowledge | ai-workflows
