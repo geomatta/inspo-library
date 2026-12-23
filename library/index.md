@@ -72,3 +72,4 @@ Zero Day Clock Observatory | https://zerodayclock.com/ | site | tech, content | 
 joshpuckett (@joshpuckett) on X | https://x.com/joshpuckett/status/2132840248061358099 | article | ai, tech | knowledge | ai-workflows
 Rox | https://www.rox.com/?ref=navbar.gallery | site | ai | inspiration | ai-workflows
 Your Everyday AI - Chat, Search, Create | https://grok.com/product/grok | site | design, tech | buildable, inspiration | layout, navigation, motion
+JT Studio | https://jtstudio.design/ | site | design | buildable, inspiration | navigation, motion, layout, interaction
